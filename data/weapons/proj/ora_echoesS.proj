@@ -1,0 +1,42 @@
+{
+	"id": "ora_echoesS",
+	"specClass": "missile",
+	"missileType": "ROCKET",
+	"sprite": "graphics/ORA/missiles/ora_echoesS.png",
+	"size": [88, 88],
+	"center": [44, 44],
+	"collisionRadius": 0,
+	"collisionClass": "MISSILE_FF",
+	"explosionColor": [50, 165, 255, 255],
+	"explosionRadius": 150,
+	"engineSpec": {
+		"turnAcc": 0,
+		"turnRate": 0,
+		"acc": 1,
+		"dec": 0
+	},
+	"engineSlots": [
+		{
+			"id": "ES1",
+			"loc": [5, 0],
+			"style": "CUSTOM",
+			"styleSpec": {
+				"mode": "QUAD_STRIP",
+				"engineColor": [10, 20, 50, 250],
+				"contrailDuration": 1,
+				"contrailWidthMult": 2.5,
+				"contrailWidthAddedFractionAtEnd": 0,
+				"contrailMinSeg": 20,
+				"contrailMaxSpeedMult": 0,
+				"contrailAngularVelocityMult": 0,
+				"contrailSpawnDistMult": 0,
+				"contrailColor": [50, 150, 250, 100],
+				"type": "SMOKE"
+			},
+			"width": 44.0,
+			"length": 60.0,
+			"angle": 180.0
+		}
+	],
+	"renderTargetIndicator": false
+}

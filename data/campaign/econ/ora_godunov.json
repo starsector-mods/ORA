@@ -1,0 +1,63 @@
+{
+    "starSystem": "ORA_godunov",
+    "markets": [
+        {
+            "entities": ["ora_poincare", "ora_devaney"],
+            "faction": "ORA",
+            "size": 7,
+            "startingConditions": [
+                "population_7",
+                "hot",
+                "ruins_widespread",
+                "farmland_rich",
+                "habitable",
+                "extreme_weather"
+            ],
+            "industries": [
+                "population",
+                "highcommand",
+                "heavybatteries",
+                "farming",
+                ["heavyindustry", "corrupted_nanoforge"],
+                "starfortress_high",
+                "spaceport"
+            ]
+        },
+        {
+            "entities": ["ora_pendulum"],
+            "faction": "ORA",
+            "size": 5,
+            "startingConditions": [
+                "volatiles_plentiful",
+                "population_5"
+            ],
+            "industries": [
+                "population",
+                "spaceport",
+                "mining",
+                "fuelprod",
+                "patrolhq",
+                "heavybatteries",
+                "battlestation_high",
+                "commerce"
+            ]
+        },
+        {
+            "entities": ["ora_3bodies"],
+            "faction": "independent",
+            "size": 3,
+            "startingConditions": [
+                "tectonic_activity",
+                "very_cold",
+                "thin_atmosphere",
+                "ruins_extensive",
+                "population_3"
+            ],
+            "industries": [
+                "population",
+                "techmining",
+                "spaceport"
+            ]
+        }
+    ]
+}

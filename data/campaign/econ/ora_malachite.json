@@ -1,0 +1,58 @@
+{
+    "starSystem": "ORA_malachite",
+    "markets": [
+        {
+            "entities": ["ora_marble", "ora_spore"],
+            "faction": "ORA",
+            "size": 6,
+            "startingConditions": [
+                "population_6",
+                "habitable",
+                "ore_sparse",
+                "farmland_poor",
+                "organics_common",
+                "thin_atmosphere",
+                "pollution",
+                "extreme_weather"
+            ],
+            "industries": [
+                "population",
+                "megaport",
+                "mining",
+                ["orbitalworks"],
+                "starfortress_high",
+                "heavybatteries",
+                "militarybase"
+            ]
+        },
+        {
+            "entities": ["ora_refinery"],
+            "faction": "independent",
+            "size": 3,
+            "freePort": true,
+            "startingConditions": [
+                "population_3"
+            ],
+            "industries": [
+                "population",
+                "spaceport",
+                "refining"
+            ]
+        },
+        {
+            "entities": ["ora_collector"],
+            "faction": "ORA",
+            "size": 3,
+            "startingConditions": [
+                "volatiles_abundant",
+                "poor_light",
+                "population_3"
+            ],
+            "industries": [
+                "population",
+                "spaceport",
+                "mining"
+            ]
+        }
+    ]
+}
