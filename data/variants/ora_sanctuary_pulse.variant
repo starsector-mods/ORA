@@ -13,13 +13,7 @@
             "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
-                "WS0011": "harpoon"
-            }
-        },
-        {
-            "autofire": false,
-            "mode": "ALTERNATING",
-            "weapons": {
+                "WS0011": "harpoon",
                 "WS0012": "harpoon"
             }
         },
@@ -27,13 +21,7 @@
             "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
-                "WS0013": "sabot"
-            }
-        },
-        {
-            "autofire": false,
-            "mode": "ALTERNATING",
-            "weapons": {
+                "WS0013": "sabot",
                 "WS0014": "sabot"
             }
         },

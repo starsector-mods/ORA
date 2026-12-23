@@ -15,20 +15,30 @@
         {
             "autofire": true,
             "mode": "LINKED",
-            "weapons": {"WS0001": "gravitonbeam"}
+            "weapons": {
+                "WS0001": "gravitonbeam"
+            }
         },
         {
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0003": "pulselaser",
+                "WS0003": "pulselaser"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
                 "WS0004": "pulselaser"
             }
         },
         {
             "autofire": true,
             "mode": "LINKED",
-            "weapons": {"WS0002": "heavyburst"}
+            "weapons": {
+                "WS0002": "heavyburst"
+            }
         },
         {
             "autofire": true,

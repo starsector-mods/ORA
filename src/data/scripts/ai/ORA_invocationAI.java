@@ -12,13 +12,17 @@ import com.fs.starfarer.api.combat.ShipCommand;
 import org.magiclib.util.MagicRender;
 import org.magiclib.util.MagicTargeting;
 import java.awt.Color;
+import org.lazywizard.lazylib.FastTrig;
 import org.lazywizard.lazylib.MathUtils;
 import org.lazywizard.lazylib.VectorUtils;
 import org.lazywizard.lazylib.combat.AIUtils;
 import org.lwjgl.util.vector.Vector2f;
 
 public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
-    
+
+    private static final Vector2f ZERO = new Vector2f(0f, 0f);
+    private static final Color EXPLOSION_COLOR = new Color(100, 25, 200, 255);
+
     //////////////////////
     //     SETTINGS     //
     //////////////////////
@@ -31,7 +35,7 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
     private CombatEngineAPI engine;
     private final MissileAPI missile;
     private CombatEntityAPI target;
-    private Vector2f lead = new Vector2f();
+    private Vector2f lead;
     private boolean launch=true;
     private float timer=0, check=0.25f;
 
@@ -86,7 +90,7 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
                 float aim = VectorUtils.getFacing(missile.getVelocity());
                 
                 for (int i=0; i<25; i++){
-                    engine.spawnProjectile(missile.getSource(), missile.getWeapon(), "ora_invoked", missile.getLocation(), aim -23.5f  + 2*i + (float)Math.random(), new Vector2f());
+                    engine.spawnProjectile(missile.getSource(), missile.getWeapon(), "ora_invoked", missile.getLocation(), aim -23.5f  + 2*i + (float)Math.random(), ZERO);
                 }
                       
                 if(MagicRender.screenCheck(0.2f, missile.getLocation())){
@@ -94,7 +98,7 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
                     MagicRender.battlespace(
                             Global.getSettings().getSprite("graphics/fx/ora_shockwave.png"),
                             new Vector2f(missile.getLocation()),
-                            MathUtils.getPoint(new Vector2f(), 400, aim),
+                            MathUtils.getPoint(ZERO, 400, aim),
                             new Vector2f(1,1),
                             new Vector2f(1100,1400),
                             aim-90,
@@ -139,9 +143,9 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
                     );
 
                     //flash
-                    engine.addSmoothParticle(missile.getLocation(), new Vector2f(), 800, 0.5f, 0.3f, Color.blue);
-                    engine.addHitParticle(missile.getLocation(), new Vector2f(), 600, 1f, 0.2f, Color.white);
-                    engine.spawnExplosion(missile.getLocation(), new Vector2f(), new Color(100,25,200,255), 500, 0.25f);
+                    engine.addSmoothParticle(missile.getLocation(), ZERO, 800, 0.5f, 0.3f, Color.blue);
+                    engine.addHitParticle(missile.getLocation(), ZERO, 600, 1f, 0.2f, Color.white);
+                    engine.spawnExplosion(missile.getLocation(), ZERO, EXPLOSION_COLOR, 500, 0.25f);
                 }
                 
                 //sound
@@ -167,10 +171,7 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
         }
         
         //aim angle for interception
-        float correctAngle = VectorUtils.getAngle(
-                        missile.getLocation(),
-                        lead
-                );
+        float correctAngle = angleBetween(missile.getLocation(), lead);
         
         //target angle for interception        
         float aimAngle = MathUtils.getShortestRotation( missile.getFacing(), correctAngle);
@@ -185,6 +186,15 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
         if (Math.abs(aimAngle) < Math.abs(missile.getAngularVelocity()) * DAMPING) {
             missile.setAngularVelocity(aimAngle / DAMPING);
         }
+    }
+
+    private static float angleBetween(Vector2f from, Vector2f to) {
+        float dx = to.x - from.x;
+        float dy = to.y - from.y;
+        if (dx == 0f && dy == 0f) {
+            return 0f;
+        }
+        return MathUtils.clampAngle((float) Math.toDegrees(FastTrig.atan2(dy, dx)));
     }
 
     @Override

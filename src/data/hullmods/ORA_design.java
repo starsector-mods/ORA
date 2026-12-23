@@ -16,7 +16,6 @@ import static data.scripts.util.ORA_txt.txt;
 import java.awt.Color;
 import org.lazywizard.lazylib.MathUtils;
 
-@SuppressWarnings("unchecked")
 public class ORA_design extends BaseHullMod {
     
     @Override
@@ -77,6 +76,7 @@ public class ORA_design extends BaseHullMod {
         float asymetry = 0f;
         
         for (WeaponAPI w : ship.getAllWeapons()) {
+            if (w == null || w.getSlot() == null) continue;
             if (w.getSlot().isTurret() || w.getSlot().isHardpoint()) {
                 Float debuff = DEBUFF.get(w.getSize());
                 if (debuff == null) continue;
@@ -138,8 +138,7 @@ public class ORA_design extends BaseHullMod {
     
     @Override
     public void advanceInCombat(ShipAPI ship, float amount) {
-        if (ship == null || !ship.isAlive()
-                || Global.getCombatEngine() == null || Global.getCombatEngine().isPaused()) {
+        if (ship == null || Global.getCombatEngine() == null || Global.getCombatEngine().isPaused()) {
             return;
         }
         ORA_broadsideShipAI.advanceForShip(ship, amount);

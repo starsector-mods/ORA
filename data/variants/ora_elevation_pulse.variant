@@ -15,13 +15,21 @@
         {
             "autofire": true,
             "mode": "LINKED",
-            "weapons": {"WS0001": "ora_calling"}
+            "weapons": {
+                "WS0001": "ora_calling"
+            }
         },
         {
             "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
-                "WS0002": "ora_prayer",
+                "WS0002": "ora_prayer"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
                 "WS0003": "ora_prayer"
             }
         },
@@ -48,5 +56,7 @@
             }
         }
     ],
-    "wings": ["ora_awareness_wing"]
+    "wings": [
+        "ora_awareness_wing"
+    ]
 }

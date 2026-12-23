@@ -21,10 +21,16 @@
             }
         },
         {
-            "autofire": false,
+            "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
-                "WS0001": "heatseeker",
+                "WS0001": "heatseeker"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
                 "WS0002": "heatseeker"
             }
         }

@@ -18,31 +18,31 @@
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0001": "ora_incantation",
-                "WS0005": "ora_eschewal",
-                "WS0006": "ora_eschewal"
+                "WS0002": "ora_incantation"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0003": "ora_invocation"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0004": "ora_invocation"
             }
         },
         {
             "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
-                "WS0002": "ora_incantation",
-                "WS0007": "ora_eschewal"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0003": "ora_invocation",
-                "WS0008": "ora_eschewal"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0004": "ora_invocation",
+                "WS0005": "ora_eschewal",
+                "WS0006": "ora_eschewal",
+                "WS0007": "ora_eschewal",
+                "WS0008": "ora_eschewal",
                 "WS0009": "ora_eschewal"
             }
         },

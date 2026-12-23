@@ -1,14 +1,15 @@
 package data.shipsystems.scripts.ai;
 
 import com.fs.starfarer.api.combat.CombatEngineAPI;
+import com.fs.starfarer.api.combat.FogOfWarAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipSystemAIScript;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
+import com.fs.starfarer.api.combat.ShipSystemAPI.SystemState;
 import com.fs.starfarer.api.combat.ShipwideAIFlags;
 import com.fs.starfarer.api.combat.ShipwideAIFlags.AIFlags;
 import com.fs.starfarer.api.util.IntervalUtil;
 import java.util.List;
-import org.lazywizard.lazylib.MathUtils;
 import org.lazywizard.lazylib.combat.AIUtils;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -50,7 +51,11 @@ public class ORA_newtonAI implements ShipSystemAIScript {
         if (!timer.intervalElapsed()) {
             return;
         }
-        if (!AIUtils.canUseSystemThisFrame(ship)) {
+        if (system.getState() != SystemState.IDLE
+                || system.isOutOfAmmo() || system.getAmmo() <= 0 || !system.canBeActivated()
+                || ship.isShipSystemDisabled() || ship.controlsLocked()
+                || (ship.getTravelDrive() != null && ship.getTravelDrive().isActive())
+                || !AIUtils.canUseSystemThisFrame(ship)) {
             return;
         }
         if (ship.getFluxTracker() != null && ship.getFluxTracker().isOverloadedOrVenting()) {
@@ -69,20 +74,32 @@ public class ORA_newtonAI implements ShipSystemAIScript {
             return;
         }
 
-        List<ShipAPI> nearby = AIUtils.getNearbyEnemies(ship, LEECH_RANGE);
-        if (nearby == null || nearby.isEmpty()) {
-            return;
-        }
+        List<ShipAPI> ships = engine.getShips();
+        int shipOwner = ship.getOwner();
+        Vector2f shipLoc = ship.getLocation();
+        float shipRadius = ship.getCollisionRadius();
 
         float leechWeight = 0f;
         boolean hasCloseNonFighter = false;
         boolean hasAnyNonFighter = false;
 
-        for (int i = 0; i < nearby.size(); i++) {
-            ShipAPI e = nearby.get(i);
-            if (e == null || !e.isAlive() || e.isHulk()) {
+        for (int i = 0, size = ships.size(); i < size; i++) {
+            ShipAPI e = ships.get(i);
+            if (e == null || e.getOwner() == shipOwner || !e.isAlive() || e.isHulk() || e.isShuttlePod()) {
                 continue;
             }
+            float eRadius = e.getCollisionRadius();
+            float maxDist = LEECH_RANGE + shipRadius + eRadius;
+            Vector2f eLoc = e.getLocation();
+            float dx = eLoc.x - shipLoc.x;
+            if (dx > maxDist || dx < -maxDist) continue;
+            float dy = eLoc.y - shipLoc.y;
+            if (dy > maxDist || dy < -maxDist) continue;
+            float distSq = dx * dx + dy * dy;
+            if (distSq > maxDist * maxDist || !isVisibleToSide(engine, e, shipOwner)) {
+                continue;
+            }
+
             if (e.isCapital()) {
                 leechWeight += 30f;
                 hasAnyNonFighter = true;
@@ -99,8 +116,11 @@ public class ORA_newtonAI implements ShipSystemAIScript {
                 leechWeight += 1f;
             }
 
-            if (!e.isFighter() && MathUtils.getDistance(ship, e) <= CLOSE_DUEL_RANGE) {
-                hasCloseNonFighter = true;
+            if (!hasCloseNonFighter && !e.isFighter()) {
+                float closeMax = CLOSE_DUEL_RANGE + shipRadius + eRadius;
+                if (distSq <= closeMax * closeMax) {
+                    hasCloseNonFighter = true;
+                }
             }
         }
 
@@ -116,8 +136,16 @@ public class ORA_newtonAI implements ShipSystemAIScript {
         }
 
         // Active close duel against frigate/destroyer or escaping under pressure
-        if (hasCloseNonFighter && (escaping || (target != null && target.isAlive() && !target.isFighter()))) {
+        if (hasCloseNonFighter && (escaping || (target != null && target.isAlive() && !target.isHulk() && !target.isFighter()))) {
             ship.useSystem();
         }
+    }
+
+    private static boolean isVisibleToSide(CombatEngineAPI engine, ShipAPI ship, int owner) {
+        if (owner + ship.getOwner() != 1) {
+            return true;
+        }
+        FogOfWarAPI fog = engine.getFogOfWar(owner);
+        return fog == null || fog.isVisible(ship.getLocation());
     }
 }

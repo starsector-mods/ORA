@@ -14,7 +14,6 @@ import org.magiclib.util.MagicTargeting;
 import java.awt.Color;
 import org.lazywizard.lazylib.FastTrig;
 import org.lazywizard.lazylib.MathUtils;
-import org.lazywizard.lazylib.VectorUtils;
 import org.lazywizard.lazylib.combat.AIUtils;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -22,7 +21,7 @@ public class ORA_prayerAI implements MissileAIPlugin {
     
     private CombatEngineAPI engine;
     private final MissileAPI missile;
-    private Vector2f lead = new Vector2f();
+    private Vector2f lead;
     private boolean launch=false;
     private final float DAMPING = 0.05f, MAX_SPEED, offset;
     
@@ -49,7 +48,10 @@ public class ORA_prayerAI implements MissileAIPlugin {
     public void advance(float amount) {                
         
         //skip the AI if the game is paused, the missile is engineless or fading
-        if (Global.getCombatEngine().isPaused()) {return;}
+        if (engine == null) {
+            engine = Global.getCombatEngine();
+        }
+        if (engine == null || engine.isPaused()) {return;}
         
         if(missile.isFading() || missile.isFizzling()){
             engine.addSmoothParticle(missile.getLocation(), missile.getVelocity(), 100, 0.5f, 0.25f, Color.blue);
@@ -103,10 +105,7 @@ public class ORA_prayerAI implements MissileAIPlugin {
                 (float)FastTrig.sin(offset*missile.getElapsed())*7+
                 MathUtils.getShortestRotation(
                     missile.getFacing(),
-                    VectorUtils.getAngle(
-                            missile.getLocation(),
-                            lead
-                    )
+                    angleBetween(missile.getLocation(), lead)
         );
         
         if (aimAngle < 0) {
@@ -119,5 +118,14 @@ public class ORA_prayerAI implements MissileAIPlugin {
         if (Math.abs(aimAngle) < Math.abs(missile.getAngularVelocity()) * DAMPING) {
             missile.setAngularVelocity(aimAngle / DAMPING);
         }
+    }
+
+    private static float angleBetween(Vector2f from, Vector2f to) {
+        float dx = to.x - from.x;
+        float dy = to.y - from.y;
+        if (dx == 0f && dy == 0f) {
+            return 0f;
+        }
+        return MathUtils.clampAngle((float) Math.toDegrees(FastTrig.atan2(dy, dx)));
     }
 }

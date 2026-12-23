@@ -24,7 +24,13 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0002": "gravitonbeam",
+                "WS0002": "gravitonbeam"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
                 "WS0003": "gravitonbeam"
             }
         },
@@ -32,8 +38,18 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
+                "WS0006": "taclaser",
                 "WS0008": "taclaser",
-                "WS0009": "taclaser"
+                "WS0012": "taclaser"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0007": "taclaser",
+                "WS0009": "taclaser",
+                "WS0013": "taclaser"
             }
         },
         {
@@ -42,16 +58,6 @@
             "weapons": {
                 "WS0004": "taclaser",
                 "WS0005": "taclaser"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0006": "taclaser",
-                "WS0007": "taclaser",
-                "WS0012": "taclaser",
-                "WS0013": "taclaser"
             }
         }
     ],

@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.BaseHullMod;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShieldSpecAPI;
 import data.scripts.ai.ORA_broadsideShipAI;
 import java.util.HashMap;
 import java.util.Map;
@@ -27,31 +28,49 @@ public class ORA_shield extends BaseHullMod {
 
     @Override
     public void advanceInCombat(ShipAPI ship, float amount) {
-        if (ship == null || !ship.isAlive()
-                || Global.getCombatEngine() == null || Global.getCombatEngine().isPaused()) {
+        if (ship == null || Global.getCombatEngine() == null || Global.getCombatEngine().isPaused()) {
             return;
         }
 
-        // Coach native BasicShipAI via Priority Behavior Tree without wrapping it
-        ORA_broadsideShipAI.advanceForShip(ship, amount);
-
-        // skip shield deformation when shield is absent, off, or fixed FRONT
-        if (ship.getShield() == null || ship.getShield().isOff() || ship.getShield().getType() == ShieldType.FRONT) {
+        // Coach native BasicShipAI via Priority Behavior Tree without wrapping it.
+        // Skip when ora_design is also present (ORA_design already calls advanceForShip once per sub-step).
+        if (ship.getVariant() == null || !ship.getVariant().hasHullMod("ora_design")) {
+            ORA_broadsideShipAI.advanceForShip(ship, amount);
+        }
+        if (!ship.isAlive() || ship.isHulk()) {
             return;
         }
 
-        // compute effective base shield arc without mutating ShieldArcBonus
-        float specArc = ship.getHullSpec().getShieldSpec() != null ? ship.getHullSpec().getShieldSpec().getArc() : 0f;
+        // skip shield deformation when shield is absent or fixed FRONT
+        if (ship.getShield() == null || ship.getShield().getType() == ShieldType.FRONT || ship.getHullSpec() == null) {
+            return;
+        }
+
+        ShieldSpecAPI shieldSpec = ship.getHullSpec().getShieldSpec();
+        float specArc = shieldSpec != null ? shieldSpec.getArc() : 0f;
         float baseArc;
         if (specArc > 0f) {
             baseArc = ship.getMutableStats().getShieldArcBonus().computeEffective(specArc);
         } else {
-            Float cached = (Float) ship.getCustomData().get(BASE_ARC_KEY);
-            if (cached == null) {
-                cached = ship.getShield().getArc();
-                ship.setCustomData(BASE_ARC_KEY, cached);
+            Object cachedObj = ship.getCustomData().get(BASE_ARC_KEY);
+            if (cachedObj instanceof Float) {
+                baseArc = (Float) cachedObj;
+            } else {
+                baseArc = ship.getShield().getArc();
+                ship.setCustomData(BASE_ARC_KEY, baseArc);
             }
-            baseArc = cached;
+        }
+        float centerX = shieldSpec != null ? shieldSpec.getCenterX() : 0f;
+        float centerY = shieldSpec != null ? shieldSpec.getCenterY() : 0f;
+        float baseRadius = (shieldSpec != null && shieldSpec.getRadius() > 0f)
+                ? shieldSpec.getRadius() : ship.getCollisionRadius();
+
+        // Reset deformed shield geometry cleanly when shield is off so it opens at true base shape
+        if (ship.getShield().isOff()) {
+            ship.getShield().setCenter(centerX, centerY);
+            ship.getShield().setRadius(baseRadius);
+            ship.getShield().setArc(Math.min(360f, baseArc));
+            return;
         }
 
         // calculate the amount of deformation to add:
@@ -72,11 +91,10 @@ public class ORA_shield extends BaseHullMod {
 
         Float devObj = DEVIATION.get(ship.getHullSize());
         float deviation = devObj != null ? devObj : 20f;
-        float centerX = ship.getHullSpec().getShieldSpec() != null ? ship.getHullSpec().getShieldSpec().getCenterX() : 0f;
 
         // apply deformation
-        ship.getShield().setCenter(centerX, centerShiftFactor * side * deviation);
-        ship.getShield().setRadius(ship.getCollisionRadius() + radius * deviation);
+        ship.getShield().setCenter(centerX, centerY + centerShiftFactor * side * deviation);
+        ship.getShield().setRadius(baseRadius + radius * deviation);
         ship.getShield().setArc(Math.min(360f, baseArc + radius * 120f));
     }
 }

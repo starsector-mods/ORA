@@ -4,7 +4,9 @@
     "fluxVents": 20,
     "goalVariant": true,
     "hullId": "ora_grace",
-    "hullMods": ["unstable_injector"],
+    "hullMods": [
+        "unstable_injector"
+    ],
     "permaMods": [],
     "sMods": [],
     "variantId": "ora_grace_assault",
@@ -12,7 +14,9 @@
         {
             "autofire": true,
             "mode": "LINKED",
-            "weapons": {"WS0001": "heavyblaster"}
+            "weapons": {
+                "WS0001": "heavyblaster"
+            }
         },
         {
             "autofire": false,
@@ -25,7 +29,9 @@
         {
             "autofire": true,
             "mode": "LINKED",
-            "weapons": {"WS0002": "pulselaser"}
+            "weapons": {
+                "WS0002": "pulselaser"
+            }
         },
         {
             "autofire": true,

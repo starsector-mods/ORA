@@ -16,13 +16,7 @@
             "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
-                "WS0009": "harpoonpod"
-            }
-        },
-        {
-            "autofire": false,
-            "mode": "ALTERNATING",
-            "weapons": {
+                "WS0009": "harpoonpod",
                 "WS0010": "harpoonpod"
             }
         },
@@ -30,13 +24,7 @@
             "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
-                "WS0013": "breach"
-            }
-        },
-        {
-            "autofire": false,
-            "mode": "ALTERNATING",
-            "weapons": {
+                "WS0013": "breach",
                 "WS0014": "breach"
             }
         },

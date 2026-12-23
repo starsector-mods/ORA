@@ -15,11 +15,6 @@
       "weapons": {
         "WS0001": "ora_callingFighter"
       }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {}
     }
   ],
   "modules": [],

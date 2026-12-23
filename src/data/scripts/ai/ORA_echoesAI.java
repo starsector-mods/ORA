@@ -3,127 +3,153 @@ package data.scripts.ai;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.CollisionClass;
+import com.fs.starfarer.api.combat.CollisionGridAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageType;
-import com.fs.starfarer.api.combat.EmpArcEntityAPI;
+import com.fs.starfarer.api.combat.FogOfWarAPI;
 import com.fs.starfarer.api.combat.GuidedMissileAI;
 import com.fs.starfarer.api.combat.MissileAIPlugin;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipCommand;
+import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.util.IntervalUtil;
 import org.magiclib.util.MagicRender;
 import java.awt.Color;
+import java.util.Iterator;
 import java.util.List;
-import org.lazywizard.lazylib.MathUtils;
 import org.lazywizard.lazylib.VectorUtils;
-import org.lazywizard.lazylib.combat.AIUtils;
-import org.lazywizard.lazylib.combat.CombatUtils;
 import org.lwjgl.util.vector.Vector2f;
 
-public class ORA_echoesAI implements MissileAIPlugin, GuidedMissileAI {          
-        
+public class ORA_echoesAI implements MissileAIPlugin, GuidedMissileAI {
+
+    private static final float SHIP_RANGE = 50f;
+    private static final float MISSILE_RANGE = 150f;
+    private static final float MISSILE_RANGE_SQ = MISSILE_RANGE * MISSILE_RANGE;
+    private static final float MISSILE_BOX = MISSILE_RANGE * 2f;
+    private static final Vector2f ZERO = new Vector2f(0f, 0f);
+    private static final Color WAVE_COLOR = new Color(50, 150, 250, 250);
+    private static final Color EMP_FRINGE_COLOR = new Color(150, 50, 250, 64);
+    private static final Color EMP_CORE_COLOR = new Color(150, 200, 250, 64);
+    private static final Color[] SHIMMER_COLORS = new Color[32];
+
+    static {
+        for (int i = 0; i < SHIMMER_COLORS.length; i++) {
+            SHIMMER_COLORS[i] = new Color(
+                    0.8f + 0.2f * (float) Math.random(),
+                    0.8f + 0.2f * (float) Math.random(),
+                    0.8f + 0.2f * (float) Math.random()
+            );
+        }
+    }
+
     //////////////////////
     //    VARIABLES     //
     //////////////////////
-    
+
     private CombatEngineAPI engine;
     private final MissileAPI missile;
+    private final SpriteAPI sprite;
+    private final Vector2f scratchPos = new Vector2f();
     private CombatEntityAPI target;
-    private IntervalUtil timer=new IntervalUtil(0.05f,0.15f);
+    private final IntervalUtil timer = new IntervalUtil(0.05f, 0.15f);
 
     //////////////////////
     //  DATA COLLECTING //
     //////////////////////
-    
+
     public ORA_echoesAI(MissileAPI missile, ShipAPI launchingShip) {
-        
-        if (engine != Global.getCombatEngine()) {
-            this.engine = Global.getCombatEngine();
-        }        
+        this.engine = Global.getCombatEngine();
         this.missile = missile;
-        target=null;
+        target = null;
         missile.setCollisionClass(CollisionClass.NONE);
-        missile.getSpriteAPI().setAdditiveBlend();
+        this.sprite = missile.getSpriteAPI();
+        if (this.sprite != null) {
+            this.sprite.setAdditiveBlend();
+        }
     }
-    
+
     //////////////////////
     //   MAIN AI LOOP   //
     //////////////////////
-    
+
     @Override
     public void advance(float amount) {
-        
+        if (engine == null) {
+            engine = Global.getCombatEngine();
+        }
         //skip the AI if the game is paused, the missile is engineless or fading
-        if (engine.isPaused() || missile.isFading()) {return;}
-        
-        missile.giveCommand(ShipCommand.ACCELERATE);
-        
-        Global.getSoundPlayer().playLoop("ora_echoesS", missile, 1, 0.5f, missile.getLocation(), missile.getVelocity());
-        
-        missile.getSpriteAPI().setColor(
-                new Color(
-                    0.8f+0.2f*(float)Math.random(),
-                    0.8f+0.2f*(float)Math.random(),
-                    0.8f+0.2f*(float)Math.random()
-                ));
-
-        int flip = 1;
-        if(Math.random()>0.5){
-            flip=-1;
+        if (engine == null || engine.isPaused() || missile.isFading()) {
+            return;
         }
 
-        missile.getSpriteAPI().setSize(
-                flip*(88*(0.8f+0.4f*(float)Math.random())),
-                88*(0.8f+0.2f*(float)Math.random())
-        );
+        missile.giveCommand(ShipCommand.ACCELERATE);
 
-        missile.getSpriteAPI().setCenter(
-                flip*(39+10*(float)Math.random()),
-                39+10*(float)Math.random()
-        );
-        
-        missile.setFacing(VectorUtils.getFacing(missile.getVelocity()));
-        
+        Vector2f mLoc = missile.getLocation();
+        Vector2f mVel = missile.getVelocity();
+        Global.getSoundPlayer().playLoop("ora_echoesS", missile, 1, 0.5f, mLoc, mVel);
+
+        if (sprite != null) {
+            sprite.setColor(SHIMMER_COLORS[(int) (Math.random() * SHIMMER_COLORS.length)]);
+
+            int flip = (Math.random() > 0.5) ? -1 : 1;
+            sprite.setSize(
+                    flip * (88f * (0.8f + 0.4f * (float) Math.random())),
+                    88f * (0.8f + 0.2f * (float) Math.random())
+            );
+            sprite.setCenter(
+                    flip * (39f + 10f * (float) Math.random()),
+                    39f + 10f * (float) Math.random()
+            );
+        }
+
+        missile.setFacing(VectorUtils.getFacing(mVel));
+
         timer.advance(amount);
-        
-        if(timer.intervalElapsed()){
-             
-            if(MagicRender.screenCheck(0.1f, missile.getLocation())){
+
+        if (timer.intervalElapsed()) {
+            boolean visible = MagicRender.screenCheck(0.1f, mLoc);
+            if (visible) {
                 engine.addHitParticle(
-                        missile.getLocation(),
-                        missile.getVelocity(),
-                        200*(0.75f+0.25f*(float)Math.random()),
-                        1,
+                        mLoc,
+                        mVel,
+                        200f * (0.75f + 0.25f * (float) Math.random()),
+                        1f,
                         0.1f,
-                        new Color(50,150,250,250)
+                        WAVE_COLOR
                 );
 
-                engine.addHitParticle(
-                        MathUtils.getRandomPointInCircle(missile.getLocation(), 44),
-                        new Vector2f(),
-                        10,
-                        1,
-                        0.5f,
-                        new Color(50,150,250,250)
-                );
+                double a1 = Math.random() * Math.PI * 2.0;
+                float d1 = (float) Math.sqrt(Math.random()) * 44f;
+                scratchPos.set(mLoc.x + (float) Math.cos(a1) * d1, mLoc.y + (float) Math.sin(a1) * d1);
+                engine.addHitParticle(scratchPos, ZERO, 10f, 1f, 0.5f, WAVE_COLOR);
 
-                engine.addHitParticle(
-                        MathUtils.getRandomPointInCircle(missile.getLocation(), 44),
-                        new Vector2f(),
-                        20,
-                        1,
-                        0.2f,
-                        new Color(50,150,250,250)
-                );
+                double a2 = Math.random() * Math.PI * 2.0;
+                float d2 = (float) Math.sqrt(Math.random()) * 44f;
+                scratchPos.set(mLoc.x + (float) Math.cos(a2) * d2, mLoc.y + (float) Math.sin(a2) * d2);
+                engine.addHitParticle(scratchPos, ZERO, 20f, 1f, 0.2f, WAVE_COLOR);
             }
-            
-            List<ShipAPI>ships=AIUtils.getNearbyEnemies(missile, 50);
-            for(ShipAPI s : ships){
-                if(s.getCollisionClass()!=CollisionClass.NONE){
-                    EmpArcEntityAPI arc = engine.spawnEmpArc(missile.getSource(), 
-                            missile.getLocation(),
+
+            int missileOwner = missile.getOwner();
+            float missileRadius = missile.getCollisionRadius();
+            ShipAPI source = missile.getSource();
+            List<ShipAPI> ships = engine.getShips();
+            for (int i = 0, size = ships.size(); i < size; i++) {
+                ShipAPI s = ships.get(i);
+                if (s == null || s.getOwner() == missileOwner || s.isHulk() || s.isShuttlePod()
+                        || s.getCollisionClass() == CollisionClass.NONE) {
+                    continue;
+                }
+                float maxDist = SHIP_RANGE + missileRadius + s.getCollisionRadius();
+                Vector2f sLoc = s.getLocation();
+                float dx = sLoc.x - mLoc.x;
+                if (dx > maxDist || dx < -maxDist) continue;
+                float dy = sLoc.y - mLoc.y;
+                if (dy > maxDist || dy < -maxDist) continue;
+                if (dx * dx + dy * dy <= maxDist * maxDist && isVisibleToSide(engine, s, missileOwner)) {
+                    engine.spawnEmpArc(source,
+                            mLoc,
                             s,
                             s,
                             DamageType.ENERGY,
@@ -132,65 +158,64 @@ public class ORA_echoesAI implements MissileAIPlugin, GuidedMissileAI {
                             1000,
                             null,
                             3,
-                            new Color(150,50,250,64),
-                            new Color(150,200,250,64)
+                            EMP_FRINGE_COLOR,
+                            EMP_CORE_COLOR
                     );
                 }
             }
-            
-            List<MissileAPI>missiles=CombatUtils.getMissilesWithinRange(missile.getLocation(), 150);
-            for(MissileAPI m : missiles){
-                if(m==missile) continue;
-                if(m.getOwner() == missile.getOwner()) continue;
-                if(m.getCollisionClass()!=CollisionClass.NONE) {
-                    float r=(float)Math.random();
-                    if(r>0.75){
-                        m.setArmedWhileFizzling(false);
-                    }
-                    if(r>0.5){
-                        m.flameOut();
 
-                        engine.addHitParticle(
-                                m.getLocation(),
-                                m.getVelocity(),
-                                50,
-                                1,
-                                0.25f,
-                                new Color(50,150,250,250)
-                        );
+            CollisionGridAPI missileGrid = engine.getMissileGrid();
+            if (missileGrid != null) {
+                Iterator<Object> mIt = missileGrid.getCheckIterator(mLoc, MISSILE_BOX, MISSILE_BOX);
+                while (mIt.hasNext()) {
+                    Object o = mIt.next();
+                    if (!(o instanceof MissileAPI)) continue;
+                    MissileAPI m = (MissileAPI) o;
+                    if (m == missile || m.getOwner() == missileOwner || m.getCollisionClass() == CollisionClass.NONE) {
+                        continue;
+                    }
+                    Vector2f otherLoc = m.getLocation();
+                    float dx = otherLoc.x - mLoc.x;
+                    if (dx > MISSILE_RANGE || dx < -MISSILE_RANGE) continue;
+                    float dy = otherLoc.y - mLoc.y;
+                    if (dy > MISSILE_RANGE || dy < -MISSILE_RANGE) continue;
+                    if (dx * dx + dy * dy <= MISSILE_RANGE_SQ) {
+                        float r = (float) Math.random();
+                        if (r > 0.75f) {
+                            m.setArmedWhileFizzling(false);
+                        }
+                        if (r > 0.5f) {
+                            m.flameOut();
+                            engine.addHitParticle(
+                                    otherLoc,
+                                    m.getVelocity(),
+                                    50f,
+                                    1f,
+                                    0.25f,
+                                    WAVE_COLOR
+                            );
+                        }
                     }
                 }
             }
-            
-            if(missile.isFizzling()){
-                if(MagicRender.screenCheck(0.1f, missile.getLocation())){
-                    engine.spawnExplosion(
-                            missile.getLocation(),
-                            new Vector2f(), 
-                            new Color(50,150,250,250),
-                            175,
-                            0.5f
-                    );
-                    engine.addHitParticle(
-                            missile.getLocation(),
-                            new Vector2f(),
-                            150,
-                            1,
-                            0.25f,
-                            new Color(50,150,250,250)
-                    );
-                    engine.addHitParticle(
-                            missile.getLocation(),
-                            new Vector2f(),
-                            150,
-                            1,
-                            0.1f,
-                            Color.white
-                    );
+
+            if (missile.isFizzling()) {
+                if (visible) {
+                    engine.spawnExplosion(mLoc, ZERO, WAVE_COLOR, 175f, 0.5f);
+                    engine.addHitParticle(mLoc, ZERO, 150f, 1f, 0.25f, WAVE_COLOR);
+                    engine.addHitParticle(mLoc, ZERO, 150f, 1f, 0.1f, Color.white);
                 }
                 engine.removeEntity(missile);
             }
         }
+    }
+
+    private static boolean isVisibleToSide(CombatEngineAPI engine, ShipAPI ship, int owner) {
+        if (owner + ship.getOwner() != 1) {
+            return true;
+        }
+        FogOfWarAPI fog = engine.getFogOfWar(owner);
+        return fog == null || fog.isVisible(ship.getLocation());
     }
     
     @Override

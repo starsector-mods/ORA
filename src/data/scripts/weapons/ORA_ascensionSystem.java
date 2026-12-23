@@ -3,24 +3,26 @@ package data.scripts.weapons;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.EveryFrameWeaponEffectPlugin;
+import com.fs.starfarer.api.combat.FogOfWarAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
+import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.util.IntervalUtil;
 import org.magiclib.util.MagicRender;
 import java.awt.Color;
+import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
+import org.lazywizard.lazylib.FastTrig;
 import org.lazywizard.lazylib.MathUtils;
-import org.lazywizard.lazylib.VectorUtils;
-import org.lazywizard.lazylib.combat.AIUtils;
 import org.lwjgl.util.vector.Vector2f;
 import static data.scripts.util.ORA_txt.txt;
 
 public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
 
+    private static final Vector2f ZERO = new Vector2f(0f, 0f);
     private boolean lightOn = true;
     private float leeching = 0f, level = 0f;
     private ShipAPI ship;
@@ -37,6 +39,9 @@ public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
     private final String UI2 = txt("%");
 
     private final Set<ShipAPI> leeched = new HashSet<>();
+    private final List<ShipAPI> leechedList = new ArrayList<>();
+    private final Set<ShipAPI> nearbySet = new HashSet<>();
+    private final List<ShipAPI> nearbyList = new ArrayList<>();
     // Cap max timeflow at 1f + MAX_BUFF = 3.0f (matching Scarab/Chronos balance)
     private final float MAX_BUFF = 2f;
     private final int RANGE = 1000;
@@ -129,35 +134,65 @@ public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
 
             timer.advance(amount);
             if (timer.intervalElapsed()) {
+                nearbySet.clear();
+                nearbyList.clear();
 
-                List<ShipAPI> nearby = AIUtils.getNearbyEnemies(ship, RANGE);
-                Set<ShipAPI> nearbySet = new HashSet<>();
-                for (ShipAPI s : nearby) {
-                    if (s != null && s.isAlive()) {
+                int shipOwner = ship.getOwner();
+                Vector2f shipLoc = ship.getLocation();
+                float shipRadius = ship.getCollisionRadius();
+                List<ShipAPI> ships = engine.getShips();
+                for (int i = 0, size = ships.size(); i < size; i++) {
+                    ShipAPI s = ships.get(i);
+                    if (s == null || s.getOwner() == shipOwner || s.isHulk() || s.isShuttlePod() || !s.isAlive()) {
+                        continue;
+                    }
+                    float maxDist = RANGE + shipRadius + s.getCollisionRadius();
+                    Vector2f sLoc = s.getLocation();
+                    float dx = sLoc.x - shipLoc.x;
+                    if (dx > maxDist || dx < -maxDist) continue;
+                    float dy = sLoc.y - shipLoc.y;
+                    if (dy > maxDist || dy < -maxDist) continue;
+                    if (dx * dx + dy * dy <= maxDist * maxDist && isVisibleToSide(engine, s, shipOwner)) {
                         nearbySet.add(s);
+                        nearbyList.add(s);
                     }
                 }
 
                 // Unleech any previously tracked ship that left range or died
-                Iterator<ShipAPI> it = leeched.iterator();
-                while (it.hasNext()) {
-                    ShipAPI s = it.next();
+                for (int i = leechedList.size() - 1; i >= 0; i--) {
+                    ShipAPI s = leechedList.get(i);
                     if (!nearbySet.contains(s)) {
                         unapplyLeech(s);
-                        it.remove();
+                        leeched.remove(s);
+                        int last = leechedList.size() - 1;
+                        if (i != last) {
+                            leechedList.set(i, leechedList.get(last));
+                        }
+                        leechedList.remove(last);
                     }
                 }
 
+                boolean sourceVisible = MagicRender.screenCheck(0.1f, shipLoc);
+                int alpha = Math.max(0, Math.min(255, (int) (200 * level)));
+                Color leechColor = (visible || sourceVisible) ? new Color(255, 255, 255, alpha) : null;
+                SpriteAPI leechSprite = (visible || sourceVisible) ? Global.getSettings().getSprite("graphics/fx/ora_leech.png") : null;
+                float mult = 1f - (level * 0.5f);
+                float sourceSize = shipRadius * 2f;
+
                 // Apply/refresh leech on all current nearby enemies
-                for (ShipAPI s : nearbySet) {
-                    applyLeech(s, ship, level, visible);
-                    leeched.add(s);
+                for (int i = 0, size = nearbyList.size(); i < size; i++) {
+                    ShipAPI s = nearbyList.get(i);
+                    applyLeech(engine, s, ship, mult, sourceSize, visible, sourceVisible, leechColor, leechSprite);
+                    if (leeched.add(s)) {
+                        leechedList.add(s);
+                    }
                 }
 
                 // apply the leeching bonus
-                if (!leeched.isEmpty()) {
+                if (!leechedList.isEmpty()) {
                     float targets = 0f;
-                    for (ShipAPI s : leeched) {
+                    for (int i = 0, size = leechedList.size(); i < size; i++) {
+                        ShipAPI s = leechedList.get(i);
                         if (s.isCapital()) {
                             targets += 30f;
                         } else if (s.isCruiser()) {
@@ -219,27 +254,35 @@ public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
             unapplyBuff(ship);
         }
         clearLeeched();
+        nearbySet.clear();
+        nearbyList.clear();
     }
 
     private void clearLeeched() {
-        for (ShipAPI s : leeched) {
-            unapplyLeech(s);
+        for (int i = 0, size = leechedList.size(); i < size; i++) {
+            unapplyLeech(leechedList.get(i));
         }
         leeched.clear();
+        leechedList.clear();
     }
 
-    private void applyLeech(ShipAPI target, ShipAPI source, float level, boolean visible) {
+    private void applyLeech(CombatEngineAPI engine, ShipAPI target, ShipAPI source, float mult,
+            float size2, boolean visible, boolean sourceVisible, Color leechColor, SpriteAPI leechSprite) {
         if (target == null || target.getMutableStats() == null) return;
-        float mult = 1f - (level * 0.5f);
         target.getMutableStats().getMaxSpeed().modifyMult(leechId, mult);
         target.getMutableStats().getAcceleration().modifyMult(leechId, mult);
         target.getMutableStats().getDeceleration().modifyMult(leechId, mult);
         target.getMutableStats().getMaxTurnRate().modifyMult(leechId, mult);
         target.getMutableStats().getTurnAcceleration().modifyMult(leechId, mult);
 
+        if (!visible && !sourceVisible) {
+            return;
+        }
+
+        Vector2f targetLoc = target.getLocation();
+        Vector2f sourceLoc = source.getLocation();
         float size = target.getCollisionRadius() * 2f;
-        float angle = VectorUtils.getAngle(target.getLocation(), source.getLocation());
-        float size2 = source.getCollisionRadius() * 2f;
+        float angle = angleBetween(targetLoc, sourceLoc);
 
         int particle;
 
@@ -257,7 +300,7 @@ public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
 
         if (visible) {
             MagicRender.objectspace(
-                    Global.getSettings().getSprite("graphics/fx/ora_leech.png"),
+                    leechSprite,
                     target,
                     new Vector2f(),
                     new Vector2f(),
@@ -266,7 +309,7 @@ public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
                     angle + 180f,
                     0,
                     false,
-                    new Color(255, 255, 255, (int) (200 * level)),
+                    leechColor,
                     true,
                     0.05f,
                     0.0f,
@@ -275,9 +318,9 @@ public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
             );
 
             for (int i = 0; i < particle; i++) {
-                Global.getCombatEngine().addHitParticle(
-                        MathUtils.getPoint(target.getLocation(), target.getCollisionRadius() - (float) Math.random() * 50f, angle - 10f + (20f * (float) Math.random())),
-                        MathUtils.getPoint(new Vector2f(), 100f + (float) Math.random() * 100f, angle),
+                engine.addHitParticle(
+                        MathUtils.getPoint(targetLoc, target.getCollisionRadius() - (float) Math.random() * 50f, angle - 10f + (20f * (float) Math.random())),
+                        MathUtils.getPoint(ZERO, 100f + (float) Math.random() * 100f, angle),
                         3f + 5f * (float) Math.random(),
                         0.5f,
                         0.25f + 0.5f * (float) Math.random(),
@@ -286,9 +329,9 @@ public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
             }
         }
 
-        if (MagicRender.screenCheck(0.1f, source.getLocation())) {
+        if (sourceVisible) {
             MagicRender.objectspace(
-                    Global.getSettings().getSprite("graphics/fx/ora_leech.png"),
+                    leechSprite,
                     source,
                     new Vector2f(),
                     new Vector2f(),
@@ -297,7 +340,7 @@ public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
                     angle,
                     0,
                     false,
-                    new Color(255, 255, 255, (int) (200 * level)),
+                    leechColor,
                     true,
                     0.05f,
                     0.0f,
@@ -306,9 +349,9 @@ public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
             );
 
             for (int i = 0; i < particle; i++) {
-                Global.getCombatEngine().addHitParticle(
-                        MathUtils.getPoint(source.getLocation(), source.getCollisionRadius() + 50f + (float) Math.random() * 100f, angle + 170f + (20f * (float) Math.random())),
-                        MathUtils.getPoint(new Vector2f(), 100f + (float) Math.random() * 100f, angle),
+                engine.addHitParticle(
+                        MathUtils.getPoint(sourceLoc, source.getCollisionRadius() + 50f + (float) Math.random() * 100f, angle + 170f + (20f * (float) Math.random())),
+                        MathUtils.getPoint(ZERO, 100f + (float) Math.random() * 100f, angle),
                         3f + 5f * (float) Math.random(),
                         0.5f,
                         0.25f + 0.5f * (float) Math.random(),
@@ -316,6 +359,23 @@ public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
                 );
             }
         }
+    }
+
+    private static float angleBetween(Vector2f from, Vector2f to) {
+        float dx = to.x - from.x;
+        float dy = to.y - from.y;
+        if (dx == 0f && dy == 0f) {
+            return 0f;
+        }
+        return MathUtils.clampAngle((float) Math.toDegrees(FastTrig.atan2(dy, dx)));
+    }
+
+    private static boolean isVisibleToSide(CombatEngineAPI engine, ShipAPI ship, int owner) {
+        if (owner + ship.getOwner() != 1) {
+            return true;
+        }
+        FogOfWarAPI fog = engine.getFogOfWar(owner);
+        return fog == null || fog.isVisible(ship.getLocation());
     }
 
     private void unapplyLeech(ShipAPI target) {

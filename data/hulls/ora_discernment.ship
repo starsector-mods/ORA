@@ -124,7 +124,7 @@
       "size": "SMALL",
       "type": "MISSILE",
       "mount": "TURRET",
-      "arc": 5,
+      "arc": 45,
       "angle": -90,
       "locations": [46, -43],
       "renderOrderMod": 10
@@ -134,7 +134,7 @@
       "size": "SMALL",
       "type": "MISSILE",
       "mount": "TURRET",
-      "arc": 5,
+      "arc": 45,
       "angle": 90,
       "locations": [46, 43],
       "renderOrderMod": 10
@@ -144,7 +144,7 @@
       "size": "SMALL",
       "type": "MISSILE",
       "mount": "TURRET",
-      "arc": 5,
+      "arc": 45,
       "angle": -90,
       "locations": [22, -43],
       "renderOrderMod": 10
@@ -154,7 +154,7 @@
       "size": "SMALL",
       "type": "MISSILE",
       "mount": "TURRET",
-      "arc": 5,
+      "arc": 45,
       "angle": 90,
       "locations": [22, 43],
       "renderOrderMod": 10
@@ -164,7 +164,7 @@
       "size": "SMALL",
       "type": "MISSILE",
       "mount": "TURRET",
-      "arc": 5,
+      "arc": 45,
       "angle": -90,
       "locations": [-2, -43],
       "renderOrderMod": 10
@@ -174,7 +174,7 @@
       "size": "SMALL",
       "type": "MISSILE",
       "mount": "TURRET",
-      "arc": 5,
+      "arc": 45,
       "angle": 90,
       "locations": [-2, 43],
       "renderOrderMod": 10

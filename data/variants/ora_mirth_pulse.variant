@@ -4,7 +4,9 @@
     "fluxVents": 10,
     "goalVariant": true,
     "hullId": "ora_mirth",
-    "hullMods": ["missleracks"],
+    "hullMods": [
+        "missleracks"
+    ],
     "permaMods": [],
     "sMods": [],
     "variantId": "ora_mirth_pulse",
@@ -12,13 +14,21 @@
         {
             "autofire": true,
             "mode": "LINKED",
-            "weapons": {"WS0001": "sabotpod"}
+            "weapons": {
+                "WS0001": "sabotpod"
+            }
         },
         {
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0003": "ora_litany",
+                "WS0003": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
                 "WS0004": "ora_litany"
             }
         },

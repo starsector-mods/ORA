@@ -22,7 +22,13 @@
             "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
-                "WS0002": "typhoon",
+                "WS0002": "typhoon"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
                 "WS0003": "typhoon"
             }
         },
@@ -31,7 +37,15 @@
             "mode": "LINKED",
             "weapons": {
                 "WS0008": "ora_recital",
-                "WS0009": "ora_recital"
+                "WS0010": "ora_recital"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0009": "ora_recital",
+                "WS0011": "ora_recital"
             }
         },
         {
@@ -39,9 +53,7 @@
             "mode": "LINKED",
             "weapons": {
                 "WS0004": "ioncannon",
-                "WS0005": "ora_recital",
-                "WS0010": "ora_recital",
-                "WS0011": "ora_recital"
+                "WS0005": "ora_recital"
             }
         },
         {

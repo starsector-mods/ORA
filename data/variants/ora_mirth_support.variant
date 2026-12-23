@@ -12,20 +12,30 @@
         {
             "autofire": true,
             "mode": "LINKED",
-            "weapons": {"WS0001": "ora_eschewal"}
+            "weapons": {
+                "WS0001": "ora_eschewal"
+            }
         },
         {
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0003": "ora_litany",
+                "WS0003": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
                 "WS0004": "ora_litany"
             }
         },
         {
             "autofire": true,
             "mode": "LINKED",
-            "weapons": {"WS0002": "ora_recital"}
+            "weapons": {
+                "WS0002": "ora_recital"
+            }
         },
         {
             "autofire": true,

@@ -22,13 +22,7 @@
             "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
-                "WS0007": "sabot"
-            }
-        },
-        {
-            "autofire": false,
-            "mode": "ALTERNATING",
-            "weapons": {
+                "WS0007": "sabot",
                 "WS0008": "sabot"
             }
         },

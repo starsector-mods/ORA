@@ -14,7 +14,7 @@
     "variantId": "ora_discernment_support",
     "weaponGroups": [
         {
-            "autofire": false,
+            "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0005": "pilum",
@@ -24,7 +24,7 @@
             }
         },
         {
-            "autofire": false,
+            "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0004": "pilum",
@@ -34,7 +34,7 @@
             }
         },
         {
-            "autofire": false,
+            "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0013": "heatseeker",
@@ -43,7 +43,7 @@
             }
         },
         {
-            "autofire": false,
+            "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0012": "heatseeker",

@@ -1,13 +1,14 @@
 package data.shipsystems.scripts.ai;
 
 import com.fs.starfarer.api.combat.CombatEngineAPI;
+import com.fs.starfarer.api.combat.FogOfWarAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipSystemAIScript;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
+import com.fs.starfarer.api.combat.ShipSystemAPI.SystemState;
 import com.fs.starfarer.api.combat.ShipwideAIFlags;
 import com.fs.starfarer.api.util.IntervalUtil;
 import java.util.List;
-import org.lazywizard.lazylib.MathUtils;
 import org.lazywizard.lazylib.combat.AIUtils;
 import org.lwjgl.util.vector.Vector2f;
 
@@ -47,64 +48,84 @@ public class ORA_coordinationAI implements ShipSystemAIScript {
         if (!timer.intervalElapsed()) {
             return;
         }
-        if (!AIUtils.canUseSystemThisFrame(ship)) {
+        if (system.getState() != SystemState.IDLE
+                || system.isOutOfAmmo() || system.getAmmo() <= 0 || !system.canBeActivated()
+                || ship.isShipSystemDisabled() || ship.controlsLocked()
+                || (ship.getTravelDrive() != null && ship.getTravelDrive().isActive())
+                || !AIUtils.canUseSystemThisFrame(ship)) {
             return;
         }
         if (ship.getFluxTracker() != null && ship.getFluxTracker().isOverloadedOrVenting()) {
             return;
         }
 
-        // Only spend charges when enemy combat ships are close enough for the aura to matter
-        List<ShipAPI> nearbyEnemies = AIUtils.getNearbyEnemies(ship, COMBAT_PROXIMITY);
+        // Single zero-allocation pass checking both enemy combat proximity and allied aura benefit score
+        List<ShipAPI> ships = engine.getShips();
+        int shipOwner = ship.getOwner();
+        Vector2f shipLoc = ship.getLocation();
+        float shipRadius = ship.getCollisionRadius();
         boolean combatActive = false;
-        if (nearbyEnemies != null) {
-            for (int i = 0; i < nearbyEnemies.size(); i++) {
-                ShipAPI e = nearbyEnemies.get(i);
-                if (e != null && e.isAlive() && !e.isHulk() && !e.isFighter()) {
+        float totalBenefitScore = 0f;
+
+        for (int i = 0, size = ships.size(); i < size; i++) {
+            ShipAPI s = ships.get(i);
+            if (s == null || !s.isAlive() || s.isHulk() || s.isShuttlePod() || s.isFighter()) {
+                continue;
+            }
+            if (s.getOwner() != shipOwner) {
+                if (combatActive) {
+                    continue;
+                }
+                float maxDist = COMBAT_PROXIMITY + shipRadius + s.getCollisionRadius();
+                Vector2f sLoc = s.getLocation();
+                float dx = sLoc.x - shipLoc.x;
+                if (dx > maxDist || dx < -maxDist) continue;
+                float dy = sLoc.y - shipLoc.y;
+                if (dy > maxDist || dy < -maxDist) continue;
+                if (dx * dx + dy * dy <= maxDist * maxDist && isVisibleToSide(engine, s, shipOwner)) {
                     combatActive = true;
-                    break;
+                    if (totalBenefitScore >= 4.0f) {
+                        ship.useSystem();
+                        return;
+                    }
+                }
+            } else if (s != ship && !s.isDrone()) {
+                float maxDist = AURA_RANGE + shipRadius + s.getCollisionRadius();
+                Vector2f sLoc = s.getLocation();
+                float dx = sLoc.x - shipLoc.x;
+                if (dx > maxDist || dx < -maxDist) continue;
+                float dy = sLoc.y - shipLoc.y;
+                if (dy > maxDist || dy < -maxDist) continue;
+                if (dx * dx + dy * dy <= maxDist * maxDist) {
+                    float sizeWeight = allyWeight(s);
+                    float cr = s.getCurrentCR();
+                    // Highest value when allies are losing CR (<0.75) or below peak bonus (<0.95)
+                    float crMult;
+                    if (cr < 0.70f) {
+                        crMult = 2.0f;
+                    } else if (cr < 0.90f) {
+                        crMult = 1.35f;
+                    } else if (cr < 0.99f) {
+                        crMult = 0.85f;
+                    } else {
+                        crMult = 0.35f; // Already at 100% CR; still halts decay during prolonged fights
+                    }
+                    totalBenefitScore += sizeWeight * crMult;
+                    if (combatActive && totalBenefitScore >= 4.0f) {
+                        ship.useSystem();
+                        return;
+                    }
                 }
             }
         }
-        if (!combatActive) {
-            return;
-        }
+    }
 
-        List<ShipAPI> allies = AIUtils.getNearbyAllies(ship, AURA_RANGE);
-        if (allies == null || allies.isEmpty()) {
-            return;
+    private static boolean isVisibleToSide(CombatEngineAPI engine, ShipAPI ship, int owner) {
+        if (owner + ship.getOwner() != 1) {
+            return true;
         }
-
-        float totalBenefitScore = 0f;
-        for (int i = 0; i < allies.size(); i++) {
-            ShipAPI ally = allies.get(i);
-            if (ally == null || ally == ship || !ally.isAlive() || ally.isHulk()
-                    || ally.isFighter() || ally.isDrone()) {
-                continue;
-            }
-            if (!MathUtils.isWithinRange(ally, ship, AURA_RANGE)) {
-                continue;
-            }
-
-            float sizeWeight = allyWeight(ally);
-            float cr = ally.getCurrentCR();
-            // Highest value when allies are losing CR (<0.75) or below peak bonus (<0.95)
-            float crMult;
-            if (cr < 0.70f) {
-                crMult = 2.0f;
-            } else if (cr < 0.90f) {
-                crMult = 1.35f;
-            } else if (cr < 0.99f) {
-                crMult = 0.85f;
-            } else {
-                crMult = 0.35f; // Already at 100% CR; still halts decay during prolonged fights
-            }
-            totalBenefitScore += sizeWeight * crMult;
-        }
-
-        if (totalBenefitScore >= 4.0f) {
-            ship.useSystem();
-        }
+        FogOfWarAPI fog = engine.getFogOfWar(owner);
+        return fog == null || fog.isVisible(ship.getLocation());
     }
 
     private static float allyWeight(ShipAPI s) {
