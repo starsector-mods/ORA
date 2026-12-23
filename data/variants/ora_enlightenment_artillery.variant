@@ -15,7 +15,7 @@
     "weaponGroups": [
         {
             "autofire": true,
-            "mode": "ALTERNATING",
+            "mode": "LINKED",
             "weapons": {
                 "WS0001": "ora_incantation",
                 "WS0002": "ora_incantation"
@@ -37,7 +37,7 @@
         },
         {
             "autofire": true,
-            "mode": "ALTERNATING",
+            "mode": "LINKED",
             "weapons": {
                 "WS0005": "ora_eschewal",
                 "WS0006": "ora_eschewal",
@@ -60,14 +60,14 @@
         },
         {
             "autofire": true,
-            "mode": "ALTERNATING",
+            "mode": "LINKED",
             "weapons": {
                 "WS0010": "ora_echoes",
                 "WS0011": "ora_echoes"
             }
         },
         {
-            "autofire": false,
+            "autofire": true,
             "mode": "LINKED",
             "weapons": {
                 "WS0013": "ora_choir",

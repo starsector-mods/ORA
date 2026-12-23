@@ -17,7 +17,7 @@
     "weaponGroups": [
         {
             "autofire": true,
-            "mode": "ALTERNATING",
+            "mode": "LINKED",
             "weapons": {
                 "WS0001": "autopulse",
                 "WS0005": "pulselaser",
@@ -26,34 +26,11 @@
         },
         {
             "autofire": true,
-            "mode": "ALTERNATING",
-            "weapons": {
-                "WS0002": "autopulse",
-                "WS0007": "pulselaser"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "ALTERNATING",
+            "mode": "LINKED",
             "weapons": {
                 "WS0003": "autopulse",
                 "WS0008": "pulselaser",
-                "WS0010": "pulselaser"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "ALTERNATING",
-            "weapons": {
-                "WS0004": "autopulse",
-                "WS0009": "pulselaser",
-                "WS0011": "pulselaser"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "ALTERNATING",
-            "weapons": {
+                "WS0010": "pulselaser",
                 "WS0015": "irpulse",
                 "WS0017": "irpulse",
                 "WS0019": "irpulse"
@@ -61,11 +38,22 @@
         },
         {
             "autofire": true,
-            "mode": "ALTERNATING",
+            "mode": "LINKED",
             "weapons": {
+                "WS0004": "autopulse",
+                "WS0009": "pulselaser",
+                "WS0011": "pulselaser",
                 "WS0016": "irpulse",
                 "WS0018": "irpulse",
                 "WS0020": "irpulse"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0002": "autopulse",
+                "WS0007": "pulselaser"
             }
         },
         {

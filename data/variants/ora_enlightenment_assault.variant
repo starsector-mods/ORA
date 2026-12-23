@@ -45,7 +45,7 @@
         },
         {
             "autofire": true,
-            "mode": "LINKED",
+            "mode": "ALTERNATING",
             "weapons": {
                 "WS0005": "pilum",
                 "WS0008": "pilum",

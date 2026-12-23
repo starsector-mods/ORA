@@ -22,44 +22,32 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
+                "WS0005": "ora_eschewal",
+                "WS0007": "ora_eschewal",
+                "WS0009": "ora_eschewal",
+                "WS0013": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0006": "ora_eschewal",
+                "WS0008": "ora_eschewal",
+                "WS0010": "ora_eschewal",
+                "WS0014": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
                 "WS0002": "ora_eschewal",
                 "WS0004": "ora_litany"
             }
         },
         {
             "autofire": true,
-            "mode": "ALTERNATING",
-            "weapons": {
-                "WS0005": "ora_eschewal",
-                "WS0007": "ora_eschewal",
-                "WS0009": "ora_eschewal"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "ALTERNATING",
-            "weapons": {
-                "WS0006": "ora_eschewal",
-                "WS0008": "ora_eschewal",
-                "WS0010": "ora_eschewal"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0013": "ora_litany"
-            }
-        },
-        {
-            "autofire": false,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0014": "ora_litany"
-            }
-        },
-        {
-            "autofire": false,
             "mode": "LINKED",
             "weapons": {
                 "WS0003": "ora_choir",

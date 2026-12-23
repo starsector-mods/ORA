@@ -23,7 +23,7 @@
         },
         {
             "autofire": true,
-            "mode": "ALTERNATING",
+            "mode": "LINKED",
             "weapons": {
                 "WS0005": "taclaser",
                 "WS0007": "taclaser",

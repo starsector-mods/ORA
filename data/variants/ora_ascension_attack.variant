@@ -4,7 +4,9 @@
     "fluxVents": 10,
     "goalVariant": true,
     "hullId": "ora_ascension",
-    "hullMods": ["hardenedshieldemitter"],
+    "hullMods": [
+        "hardenedshieldemitter"
+    ],
     "permaMods": [],
     "sMods": [],
     "variantId": "ora_ascension_attack",
@@ -12,16 +14,20 @@
         {
             "autofire": false,
             "mode": "LINKED",
-            "weapons": {"WS0001": "typhoon"}
+            "weapons": {
+                "WS0001": "typhoon"
+            }
         },
         {
             "autofire": true,
             "mode": "LINKED",
-            "weapons": {"WS0002": "heavyblaster"}
+            "weapons": {
+                "WS0002": "heavyblaster"
+            }
         },
         {
             "autofire": true,
-            "mode": "ALTERNATING",
+            "mode": "LINKED",
             "weapons": {
                 "WS0003": "ora_choir",
                 "WS0004": "ora_choir"

@@ -4,7 +4,9 @@
     "fluxVents": 10,
     "goalVariant": true,
     "hullId": "ora_ascension",
-    "hullMods": ["hardenedshieldemitter"],
+    "hullMods": [
+        "hardenedshieldemitter"
+    ],
     "permaMods": [],
     "sMods": [],
     "variantId": "ora_ascension_combat",
@@ -12,11 +14,13 @@
         {
             "autofire": true,
             "mode": "LINKED",
-            "weapons": {"WS0001": "pulselaser"}
+            "weapons": {
+                "WS0001": "pulselaser"
+            }
         },
         {
             "autofire": true,
-            "mode": "ALTERNATING",
+            "mode": "LINKED",
             "weapons": {
                 "WS0003": "ora_litany",
                 "WS0004": "ora_litany"
@@ -25,7 +29,9 @@
         {
             "autofire": true,
             "mode": "LINKED",
-            "weapons": {"WS0002": "ora_echoes"}
+            "weapons": {
+                "WS0002": "ora_echoes"
+            }
         }
     ]
 }

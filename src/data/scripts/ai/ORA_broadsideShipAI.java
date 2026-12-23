@@ -504,8 +504,8 @@ public class ORA_broadsideShipAI {
                 && !b.flags.hasFlag(AIFlags.SAFE_VENT)) {
             b.flags.setFlag(AIFlags.KEEP_SHIELDS_ON, 0.50f);
         }
-        if (b.hardFluxLevel > 0.50f || b.fluxLevel > 0.70f) {
-            b.flags.setFlag(AIFlags.DO_NOT_AUTOFIRE_NON_ESSENTIAL_GROUPS, 0.70f);
+        if (b.hardFluxLevel > 0.72f || b.fluxLevel > 0.85f) {
+            b.flags.setFlag(AIFlags.DO_NOT_AUTOFIRE_NON_ESSENTIAL_GROUPS, 0.50f);
         }
         return Status.SUCCESS;
     }
@@ -588,8 +588,8 @@ public class ORA_broadsideShipAI {
                 && !b.flags.hasFlag(AIFlags.SAFE_VENT)) {
             b.flags.setFlag(AIFlags.KEEP_SHIELDS_ON, 0.45f);
         }
-        if (b.hardFluxLevel > 0.55f || b.fluxLevel > 0.72f) {
-            b.flags.setFlag(AIFlags.DO_NOT_AUTOFIRE_NON_ESSENTIAL_GROUPS, 0.60f);
+        if (b.hardFluxLevel > 0.75f || b.fluxLevel > 0.85f) {
+            b.flags.setFlag(AIFlags.DO_NOT_AUTOFIRE_NON_ESSENTIAL_GROUPS, 0.50f);
         }
         return Status.SUCCESS;
     }
@@ -655,7 +655,9 @@ public class ORA_broadsideShipAI {
             b.flags.setFlag(AIFlags.BACK_OFF_MIN_RANGE, 0.60f, Float.valueOf(b.maxBroadsideRange * 1.05f));
         }
         b.flags.unsetFlag(AIFlags.BACK_OFF_MAX_RANGE);
-        b.flags.setFlag(AIFlags.DO_NOT_AUTOFIRE_NON_ESSENTIAL_GROUPS, 0.50f);
+        if (b.hardFluxLevel > 0.75f || b.fluxLevel > 0.85f) {
+            b.flags.setFlag(AIFlags.DO_NOT_AUTOFIRE_NON_ESSENTIAL_GROUPS, 0.45f);
+        }
         return Status.SUCCESS;
     }
 

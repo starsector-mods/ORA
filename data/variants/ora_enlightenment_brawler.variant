@@ -16,13 +16,7 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0001": "ora_calling"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
+                "WS0001": "ora_calling",
                 "WS0002": "ora_calling"
             }
         },
@@ -46,7 +40,7 @@
         },
         {
             "autofire": true,
-            "mode": "ALTERNATING",
+            "mode": "LINKED",
             "weapons": {
                 "WS0006": "ora_eschewal",
                 "WS0007": "ora_eschewal"
@@ -60,7 +54,13 @@
                 "WS0008": "ora_prayer",
                 "WS0009": "ora_prayer",
                 "WS0010": "ora_prayer",
-                "WS0011": "ora_prayer",
+                "WS0011": "ora_prayer"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
                 "WS0015": "heatseeker",
                 "WS0016": "heatseeker"
             }
