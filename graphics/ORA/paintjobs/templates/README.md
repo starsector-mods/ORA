@@ -1,0 +1,16 @@
+# ORA Fan Project Resources (Paintjob Templates)
+# Source: https://imgur.com/a/ora-fan-project-resources-D48Th9m
+
+- `01_base_purple.png` — Base Purple (1743x747, 794189 bytes, `https://i.imgur.com/jkFEx4T.png`)
+- `02_base_blue.png` — Base Blue (1743x747, 832861 bytes, `https://i.imgur.com/WQgFoPQ.png`)
+- `03_base_cyan.png` — Base Cyan (1743x747, 850239 bytes, `https://i.imgur.com/3E3aKc8.png`)
+- `04_base_green.png` — Base Green (1743x747, 827854 bytes, `https://i.imgur.com/HU5WVGa.png`)
+- `05_base_yellow.png` — Base Yellow (1743x747, 890049 bytes, `https://i.imgur.com/Qt5NAUM.png`)
+- `06_base_red.png` — Base Red (1743x747, 866580 bytes, `https://i.imgur.com/2UMUrNg.png`)
+- `07_base_black.png` — Base Black (1743x747, 737342 bytes, `https://i.imgur.com/4qnGoSN.png`)
+- `08_base_white.png` — Base White (1743x747, 841121 bytes, `https://i.imgur.com/pITD2Do.png`)
+- `09_lights.png` — Lights (1743x747, 80378 bytes, `https://i.imgur.com/mvnbWtm.png`)
+- `10_hull_mask.png` — Hull mask (1743x747, 32136 bytes, `https://i.imgur.com/Cz2EF9x.png`)
+- `11_unpainted_mask.png` — Unpainted mask (1743x747, 36718 bytes, `https://i.imgur.com/HFu6X6N.png`)
+- `12_highlight_mask.png` — Highlight mask (1743x747, 502208 bytes, `https://i.imgur.com/BFckkT9.png`)
+- `13_panel_lines_mask.png` — Panel Lines mask (1743x747, 171907 bytes, `https://i.imgur.com/TvnR2yK.png`)
