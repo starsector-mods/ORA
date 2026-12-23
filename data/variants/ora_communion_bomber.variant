@@ -1,6 +1,6 @@
 {
     "displayName": "Bomber",
-    "fluxCapacitors": 4,
+    "fluxCapacitors": 5,
     "fluxVents": 7,
     "goalVariant": true,
     "hullId": "ora_communion",

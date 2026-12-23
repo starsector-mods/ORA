@@ -1,7 +1,7 @@
 {
     "displayName": "Brawler",
     "fluxCapacitors": 0,
-    "fluxVents": 42,
+    "fluxVents": 32,
     "goalVariant": true,
     "hullId": "ora_enlightenment",
     "hullMods": [

@@ -1,7 +1,7 @@
 {
     "displayName": "Bombardment",
     "fluxCapacitors": 0,
-    "fluxVents": 14,
+    "fluxVents": 16,
     "goalVariant": true,
     "hullId": "ora_discernment",
     "hullMods": [],
@@ -34,10 +34,10 @@
                 "WS0001": "ora_eschewal",
                 "WS0002": "ora_eschewal",
                 "WS0003": "ora_eschewal",
+                "WS0004": "ora_eschewal",
                 "WS0005": "ora_eschewal",
-                "WS0007": "ora_eschewal",
-                "WS0009": "ora_eschewal",
-                "WS0011": "ora_eschewal"
+                "WS0008": "ora_eschewal",
+                "WS0009": "ora_eschewal"
             }
         },
         {
@@ -60,10 +60,10 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0004": "ora_echoes",
                 "WS0006": "ora_echoes",
-                "WS0008": "ora_echoes",
-                "WS0010": "ora_echoes"
+                "WS0007": "ora_echoes",
+                "WS0010": "ora_echoes",
+                "WS0011": "ora_echoes"
             }
         },
         {

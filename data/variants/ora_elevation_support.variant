@@ -1,6 +1,6 @@
 {
     "displayName": "Support",
-    "fluxCapacitors": 26,
+    "fluxCapacitors": 24,
     "fluxVents": 30,
     "goalVariant": true,
     "hullId": "ora_elevation",
@@ -39,7 +39,9 @@
                 "WS0004": "ora_choir",
                 "WS0005": "ora_choir",
                 "WS0006": "ora_choir",
-                "WS0007": "ora_choir"
+                "WS0007": "ora_choir",
+                "WS0012": "ora_choir",
+                "WS0013": "ora_choir"
             }
         }
     ],

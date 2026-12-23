@@ -7,10 +7,8 @@
 
     "statsScript":"data.shipsystems.scripts.ORA_solid",
 
-    "shieldRingColor":[255,255,255,255],
-    "shieldInnerColor":[100,255,200,75],
-    "shieldThicknessMult":1,
-    "shieldFluctuationMult":1.25,
+    "weaponGlowColor":[100,255,200,255],
+    "weaponTypes":["ENERGY"],
 
     "soundFilterType":"LOWPASS",
     "soundFilterGain":0.75,
@@ -21,6 +19,8 @@
         "averageSpeedIncrease":0,
     },
 
-    "loopSound":"system_fortress_shield_loop",
+    "useSound":"system_high_energy_focus_activate",
+    "deactivateSound":"system_high_energy_focus_deactivate",
+    "loopSound":"system_high_energy_focus_loop",
     "outOfUsesSound":"gun_out_of_ammo",	
 }

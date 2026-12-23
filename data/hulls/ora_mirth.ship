@@ -12,7 +12,8 @@
   "shieldRadius": 65.5,
   "viewOffset": 0,
   "builtInMods": [
-    "ora_design"
+    "ora_design",
+    "coherer"
   ],
   "weaponSlots": [
     {

@@ -32,6 +32,22 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
+                "WS0007": "ora_recital",
+                "WS0009": "ora_recital"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0008": "ora_recital",
+                "WS0010": "ora_recital"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
                 "WS0001": "ora_choir",
                 "WS0002": "ora_choir",
                 "WS0003": "ora_choir",
@@ -42,19 +58,9 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0005": "ora_recital",
-                "WS0007": "ora_recital",
-                "WS0009": "ora_recital",
-                "WS0015": "ora_recital"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
+                "WS0005": "mininglaser",
                 "WS0006": "mininglaser",
-                "WS0008": "mininglaser",
-                "WS0010": "mininglaser",
+                "WS0015": "mininglaser",
                 "WS0016": "mininglaser"
             }
         }

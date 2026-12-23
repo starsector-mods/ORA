@@ -19,7 +19,8 @@
   "viewOffset": 0,
   "builtInMods": [
     "ora_design",
-    "ora_shield"
+    "ora_shield",
+    "coherer"
   ],
   "weaponSlots": [
     {

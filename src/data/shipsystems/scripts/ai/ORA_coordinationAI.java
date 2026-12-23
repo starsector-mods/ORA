@@ -8,15 +8,17 @@ import com.fs.starfarer.api.combat.ShipSystemAPI;
 import com.fs.starfarer.api.combat.ShipSystemAPI.SystemState;
 import com.fs.starfarer.api.combat.ShipwideAIFlags;
 import com.fs.starfarer.api.util.IntervalUtil;
+import data.shipsystems.scripts.ORA_coordinationStats;
 import java.util.List;
 import org.lazywizard.lazylib.combat.AIUtils;
 import org.lwjgl.util.vector.Vector2f;
 
 /**
- * Custom AI for ORA Coordinated Engagement (ora_coordination on ora_discernment).
+ * Custom AI for ORA Coordinated Engagement (ora_coordination on ora_discernment,
+ * ora_felicity, and ora_communion).
  * ORA_coordinationStats projects a 1500su fleet aura granting +30% CR (clamped to 100%)
- * and halting CR decay for nearby allies. Activates when allied combat ships are inside
- * the aura during active combat — especially when allies are suffering CR loss.
+ * and halting CR decay for nearby allies. Activates when unbuffed allied combat ships are
+ * inside the aura during active combat — especially when allies are suffering CR loss.
  */
 public class ORA_coordinationAI implements ShipSystemAIScript {
 
@@ -90,6 +92,10 @@ public class ORA_coordinationAI implements ShipSystemAIScript {
                     }
                 }
             } else if (s != ship && !s.isDrone()) {
+                // Skip allies already covered by another carrier's aura so carriers stagger activations
+                if (ORA_coordinationStats.hasActiveAura(engine, s)) {
+                    continue;
+                }
                 float maxDist = AURA_RANGE + shipRadius + s.getCollisionRadius();
                 Vector2f sLoc = s.getLocation();
                 float dx = sLoc.x - shipLoc.x;

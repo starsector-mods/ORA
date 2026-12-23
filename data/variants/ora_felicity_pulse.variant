@@ -1,7 +1,7 @@
 {
     "displayName": "Pulse",
     "fluxCapacitors": 0,
-    "fluxVents": 18,
+    "fluxVents": 12,
     "goalVariant": true,
     "hullId": "ora_felicity",
     "hullMods": [
@@ -16,11 +16,23 @@
             "mode": "LINKED",
             "weapons": {
                 "WS0002": "ora_litany",
-                "WS0003": "ora_litany",
+                "WS0003": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
                 "WS0005": "ora_litany",
-                "WS0007": "ora_litany",
-                "WS0009": "ora_litany",
-                "WS0011": "ora_litany"
+                "WS0009": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0006": "ora_litany",
+                "WS0010": "ora_litany"
             }
         },
         {
@@ -29,9 +41,9 @@
             "weapons": {
                 "WS0001": "ora_choir",
                 "WS0004": "ora_choir",
-                "WS0006": "ora_choir",
+                "WS0007": "ora_choir",
                 "WS0008": "ora_choir",
-                "WS0010": "ora_choir",
+                "WS0011": "ora_choir",
                 "WS0012": "ora_choir"
             }
         }

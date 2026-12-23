@@ -10,7 +10,7 @@
 	"glowColor":[155,100,255,255],
 	"turretOffsets":[25, -5.5, 25, 5.5],
 	"turretAngleOffsets":[0, 0],
-	"hardpointOffsets":[15, -4.5, 15, -4.5],
+	"hardpointOffsets":[15, -4.5, 15, 4.5],
 	"hardpointAngleOffsets":[0, 0],
 	"barrelMode":"ALTERNATING", # or LINKED.  whether barrels fire at the same time or alternate.
 	"animationType":"GLOW_AND_FLASH",

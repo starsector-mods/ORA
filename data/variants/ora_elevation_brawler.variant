@@ -1,6 +1,6 @@
 {
     "displayName": "Brawler",
-    "fluxCapacitors": 14,
+    "fluxCapacitors": 12,
     "fluxVents": 30,
     "goalVariant": true,
     "hullId": "ora_elevation",

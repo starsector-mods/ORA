@@ -28,18 +28,24 @@
             "mode": "LINKED",
             "weapons": {
                 "WS0005": "taclaser",
-                "WS0007": "taclaser",
-                "WS0009": "taclaser",
-                "WS0011": "taclaser"
+                "WS0009": "taclaser"
             }
         },
         {
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0006": "ora_choir",
+                "WS0006": "taclaser",
+                "WS0010": "taclaser"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0007": "ora_choir",
                 "WS0008": "ora_choir",
-                "WS0010": "ora_choir",
+                "WS0011": "ora_choir",
                 "WS0012": "ora_choir"
             }
         }

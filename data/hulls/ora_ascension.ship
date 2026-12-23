@@ -12,7 +12,8 @@
   "shieldRadius": 74.5,
   "viewOffset": 0,
   "builtInMods": [
-    "ora_design"
+    "ora_design",
+    "coherer"
   ],
   "builtInWeapons": {
     "WS0005": "ora_ZascensionSystem"

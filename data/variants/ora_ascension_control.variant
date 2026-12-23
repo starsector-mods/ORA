@@ -16,7 +16,7 @@
         },
         {
             "autofire": true,
-            "mode": "LINKED",
+            "mode": "ALTERNATING",
             "weapons": {"WS0001": "salamanderpod"}
         },
         {

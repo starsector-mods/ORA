@@ -1,6 +1,6 @@
 {
     "displayName": "Pulse",
-    "fluxCapacitors": 7,
+    "fluxCapacitors": 5,
     "fluxVents": 30,
     "goalVariant": true,
     "hullId": "ora_elevation",

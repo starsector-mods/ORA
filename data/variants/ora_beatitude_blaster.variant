@@ -39,10 +39,22 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0002": "ora_eschewal",
+                "WS0002": "ora_eschewal"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
                 "WS0005": "ora_eschewal",
+                "WS0007": "ora_eschewal"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
                 "WS0006": "ora_eschewal",
-                "WS0007": "ora_eschewal",
                 "WS0008": "ora_eschewal"
             }
         },

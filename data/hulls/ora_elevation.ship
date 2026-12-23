@@ -14,7 +14,8 @@
   "builtInMods": [
     "ora_design",
     "hiressensors",
-    "surveying_equipment"
+    "surveying_equipment",
+    "coherer"
   ],
   "weaponSlots": [
     {

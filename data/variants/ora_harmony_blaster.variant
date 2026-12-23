@@ -45,7 +45,13 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0005": "ora_litany",
+                "WS0005": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
                 "WS0006": "ora_litany"
             }
         },

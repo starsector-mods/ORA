@@ -512,11 +512,15 @@ public class ORA_broadsideShipAI {
 
     private Status branchActiveSystemCommit(Blackboard b) {
         ShipSystemAPI sys = ship.getSystem();
-        if (sys == null || sys.getId() == null || !sys.isActive()) {
+        if (sys == null || sys.getId() == null) {
             return Status.FAILURE;
         }
         String sysId = sys.getId();
-        if (!"ora_solid".equals(sysId) && !"ora_fortressshield".equals(sysId)) {
+        boolean isSolid = "ora_solid".equals(sysId);
+        if (!isSolid && !"ora_fortressshield".equals(sysId)) {
+            return Status.FAILURE;
+        }
+        if (!sys.isActive() && !(isSolid && sys.isChargeup())) {
             return Status.FAILURE;
         }
         float engageRange = Math.max(b.maxBroadsideRange, b.maxMissileEngageRange);
@@ -533,7 +537,7 @@ public class ORA_broadsideShipAI {
             lockRemaining = HYSTERESIS_SECONDS;
         }
         applyAndCacheBroadsideFlags(b, lockedSide, b.primaryTarget, b.targetDist, engageRange, b.angleToTarget);
-        if (!b.flags.hasFlag(AIFlags.SAFE_VENT)) {
+        if (isSolid || !b.flags.hasFlag(AIFlags.SAFE_VENT)) {
             b.flags.setFlag(AIFlags.DO_NOT_BACK_OFF, 0.50f);
             b.flags.setFlag(AIFlags.DO_NOT_VENT, 0.50f);
             if (b.fluxLevel < 0.82f && b.flags.hasFlag(AIFlags.HAS_INCOMING_DAMAGE)) {

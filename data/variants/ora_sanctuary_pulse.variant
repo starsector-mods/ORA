@@ -1,7 +1,7 @@
 {
     "displayName": "Pulse",
-    "fluxCapacitors": 8,
-    "fluxVents": 18,
+    "fluxCapacitors": 7,
+    "fluxVents": 20,
     "goalVariant": true,
     "hullId": "ora_sanctuary",
     "hullMods": [],

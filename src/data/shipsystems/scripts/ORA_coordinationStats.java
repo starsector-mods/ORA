@@ -19,6 +19,14 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
 
     private static final String STATE_PREFIX = "ORA_coordination_state_";
     private static final String SOURCES_PREFIX = "ORA_coordination_sources_";
+
+    public static boolean hasActiveAura(CombatEngineAPI engine, ShipAPI ship) {
+        if (engine == null || ship == null) {
+            return false;
+        }
+        Object existing = engine.getCustomData().get(SOURCES_PREFIX + ship.getId());
+        return (existing instanceof Set) && !((Set<?>) existing).isEmpty();
+    }
     private static final float EFFECT_AREA = 1500f;
     private static final float CR_EFFECT = 30f;
     private static final Color JITTER_COLOR = new Color(0.8f, 0.8f, 1f, 0.5f);
