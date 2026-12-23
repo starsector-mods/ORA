@@ -36,13 +36,13 @@
             ],
             "industries": [
                 "population",
-                "megaport",
+                "spaceport",
                 "mining",
                 "refining",
                 "battlestation",
                 "heavybatteries",
                 "patrolhq",
-                "orbitalworks",
+                "heavyindustry",
                 "waystation"
             ]
         },

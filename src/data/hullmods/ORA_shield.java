@@ -16,8 +16,8 @@ public class ORA_shield extends BaseHullMod {
 
     private static final String BASE_ARC_KEY = "ORA_shield_base_arc";
 
-    private final Map<ShipAPI.HullSize, Float> DEVIATION = new HashMap<>();
-    {
+    private static final Map<HullSize, Float> DEVIATION = new HashMap<>();
+    static {
         DEVIATION.put(HullSize.DEFAULT, 20f);
         DEVIATION.put(HullSize.FIGHTER, 12f);
         DEVIATION.put(HullSize.FRIGATE, 26f);

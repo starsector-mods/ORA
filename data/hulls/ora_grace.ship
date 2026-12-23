@@ -30,7 +30,7 @@
       "size": "MEDIUM",
       "type": "ENERGY",
       "mount": "TURRET",
-      "arc": 255,
+      "arc": 270,
       "angle": 180,
       "locations": [-29, -0]
     },
@@ -39,8 +39,8 @@
       "size": "MEDIUM",
       "type": "SYNERGY",
       "mount": "TURRET",
-      "arc": 200,
-      "angle": 90,
+      "arc": 220,
+      "angle": 60,
       "locations": [0, 29]
     },
     {
@@ -48,8 +48,8 @@
       "size": "MEDIUM",
       "type": "SYNERGY",
       "mount": "TURRET",
-      "arc": 200,
-      "angle": -90.010002,
+      "arc": 220,
+      "angle": -60,
       "locations": [0, -29]
     },
     {

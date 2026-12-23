@@ -9,41 +9,44 @@ import com.fs.starfarer.api.combat.MissileAIPlugin;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipCommand;
-import org.magiclib.util.MagicRender;
-import org.magiclib.util.MagicTargeting;
 import java.awt.Color;
 import org.lazywizard.lazylib.FastTrig;
 import org.lazywizard.lazylib.MathUtils;
 import org.lazywizard.lazylib.VectorUtils;
 import org.lazywizard.lazylib.combat.AIUtils;
 import org.lwjgl.util.vector.Vector2f;
+import org.magiclib.util.MagicRender;
+import org.magiclib.util.MagicTargeting;
 
 public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
 
     private static final Vector2f ZERO = new Vector2f(0f, 0f);
     private static final Color EXPLOSION_COLOR = new Color(100, 25, 200, 255);
+    private static final int SHARD_COUNT = 6;
+    private static final float SHARD_CONE = 24f;
 
     //////////////////////
     //     SETTINGS     //
     //////////////////////
-    
-    //Damping of the turn speed when closing on the desired aim. The smaller the snappier.
-    private final float DAMPING=0.1f;    
-    
-    //max speed of the missile after modifiers.
-    private final float MAX_SPEED, DETONATION_RANGE=300;
+
+    // Damping of the turn speed when closing on the desired aim. The smaller the snappier.
+    private final float DAMPING = 0.1f;
+
+    // Max speed of the missile after modifiers.
+    private final float MAX_SPEED;
+    private final float DETONATION_RANGE = 300f;
     private CombatEngineAPI engine;
     private final MissileAPI missile;
     private CombatEntityAPI target;
     private Vector2f lead;
-    private boolean launch=true;
-    private float timer=0, check=0.25f;
+    private boolean launch = true;
+    private float timer = 0f;
+    private final float check = 0.10f;
 
-    public ORA_invocationAI(MissileAPI missile, ShipAPI launchingShip) {	
-	
-        this.engine = Global.getCombatEngine();    
+    public ORA_invocationAI(MissileAPI missile, ShipAPI launchingShip) {
+        this.engine = Global.getCombatEngine();
         this.missile = missile;
-        MAX_SPEED = missile.getMaxSpeed()*2;
+        this.MAX_SPEED = missile.getMaxSpeed();
     }
 
     @Override
@@ -57,22 +60,30 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
 
         // Instant fade of disabled missiles
         if (missile.isFizzling() || missile.isFading()) {
-            engine.addSmoothParticle(missile.getLocation(), missile.getVelocity(), 100, 0.5f, 0.25f, Color.blue);
-            engine.addHitParticle(missile.getLocation(), missile.getVelocity(), 100, 1f, 0.1f, Color.white);
+            if (MagicRender.screenCheck(0.1f, missile.getLocation())) {
+                engine.addSmoothParticle(missile.getLocation(), missile.getVelocity(), 100, 0.5f, 0.25f, Color.blue);
+                engine.addHitParticle(missile.getLocation(), missile.getVelocity(), 100, 1f, 0.1f, Color.white);
+            }
             engine.removeEntity(missile);
             return;
         }
 
-        // no re-engage
+        // Target acquisition on launch (prefer 180-degree forward cone, fall back to 360-degree omni so off-bore shots never dud)
         if (launch) {
             launch = false;
-            int range = missile.getWeapon() != null ? (int) missile.getWeapon().getRange() : 1000;
-            setTarget((CombatEntityAPI) MagicTargeting.pickTarget(missile, MagicTargeting.targetSeeking.NO_RANDOM, range, 90, 0, 1, 1, 1, 1, true));
+            int range = missile.getWeapon() != null ? (int) missile.getWeapon().getRange() : 1150;
+            CombatEntityAPI picked = MagicTargeting.pickTarget(
+                    missile, MagicTargeting.targetSeeking.NO_RANDOM, range, 180, 0, 1, 1, 1, 1, true);
+            if (picked == null) {
+                picked = MagicTargeting.pickTarget(
+                        missile, MagicTargeting.targetSeeking.NO_RANDOM, range, 360, 0, 1, 1, 1, 1, true);
+            }
+            setTarget(picked);
             missile.setCollisionClass(CollisionClass.NONE);
             timer = check;
         }
 
-        // always accelerate even without a target so the missile doesn't stall unpowered
+        // Always accelerate even without a target so the missile doesn't stall unpowered
         missile.giveCommand(ShipCommand.ACCELERATE);
 
         if (target == null || !engine.isEntityInPlay(target)) {
@@ -82,26 +93,36 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
         timer += amount;
         if (timer >= check) {
             timer -= check;
-            
-            //detonation check
-            
-            if(MathUtils.isWithinRange(missile, target, DETONATION_RANGE)){
-//                float aim = missile.getFacing();
-                float aim = VectorUtils.getFacing(missile.getVelocity());
-                
-                for (int i=0; i<25; i++){
-                    engine.spawnProjectile(missile.getSource(), missile.getWeapon(), "ora_invoked", missile.getLocation(), aim -23.5f  + 2*i + (float)Math.random(), ZERO);
+
+            // Detonation check
+            if (MathUtils.isWithinRange(missile, target, DETONATION_RANGE)) {
+                float aim = missile.getVelocity().lengthSquared() > 1f
+                        ? VectorUtils.getFacing(missile.getVelocity())
+                        : missile.getFacing();
+
+                float step = SHARD_CONE / (SHARD_COUNT - 1);
+                float startAngle = aim - (SHARD_CONE * 0.5f);
+                for (int i = 0; i < SHARD_COUNT; i++) {
+                    float shardAngle = startAngle + step * i + ((float) Math.random() - 0.5f) * 2f;
+                    engine.spawnProjectile(
+                            missile.getSource(),
+                            missile.getWeapon(),
+                            "ora_invoked",
+                            missile.getLocation(),
+                            shardAngle,
+                            ZERO
+                    );
                 }
-                      
-                if(MagicRender.screenCheck(0.2f, missile.getLocation())){
-                    //shockwave
+
+                if (MagicRender.screenCheck(0.2f, missile.getLocation())) {
+                    // shockwave
                     MagicRender.battlespace(
                             Global.getSettings().getSprite("graphics/fx/ora_shockwave.png"),
                             new Vector2f(missile.getLocation()),
                             MathUtils.getPoint(ZERO, 400, aim),
-                            new Vector2f(1,1),
-                            new Vector2f(1100,1400),
-                            aim-90,
+                            new Vector2f(1, 1),
+                            new Vector2f(1100, 1400),
+                            aim - 90,
                             0,
                             Color.white,
                             true,
@@ -110,13 +131,13 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
                             0.3f
                     );
 
-                    //flare1
+                    // flare1
                     MagicRender.battlespace(
                             Global.getSettings().getSprite("graphics/ORA/weapons/ora_flare1.png"),
                             new Vector2f(missile.getLocation()),
                             new Vector2f(),
-                            (Vector2f)(new Vector2f(500,40)).scale(0.75f+0.25f*(float)Math.random()),
-                            new Vector2f(1000,80),
+                            (Vector2f) (new Vector2f(500, 40)).scale(0.75f + 0.25f * (float) Math.random()),
+                            new Vector2f(1000, 80),
                             0,
                             0,
                             Color.white,
@@ -126,13 +147,13 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
                             0.2f
                     );
 
-                    //flare2
+                    // flare2
                     MagicRender.battlespace(
                             Global.getSettings().getSprite("graphics/ORA/weapons/ora_flare2.png"),
                             new Vector2f(missile.getLocation()),
                             new Vector2f(),
-                            (Vector2f)(new Vector2f(600,60)).scale(1.5f*(float)Math.random()-0.5f),
-                            new Vector2f(1200,120),
+                            (Vector2f) (new Vector2f(600, 60)).scale(0.5f + (float) Math.random()),
+                            new Vector2f(1200, 120),
                             0,
                             0,
                             Color.white,
@@ -142,46 +163,45 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
                             0.2f
                     );
 
-                    //flash
+                    // flash
                     engine.addSmoothParticle(missile.getLocation(), ZERO, 800, 0.5f, 0.3f, Color.blue);
                     engine.addHitParticle(missile.getLocation(), ZERO, 600, 1f, 0.2f, Color.white);
                     engine.spawnExplosion(missile.getLocation(), ZERO, EXPLOSION_COLOR, 500, 0.25f);
                 }
-                
-                //sound
+
+                // sound
                 Global.getSoundPlayer().playSound("ora_invocated", 1, 1, missile.getLocation(), missile.getVelocity());
-                
+
                 engine.removeEntity(missile);
                 return;
             }
-            
-            //best intercepting point
+
+            // Best intercepting point
             lead = AIUtils.getBestInterceptPoint(
                     missile.getLocation(),
                     MAX_SPEED,
                     target.getLocation(),
                     target.getVelocity()
-            );                
-            //null pointer protection
+            );
             if (lead == null) {
-                lead = target.getLocation(); 
+                lead = target.getLocation();
             }
-//            //debug
-//            engine.addHitParticle(target.getLocation(), new Vector2f(), 20, 10, 0.25f, Color.yellow);            
         }
-        
-        //aim angle for interception
+
+        if (lead == null) {
+            lead = target.getLocation();
+        }
+
+        // Aim angle for interception
         float correctAngle = angleBetween(missile.getLocation(), lead);
-        
-        //target angle for interception        
-        float aimAngle = MathUtils.getShortestRotation( missile.getFacing(), correctAngle);
-        
+        float aimAngle = MathUtils.getShortestRotation(missile.getFacing(), correctAngle);
+
         if (aimAngle < 0) {
             missile.giveCommand(ShipCommand.TURN_RIGHT);
         } else {
             missile.giveCommand(ShipCommand.TURN_LEFT);
-        }  
-        
+        }
+
         // Damp angular velocity if the missile aim is getting close to the targeted angle
         if (Math.abs(aimAngle) < Math.abs(missile.getAngularVelocity()) * DAMPING) {
             missile.setAngularVelocity(aimAngle / DAMPING);
@@ -198,12 +218,12 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
     }
 
     @Override
-    public CombatEntityAPI getTarget(){
+    public CombatEntityAPI getTarget() {
         return target;
     }
 
     @Override
-    public void setTarget(CombatEntityAPI target){
+    public void setTarget(CombatEntityAPI target) {
         this.target = target;
     }
 }

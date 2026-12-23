@@ -16,11 +16,11 @@
 8, 8
 ],
 	"turretAngleOffsets":[
--6,
 -3,
+-1.5,
 0,
-3,
-6
+1.5,
+3
 ],
 	"hardpointOffsets":[
 14, -8,
@@ -30,15 +30,14 @@
 14, 8
 ],
 	"hardpointAngleOffsets":[
--6,
 -3,
+-1.5,
 0,
-3,
-6
+1.5,
+3
 ],
 	#"barrelMode":"ALTERNATING",
 	"barrelMode":"LINKED",
-        "separateRecoilForLinkedBarrels":"TRUE",
 	"animationType":"MUZZLE_FLASH",
 	"muzzleFlashSpec":{"length":34.0,
                             "spread":15.0,

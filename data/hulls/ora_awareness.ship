@@ -20,7 +20,7 @@
   "weaponSlots": [
     {
       "id": "WS0001",
-      "size": "SMALL",
+      "size": "MEDIUM",
       "type": "BUILT_IN",
       "mount": "HIDDEN",
       "arc": 30,

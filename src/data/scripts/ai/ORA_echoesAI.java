@@ -79,18 +79,30 @@ public class ORA_echoesAI implements MissileAIPlugin, GuidedMissileAI {
         if (engine == null) {
             engine = Global.getCombatEngine();
         }
-        //skip the AI if the game is paused, the missile is engineless or fading
-        if (engine == null || engine.isPaused() || missile.isFading()) {
+        if (engine == null || engine.isPaused()) {
+            return;
+        }
+
+        Vector2f mLoc = missile.getLocation();
+        Vector2f mVel = missile.getVelocity();
+        boolean visible = MagicRender.screenCheck(0.1f, mLoc);
+
+        // Clean end-of-life fade/fizzle handling outside the interval timer
+        if (missile.isFizzling() || missile.isFading()) {
+            if (visible) {
+                engine.spawnExplosion(mLoc, ZERO, WAVE_COLOR, 175f, 0.5f);
+                engine.addHitParticle(mLoc, ZERO, 150f, 1f, 0.25f, WAVE_COLOR);
+                engine.addHitParticle(mLoc, ZERO, 150f, 1f, 0.1f, Color.white);
+            }
+            engine.removeEntity(missile);
             return;
         }
 
         missile.giveCommand(ShipCommand.ACCELERATE);
 
-        Vector2f mLoc = missile.getLocation();
-        Vector2f mVel = missile.getVelocity();
         Global.getSoundPlayer().playLoop("ora_echoesS", missile, 1, 0.5f, mLoc, mVel);
 
-        if (sprite != null) {
+        if (sprite != null && visible) {
             sprite.setColor(SHIMMER_COLORS[(int) (Math.random() * SHIMMER_COLORS.length)]);
 
             int flip = (Math.random() > 0.5) ? -1 : 1;
@@ -109,7 +121,6 @@ public class ORA_echoesAI implements MissileAIPlugin, GuidedMissileAI {
         timer.advance(amount);
 
         if (timer.intervalElapsed()) {
-            boolean visible = MagicRender.screenCheck(0.1f, mLoc);
             if (visible) {
                 engine.addHitParticle(
                         mLoc,
@@ -134,10 +145,17 @@ public class ORA_echoesAI implements MissileAIPlugin, GuidedMissileAI {
             int missileOwner = missile.getOwner();
             float missileRadius = missile.getCollisionRadius();
             ShipAPI source = missile.getSource();
+            float dmgMult = 1f;
+            if (source != null && source.getMutableStats() != null
+                    && source.getMutableStats().getEnergyWeaponDamageMult() != null) {
+                dmgMult = source.getMutableStats().getEnergyWeaponDamageMult().getModifiedValue();
+            }
+            float arcDamage = 20f * dmgMult;
+
             List<ShipAPI> ships = engine.getShips();
             for (int i = 0, size = ships.size(); i < size; i++) {
                 ShipAPI s = ships.get(i);
-                if (s == null || s.getOwner() == missileOwner || s.isHulk() || s.isShuttlePod()
+                if (s == null || !s.isAlive() || s.getOwner() == missileOwner || s.isHulk() || s.isShuttlePod()
                         || s.getCollisionClass() == CollisionClass.NONE) {
                     continue;
                 }
@@ -153,11 +171,11 @@ public class ORA_echoesAI implements MissileAIPlugin, GuidedMissileAI {
                             s,
                             s,
                             DamageType.ENERGY,
-                            20,
-                            200,
-                            1000,
+                            arcDamage,
+                            200f,
+                            1000f,
                             null,
-                            3,
+                            3f,
                             EMP_FRINGE_COLOR,
                             EMP_CORE_COLOR
                     );
@@ -186,26 +204,19 @@ public class ORA_echoesAI implements MissileAIPlugin, GuidedMissileAI {
                         }
                         if (r > 0.5f) {
                             m.flameOut();
-                            engine.addHitParticle(
-                                    otherLoc,
-                                    m.getVelocity(),
-                                    50f,
-                                    1f,
-                                    0.25f,
-                                    WAVE_COLOR
-                            );
+                            if (visible) {
+                                engine.addHitParticle(
+                                        otherLoc,
+                                        m.getVelocity(),
+                                        50f,
+                                        1f,
+                                        0.25f,
+                                        WAVE_COLOR
+                                );
+                            }
                         }
                     }
                 }
-            }
-
-            if (missile.isFizzling()) {
-                if (visible) {
-                    engine.spawnExplosion(mLoc, ZERO, WAVE_COLOR, 175f, 0.5f);
-                    engine.addHitParticle(mLoc, ZERO, 150f, 1f, 0.25f, WAVE_COLOR);
-                    engine.addHitParticle(mLoc, ZERO, 150f, 1f, 0.1f, Color.white);
-                }
-                engine.removeEntity(missile);
             }
         }
     }

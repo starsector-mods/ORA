@@ -38,7 +38,6 @@
 -10
 ],
 	"barrelMode":"ALTERNATING",
-        "separateRecoilForLinkedBarrels":"TRUE",
 	"animationType":"SMOKE",
 	"smokeSpec":{
                     "particleSizeMin":5.0,

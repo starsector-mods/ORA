@@ -1,5 +1,4 @@
-//By Tartiflette, simple and fast rocket AI that will try to attack a target in a frontal cone, and not reengage any if it misses.
-//V2 done
+//By Tartiflette, simple and fast rocket AI that will try to attack a target, and not reengage any if it misses.
 package data.scripts.ai;
 
 import com.fs.starfarer.api.Global;
@@ -18,30 +17,37 @@ import org.lazywizard.lazylib.MathUtils;
 import org.lazywizard.lazylib.VectorUtils;
 import org.lazywizard.lazylib.combat.AIUtils;
 import org.lwjgl.util.vector.Vector2f;
+import org.magiclib.util.MagicRender;
 
 public class ORA_callingAI implements MissileAIPlugin {
-    
+
+    private static final float DAMPING = 0.05f;
+    private static final float RANDOMNESS = 20f;
+
     private CombatEngineAPI engine;
     private final MissileAPI missile;
+    private ShipAPI target;
     private Vector2f lead;
-    private float deviation=0;
-    private final IntervalUtil timer = new IntervalUtil(0.1f,0.5f);
-    private final float DAMPING = 0.05f, RANDOMNESS;
+    private float deviation = 0f;
+    private final IntervalUtil timer = new IntervalUtil(0.12f, 0.18f);
     private final int side;
-    
+
     //////////////////////
     //  DATA COLLECTING //
     //////////////////////
-    
+
     public ORA_callingAI(MissileAPI missile, ShipAPI launchingShip) {
         this.missile = missile;
-        lead = null;
+        this.engine = Global.getCombatEngine();
+        this.side = missile.getOwner();
+        missile.setCollisionClass(CollisionClass.MISSILE_NO_FF);
+
         ShipAPI source = missile.getSource() != null ? missile.getSource() : launchingShip;
         float range = missile.getWeapon() != null
                 ? missile.getWeapon().getRange()
                 : missile.getMaxFlightTime() * missile.getMaxSpeed();
 
-        // Compute a lead point for both autofire AND manual/bomber (e.g. ora_awareness_arti) shots
+        // Acquire target across full 180-degree half-angle (360-degree omni), matching ORA_missileDiscipline omniArcAllowed=true
         ShipAPI leadTarget = null;
         if (source != null && missile.getWeapon() != null) {
             WeaponGroupAPI group = source.getWeaponGroupFor(missile.getWeapon());
@@ -57,7 +63,7 @@ public class ORA_callingAI implements MissileAIPlugin {
             if (st != null && st.isAlive() && !st.isHulk() && st.getOwner() != missile.getOwner()) {
                 float angOff = Math.abs(MathUtils.getShortestRotation(
                         missile.getFacing(), VectorUtils.getAngle(missile.getLocation(), st.getLocation())));
-                if (angOff <= 45f) {
+                if (angOff <= 180f && MathUtils.getDistance(missile, st) <= range + 250f) {
                     leadTarget = st;
                 }
             }
@@ -67,87 +73,92 @@ public class ORA_callingAI implements MissileAIPlugin {
             if (nearest != null && nearest.isAlive() && !nearest.isHulk() && !nearest.isFighter()) {
                 float angOff = Math.abs(MathUtils.getShortestRotation(
                         missile.getFacing(), VectorUtils.getAngle(missile.getLocation(), nearest.getLocation())));
-                if (angOff <= 40f && MathUtils.getDistance(missile, nearest) <= range + 250f) {
+                if (angOff <= 180f && MathUtils.getDistance(missile, nearest) <= range + 250f) {
                     leadTarget = nearest;
                 }
             }
         }
 
-        if (leadTarget != null) {
+        this.target = leadTarget;
+        if (target != null) {
             lead = AIUtils.getBestInterceptPoint(
                     missile.getLocation(),
                     missile.getMaxSpeed(),
-                    leadTarget.getLocation(),
-                    leadTarget.getVelocity()
+                    target.getLocation(),
+                    target.getVelocity()
             );
-            if (lead != null) {
-                lead = MathUtils.getPoint(missile.getLocation(), range, VectorUtils.getAngle(missile.getLocation(), lead));
+            if (lead == null) {
+                lead = new Vector2f(target.getLocation());
             }
+        } else {
+            lead = MathUtils.getPoint(missile.getLocation(), Math.max(1000f, range), missile.getFacing());
         }
 
-        if (lead == null) {
-            lead = MathUtils.getPoint(missile.getLocation(), range, missile.getFacing());
-        }
-
-        this.engine = Global.getCombatEngine();
         timer.forceIntervalElapsed();
-        RANDOMNESS = 45;
-        // scale base damage by energy weapon damage mult (avoid double-penalizing Missile Specialization)
-        if (source != null && source.getMutableStats() != null) {
-            float energyMult = source.getMutableStats().getEnergyWeaponDamageMult().getModifiedValue();
-            missile.setDamageAmount(missile.getBaseDamageAmount() * energyMult);
-        }
-        side = missile.getOwner();
-        missile.setCollisionClass(CollisionClass.MISSILE_NO_FF);
     }
-    
+
     //////////////////////
     //   MAIN AI LOOP   //
     //////////////////////
-    
+
     @Override
-    public void advance(float amount) {                
-        
-        //skip the AI if the game is paused, the missile is engineless or fading
+    public void advance(float amount) {
         if (engine == null) {
             engine = Global.getCombatEngine();
         }
-        if (engine == null || engine.isPaused()) { return; }
-        
-        if(missile.isFading() || missile.isFizzling() || missile.getOwner()!=side){
-            engine.addSmoothParticle(missile.getLocation(), missile.getVelocity(), 100, 0.5f, 0.25f, Color.blue);
-            engine.addHitParticle(missile.getLocation(), missile.getVelocity(), 100, 1f, 0.1f, Color.white);
+        if (engine == null || engine.isPaused()) {
+            return;
+        }
+
+        if (missile.isFading() || missile.isFizzling() || missile.getOwner() != side) {
+            if (MagicRender.screenCheck(0.1f, missile.getLocation())) {
+                engine.addSmoothParticle(missile.getLocation(), missile.getVelocity(), 100, 0.5f, 0.25f, Color.blue);
+                engine.addHitParticle(missile.getLocation(), missile.getVelocity(), 100, 1f, 0.1f, Color.white);
+            }
             engine.removeEntity(missile);
             return;
         }
-        
-        //forced acceleration by default
+
+        // Forced acceleration by default
         missile.giveCommand(ShipCommand.ACCELERATE);
-       
+
         timer.advance(amount);
-        if(timer.intervalElapsed()){
-            deviation = (-(RANDOMNESS/2)+(float)Math.random()*RANDOMNESS)*(4-missile.getFlightTime())/3;
-//            float d=missile.getBaseDamageAmount()*0.95f;
-//            missile.setDamageAmount(d);
-            
-            //debug
-//            engine.addFloatingText(missile.getLocation(), ""+d, 20, Color.yellow, missile, 1, 1);
-//            engine.addFloatingText(missile.getLocation(), ""+missile.getDamageAmount(), 20, Color.yellow, missile, 1, 1);
+        if (timer.intervalElapsed()) {
+            float maxFT = Math.max(1f, missile.getMaxFlightTime());
+            float factor = Math.max(0f, Math.min(1f, (maxFT - missile.getFlightTime()) / maxFT));
+            deviation = (-(RANDOMNESS * 0.5f) + (float) Math.random() * RANDOMNESS) * factor;
+
+            // Continuously re-lead live target so orbs converge and never U-turn on stale coordinates
+            if (target != null) {
+                if (target.isAlive() && !target.isHulk() && engine.isEntityInPlay(target)) {
+                    Vector2f updated = AIUtils.getBestInterceptPoint(
+                            missile.getLocation(),
+                            missile.getMaxSpeed(),
+                            target.getLocation(),
+                            target.getVelocity()
+                    );
+                    lead = (updated != null) ? updated : target.getLocation();
+                } else {
+                    target = null;
+                    lead = MathUtils.getPoint(missile.getLocation(), 1000f, missile.getFacing());
+                }
+            } else if (lead == null || MathUtils.getDistance(missile.getLocation(), lead) < 150f) {
+                lead = MathUtils.getPoint(missile.getLocation(), 1000f, missile.getFacing());
+            }
         }
-        
-        //best angle for interception        
-        float aimAngle = deviation + 
-                MathUtils.getShortestRotation(
-                    missile.getFacing(),
-                    angleBetween(missile.getLocation(), lead)
+
+        // Best angle for interception
+        float aimAngle = deviation + MathUtils.getShortestRotation(
+                missile.getFacing(),
+                angleBetween(missile.getLocation(), lead)
         );
-        
+
         if (aimAngle < 0) {
             missile.giveCommand(ShipCommand.TURN_RIGHT);
         } else {
             missile.giveCommand(ShipCommand.TURN_LEFT);
-        }  
-        
+        }
+
         // Damp angular velocity if the missile aim is getting close to the targeted angle
         if (Math.abs(aimAngle) < Math.abs(missile.getAngularVelocity()) * DAMPING) {
             missile.setAngularVelocity(aimAngle / DAMPING);

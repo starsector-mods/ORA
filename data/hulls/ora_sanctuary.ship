@@ -21,7 +21,8 @@
     "ora_design",
     "ora_shield",
     "nav_relay",
-    "ecm"
+    "ecm",
+    "coherer"
   ],
   "weaponSlots": [
     {

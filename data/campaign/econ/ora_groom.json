@@ -16,7 +16,6 @@
             "industries": [
                 "population",
                 "aquaculture",
-                "mining",
                 "spaceport",
                 "patrolhq"
             ]
@@ -50,7 +49,7 @@
                 "population",
                 "spaceport",
                 "orbitalstation",
-                "heavyindustry",
+                "patrolhq",
                 "grounddefenses"
             ]
         }

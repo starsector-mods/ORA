@@ -1,0 +1,19 @@
+{
+  "engines": {
+    "color": [75, 225, 210, 255],
+    "campaignColor": [75, 225, 210, 255],
+    "glowAlternateColor": [40, 175, 195, 255],
+    "contrailColor": [75, 225, 210, 50],
+    "contrailCampaignColor": [75, 225, 210, 80]
+  },
+  "shield": {
+    "innerColor": [70, 220, 210, 75],
+    "ringColor": [205, 255, 250, 255]
+  },
+  "misc": {
+    "ventCoreColor": [225, 255, 252, 255],
+    "ventFringeColor": [35, 185, 175, 255],
+    "overloadColor": [80, 235, 225, 255],
+    "explosionFlashColor": [80, 230, 215, 255]
+  }
+}

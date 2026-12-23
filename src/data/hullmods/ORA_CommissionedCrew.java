@@ -7,36 +7,29 @@ import static data.scripts.util.ORA_txt.txt;
 
 public class ORA_CommissionedCrew extends BaseHullMod {
     
-    private final float MAX_BONUS = 4f;
-    private final float MIN_BONUS = 0.15f;
-//    private final float MALUS = 15f;
+    private static final float MAX_BONUS = 4f;
+    private static final float MIN_BONUS = 0.15f;
     private final String DESC = txt("%");
     
     @Override
     public String getDescriptionParam(int index, HullSize hullSize) {
-        
         if (index == 0) {
             return (int) Math.round(MIN_BONUS * 100f) + DESC;
         }
         if (index == 1) {
             return "" + (int) Math.round(MAX_BONUS);
         }
-//        if (index == 2) {
-//            return MALUS+DESC;
-//        }
         return null;
     }
     
     @Override
     public void applyEffectsBeforeShipCreation(HullSize hullSize, MutableShipStatsAPI stats, String id) {
-        
-        //cheaper maintenance
-        if (stats.getSuppliesPerMonth().getBaseValue() > 26.5f) {
-            stats.getSuppliesPerMonth().modifyFlat(id, -MAX_BONUS);
-        } else {
-            stats.getSuppliesPerMonth().modifyMult(id, 1f - MIN_BONUS);
+        // Cheaper maintenance: 15% of base maintenance, strictly capped at 4 supplies/month
+        // even when flat maintenance penalties are present
+        float base = stats.getSuppliesPerMonth().getBaseValue();
+        float reduction = Math.min(MAX_BONUS, Math.max(0f, base * MIN_BONUS));
+        if (reduction > 0f) {
+            stats.getSuppliesPerMonth().modifyFlat(id, -reduction);
         }
-        //slower CR recovery
-//        stats.getBaseCRRecoveryRatePercentPerDay().modifyPercent(id, -MALUS);
     }
 }

@@ -5,16 +5,19 @@
     "directoryUseShortName": true,
 
     "startRelationships": {
+        "player": 0.2,
         "hegemony": -0.4,
         "tritachyon": 0.5,
         "persean": -0.15,
         "sindrian_diktat": -0.2,
+        "lions_guard": -0.25,
         "luddic_church": 0.4,
+        "knights_of_ludd": 0.15,
         "luddic_path": 0.0,
         "independent": 0.15,
         "pirates": -0.7,
-        "diableavionics": -0.6,
-        "shadow_industry": 0.4,
+        "diableavionics": -0.5,
+        "shadow_industry": 0.15,
         "SCY": 0.25
     },
 
@@ -66,7 +69,7 @@
     ],
     "startShipsSuper": [
         ["ora_ascension_combat", "mercury_Attack"],
-        ["ora_elevation_pulse"]
+        ["ora_revelation_artillery", "ora_bliss_pulse"]
     ],
     "startShipsGrandFleet": [
         ["ora_enlightenment_artillery", "ora_beatitude_pulse", "ora_harmony_blaster", "ora_bliss_pulse"]

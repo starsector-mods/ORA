@@ -54,18 +54,14 @@
             "atlas": 0.20,
             "scarab": 0.20,
             "odyssey": 0.20,
-            "doom": 0.20,
-            "afflictor": 0.20,
             "prometheus": 0.20,
             "buffalo_tritachyon": 0.20,
             "hyperion": 0.20,
             "brawler_tritachyon": 0.20,
             "omen": 0.20,
-            "shade": 0.20,
             "medusa": 0.20,
             "paragon": 0.20,
-            "tempest": 0.20,
-            "harbinger": 0.20
+            "tempest": 0.20
         }
     },
     "shipsWhenImporting": {
@@ -91,24 +87,30 @@
             "ora_bliss",
             "ora_mirth",
             "ora_ascension",
-            "aurora",
-            "fury",
-            "astral",
-            "atlas",
-            "scarab",
-            "odyssey",
-            "doom",
-            "afflictor",
+            "crig",
+            "ox",
+            "dram",
+            "phaeton",
             "prometheus",
+            "tarsus",
+            "colossus",
+            "atlas",
+            "mercury",
+            "mule",
+            "valkyrie",
+            "starliner",
             "buffalo_tritachyon",
-            "hyperion",
             "brawler_tritachyon",
             "omen",
-            "shade",
-            "medusa",
-            "paragon",
             "tempest",
-            "harbinger"
+            "scarab",
+            "hyperion",
+            "medusa",
+            "fury",
+            "aurora",
+            "astral",
+            "odyssey",
+            "paragon"
         ]
     },
     "priorityShips": {
@@ -233,8 +235,7 @@
     },
     "knownHullMods": {
         "tags": [
-            "base_bp",
-            "tritachyon"
+            "standard"
         ],
         "hullMods": [
             "advancedshieldemitter",
@@ -262,6 +263,40 @@
             "efficiency_overhaul"
         ]
     },
+    "weaponSellFrequency": {
+        "ora_choir": 10,
+        "ora_litany": 10,
+        "ora_recital": 10,
+        "ora_animus": 10,
+        "ora_eschewal": 10,
+        "ora_echoes": 10,
+        "ora_prayer": 10,
+        "ora_invocation": 10,
+        "ora_sempiternal": 10,
+        "ora_calling": 10,
+        "ora_incantation": 10,
+        "amblaster": 5,
+        "heavyblaster": 5,
+        "pulselaser": 5,
+        "ionpulser": 5,
+        "plasma": 5,
+        "autopulse": 5,
+        "squall": 5,
+        "locust": 5
+    },
+    "fighterSellFrequency": {
+        "ora_fervor_wing": 10,
+        "ora_allure_wing": 10,
+        "ora_wisdom_wing": 10,
+        "ora_awareness_wing": 10
+    },
+    "hullmodSellFrequency": {
+        "hardenedshieldemitter": 10,
+        "advancedshieldemitter": 10,
+        "pointdefenseai": 10,
+        "expanded_deck_crew": 10,
+        "targetingunit": 10
+    },
     "factionDoctrine": {
         "warships": 4,
         "carriers": 2,
@@ -275,6 +310,12 @@
         "combatFreighterCombatUseFraction": 0,
         "combatFreighterCombatUseFractionWhenPriority": 0.33,
         "autofitRandomizeProbability": 0.1,
+        "officerSkillsShuffleProbability": 1.0,
+        "officerSkills": [
+            "energy_weapon_mastery",
+            "field_modulation",
+            "gunnery_implants"
+        ],
         "commanderSkillsShuffleProbability": 0.5,
         "commanderSkills": [
             "coordinated_maneuvers",
@@ -342,12 +383,31 @@
     "internalComms": "ora_internal",
     "ranks": {
         "ranks": {
-            "spaceCommander": {"name": "Chief Supervisor"}
+            "spaceAdmiral": {"name": "High Supervisor"},
+            "spaceCommander": {"name": "Chief Supervisor"},
+            "factionLeader": {"name": "First Councilor"}
         },
         "posts": {
+            "factionLeader": {"name": "First Councilor"},
             "patrolCommander": {"name": "Patrol Supervisor"},
             "fleetCommander": {"name": "Fleet Supervisor"},
-            "baseCommander": {"name": "Base Supervisor"}
+            "baseCommander": {"name": "Base Supervisor"},
+            "intelligenceDirector": {"name": "Director of Reconstruction"}
+        }
+    },
+    "voices": {
+        "LOW": {
+            "soldier": 10,
+            "spacer": 5
+        },
+        "MEDIUM": {
+            "official": 10,
+            "business": 5
+        },
+        "HIGH": {
+            "official": 10,
+            "scientist": 5,
+            "aristo": 5
         }
     },
     "custom": {
@@ -363,10 +423,10 @@
             "vsFreePort": false,
             "canBombard": false,
             "territorial": true
+        },
+        "simulatorData": {
+            "showInSimulator": true
         }
-    },
-    "simulatorData": {
-        "showInSimulator": true
     },
     "fleetTypeNames": {
         "trade": "Commerce Fleet",

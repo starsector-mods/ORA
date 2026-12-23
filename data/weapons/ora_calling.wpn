@@ -38,7 +38,6 @@
 ],
 	#"barrelMode":"ALTERNATING",
 	"barrelMode":"LINKED",
-        "separateRecoilForLinkedBarrels":"TRUE",
 	"animationType":"MUZZLE_FLASH",
 	"muzzleFlashSpec":{"length":34.0,
                             "spread":15.0,

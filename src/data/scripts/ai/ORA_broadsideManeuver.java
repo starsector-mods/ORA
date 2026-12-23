@@ -15,9 +15,11 @@ import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.util.Misc;
 import java.util.ArrayList;
 import java.util.List;
+import org.lazywizard.lazylib.CollisionUtils;
 import org.lazywizard.lazylib.MathUtils;
 import org.lazywizard.lazylib.VectorUtils;
 import org.lazywizard.lazylib.combat.AIUtils;
+import org.lwjgl.util.vector.Vector2f;
 
 /**
  * Broadside flank scoring, 4-quadrant/border threat scanning, 8-direction open
@@ -115,6 +117,11 @@ final class ORA_broadsideManeuver {
     private final ShipAPI ship;
     private final float[] flankArmorBuf = new float[]{1f, 1f};
     private final ArrayList<ShipAPI> nearbyEnemiesBuf = new ArrayList<>(16);
+
+    private boolean armorMaskBuilt = false;
+    private boolean[][] armorInteriorMask = null;
+    private boolean useLeftArmorMask = false;
+    private boolean useRightArmorMask = false;
 
     private boolean nudgeActive = false;
     private int nudgeSide = 0;
@@ -243,7 +250,7 @@ final class ORA_broadsideManeuver {
 
         bb.inCrossfire = bb.leftThreat >= 1.5f && bb.rightThreat >= 1.5f;
 
-        float[] armor = computeFlankArmorFractions(ship, flankArmorBuf);
+        float[] armor = computeFlankArmorFractions(flankArmorBuf);
         bb.leftArmor = armor[0];
         bb.rightArmor = armor[1];
         float minArmor = Math.min(bb.leftArmor, bb.rightArmor);
@@ -796,6 +803,13 @@ final class ORA_broadsideManeuver {
         return (otherCore - activeCore) >= 0.25f || targetCrossedFar;
     }
 
+    static int pickFreshFlankForTarget(ORA_broadsideShipAI.Blackboard b, float relBearingToTarget) {
+        if (Math.abs(b.leftArmor - b.rightArmor) < 0.15f) {
+            return (relBearingToTarget >= 0f) ? 1 : -1;
+        }
+        return (b.leftArmor >= b.rightArmor) ? 1 : -1;
+    }
+
     static int pickDefensiveSide(ORA_broadsideShipAI.Blackboard b) {
         boolean preferFreshTowardTarget = true;
         if (b.biggestThreat != null && b.primaryTarget != null && b.biggestThreat != b.primaryTarget) {
@@ -1021,7 +1035,50 @@ final class ORA_broadsideManeuver {
         }
     }
 
-    private static float[] computeFlankArmorFractions(ShipAPI ship, float[] out) {
+    private void ensureArmorInteriorMask(ArmorGridAPI grid, float[][] cells) {
+        if (armorMaskBuilt) {
+            return;
+        }
+        armorMaskBuilt = true;
+        int width = cells.length;
+        int midX = width / 2;
+        boolean[][] mask = new boolean[width][];
+        int leftHits = 0;
+        int rightHits = 0;
+
+        if (ship.getExactBounds() != null) {
+            ship.getExactBounds().update(ship.getLocation(), ship.getFacing());
+        }
+        for (int x = 0; x < width; x++) {
+            float[] col = cells[x];
+            if (col == null) {
+                continue;
+            }
+            boolean[] mCol = new boolean[col.length];
+            mask[x] = mCol;
+            boolean isLeft = x < midX;
+            boolean isRight = x > midX || (width % 2 == 0 && x >= midX);
+            if (!isLeft && !isRight) {
+                continue;
+            }
+            for (int y = 0; y < col.length; y++) {
+                Vector2f cellWorld = grid.getLocation(x, y);
+                if (cellWorld != null && CollisionUtils.isPointWithinBounds(cellWorld, ship)) {
+                    mCol[y] = true;
+                    if (isLeft) {
+                        leftHits++;
+                    } else {
+                        rightHits++;
+                    }
+                }
+            }
+        }
+        armorInteriorMask = mask;
+        useLeftArmorMask = leftHits > 0;
+        useRightArmorMask = rightHits > 0;
+    }
+
+    private float[] computeFlankArmorFractions(float[] out) {
         ArmorGridAPI grid = ship.getArmorGrid();
         if (grid == null || grid.getGrid() == null || grid.getMaxArmorInCell() <= 0f) {
             out[0] = 1f;
@@ -1035,6 +1092,8 @@ final class ORA_broadsideManeuver {
             out[1] = 1f;
             return out;
         }
+        ensureArmorInteriorMask(grid, cells);
+
         int midX = width / 2;
         float maxCell = grid.getMaxArmorInCell();
         float leftSum = 0f, rightSum = 0f;
@@ -1046,7 +1105,13 @@ final class ORA_broadsideManeuver {
             boolean isLeft = x < midX;
             boolean isRight = x > midX || (width % 2 == 0 && x >= midX);
             if (!isLeft && !isRight) continue;
+            boolean filterSide = isLeft ? useLeftArmorMask : useRightArmorMask;
+            boolean[] mCol = (filterSide && armorInteriorMask != null && x < armorInteriorMask.length)
+                    ? armorInteriorMask[x] : null;
             for (int y = 0; y < col.length; y++) {
+                if (mCol != null && (y >= mCol.length || !mCol[y])) {
+                    continue;
+                }
                 float frac = Math.max(0f, Math.min(1f, col[y] / maxCell));
                 if (isLeft) {
                     leftSum += frac;

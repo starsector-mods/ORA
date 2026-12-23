@@ -11,6 +11,7 @@ import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.impl.MusicPlayerPluginImpl;
 import com.fs.starfarer.api.impl.campaign.ids.Entities;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
+import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.impl.campaign.ids.Terrain;
 import com.fs.starfarer.api.impl.campaign.procgen.DefenderDataOverride;
 import com.fs.starfarer.api.impl.campaign.procgen.StarAge;
@@ -25,15 +26,12 @@ import static data.scripts.util.ORA_txt.txt;
 
 public class ORA_godunov implements SectorGeneratorPlugin {
 
-    public static SectorEntityToken getSectorAccess() {
-        StarSystemAPI system = Global.getSector().getStarSystem(txt("gdnv_system"));
-        return system != null ? system.getEntityById("gdnv_starA") : null;
-    }
-
     @Override
     public void generate(SectorAPI sector) {
 
         StarSystemAPI system = sector.createStarSystem(txt("gdnv_system"));
+        system.addTag(Tags.THEME_CORE);
+        system.addTag(Tags.THEME_CORE_POPULATED);
         system.getMemoryWithoutUpdate().set(MusicPlayerPluginImpl.MUSIC_SET_MEM_KEY, "ora_system_major");
         system.setBackgroundTextureFilename("graphics/ORA/backgrounds/ora_godunov.jpg");
 
@@ -48,7 +46,7 @@ public class ORA_godunov implements SectorGeneratorPlugin {
         system.getLocation().set(-15500, 6000);
 
         SectorEntityToken field = system.addTerrain(Terrain.MAGNETIC_FIELD,
-                new MagneticFieldTerrainPlugin.MagneticFieldParams(800f, // terrain effect band width 
+                new MagneticFieldTerrainPlugin.MagneticFieldParams(800f, // terrain effect band width
                         600, // terrain effect middle radius
                         star, // entity that it's around
                         100f, // visual band start
@@ -65,36 +63,6 @@ public class ORA_godunov implements SectorGeneratorPlugin {
                 ));
         field.setCircularOrbit(star, 0, 0, 150);
 
-        /*
-         * addPlanet() parameters:
-         * 1. What the planet orbits (orbit is always circular)
-         * 2. Name
-         * 3. Planet type id in planets.json
-         * 4. Starting angle in orbit, i.e. 0 = to the right of the star
-         * 5. Planet radius, pixels at default zoom
-         * 6. Orbit radius, pixels at default zoom
-         * 7. Days it takes to complete an orbit. 1 day = 10 seconds.
-         */
- /*
-         * addAsteroidBelt() parameters:
-         * 1. What the belt orbits
-         * 2. Number of asteroids
-         * 3. Orbit radius
-         * 4. Belt width
-         * 6/7. Range of days to complete one orbit. Value picked randomly for each asteroid. 
-         */
- /*
-         * addRingBand() parameters:
-         * 1. What it orbits
-         * 2. Category under "graphics" in settings.json
-         * 3. Key in category
-         * 4. Width of band within the texture
-         * 5. Index of band
-         * 6. Color to apply to band
-         * 7. Width of band (in the game)
-         * 8. Orbit radius (of the middle of the band)
-         * 9. Orbital period, in days
-         */
         //2000
         PlanetAPI gdnv1 = system.addPlanet("gdnv_1", star, txt("gdnv_planetA"), "lava_minor", 75, 120, 1250, 100);
 
@@ -112,18 +80,16 @@ public class ORA_godunov implements SectorGeneratorPlugin {
                 "ora_devaney_type",
                 "ORA");
         gdnv_station1.setCircularOrbitPointingDown(gdnv2, 62, 300, 20);
-//        gdnv_station1.setCustomDescriptionId("ora_hub");
-//	gdnv_station1.setInteractionImage("illustrations", "urban02");
 
-        SectorEntityToken gdnv2_shade1 = system.addCustomEntity("gdnv_shade1", txt("gdnv_shadeB1"), "stellar_shade", "neutral");
+        SectorEntityToken gdnv2_shade1 = system.addCustomEntity("gdnv_shade1", txt("gdnv_shadeB1"), "stellar_shade", Factions.NEUTRAL);
         gdnv2_shade1.setCircularOrbitPointingDown(gdnv2, 90, 500, 250);
         gdnv2_shade1.setCustomDescriptionId("stellar_shade");
 
-        SectorEntityToken gdnv2_shade2 = system.addCustomEntity("gdnv_shade2", txt("gdnv_shadeB2"), "stellar_shade", "neutral");
+        SectorEntityToken gdnv2_shade2 = system.addCustomEntity("gdnv_shade2", txt("gdnv_shadeB2"), "stellar_shade", Factions.NEUTRAL);
         gdnv2_shade2.setCircularOrbitPointingDown(gdnv2, 83, 500, 250);
         gdnv2_shade2.setCustomDescriptionId("stellar_shade");
 
-        SectorEntityToken gdnv2_shade3 = system.addCustomEntity("gdnv_shade3", txt("gdnv_shadeB3"), "stellar_shade", "neutral");
+        SectorEntityToken gdnv2_shade3 = system.addCustomEntity("gdnv_shade3", txt("gdnv_shadeB3"), "stellar_shade", Factions.NEUTRAL);
         gdnv2_shade3.setCircularOrbitPointingDown(gdnv2, 97, 500, 250);
         gdnv2_shade3.setCustomDescriptionId("stellar_shade");
 
@@ -136,19 +102,19 @@ public class ORA_godunov implements SectorGeneratorPlugin {
         system.addEntity(jumpPoint1);
 
         //RELAY
-        SectorEntityToken relay = system.addCustomEntity("gdnv_relay", txt("gdnv_relay"), // name - if null, defaultName from custom_entities.json will be used
-                "comm_relay", // type of object, defined in custom_entities.json
-                "ORA"); // faction
+        SectorEntityToken relay = system.addCustomEntity("gdnv_relay", txt("gdnv_relay"),
+                "comm_relay",
+                "ORA");
         relay.setCircularOrbit(star, 270 - 60, 3000, 250);
 
-        SectorEntityToken buoy = system.addCustomEntity("gdnv_buoy", txt("gdnv_buoy"), // name - if null, defaultName from custom_entities.json will be used
-                "nav_buoy", // type of object, defined in custom_entities.json
-                "ORA"); // faction
+        SectorEntityToken buoy = system.addCustomEntity("gdnv_buoy", txt("gdnv_buoy"),
+                "nav_buoy",
+                "ORA");
         buoy.setCircularOrbit(star, 270 - 180, 3100, 250);
 
-        SectorEntityToken array = system.addCustomEntity("gdnv_sensor", txt("gdnv_sensor"), // name - if null, defaultName from custom_entities.json will be used
-                "sensor_array", // type of object, defined in custom_entities.json
-                "ORA"); // faction
+        SectorEntityToken array = system.addCustomEntity("gdnv_sensor", txt("gdnv_sensor"),
+                "sensor_array",
+                "ORA");
         array.setCircularOrbit(star, 270 + 60, 3200, 250);
 
         //7000
@@ -181,8 +147,8 @@ public class ORA_godunov implements SectorGeneratorPlugin {
                         700f, // max radius
                         20, // min asteroid count
                         30, // max asteroid count
-                        4f, // min asteroid radius 
-                        16f, txt("gdnv_fieldL5"))); // null for default name
+                        4f, // min asteroid radius
+                        16f, txt("gdnv_fieldL5")));
         asteroidField1.setCircularOrbit(star, 35 + 60, 5000, 700);
 
         SectorEntityToken wreck = DerelictThemeGenerator.addSalvageEntity(system, Entities.STATION_MINING, Factions.DERELICT);
@@ -197,22 +163,18 @@ public class ORA_godunov implements SectorGeneratorPlugin {
                         700f, // max radius
                         20, // min asteroid count
                         30, // max asteroid count
-                        4f, // min asteroid radius 
-                        16f, txt("gdnv_fieldL4"))); // null for default name
+                        4f, // min asteroid radius
+                        16f, txt("gdnv_fieldL4")));
         asteroidField2.setCircularOrbit(star, 35 - 60, 5000, 700);
 
-        SectorEntityToken gate = system.addCustomEntity("gdnv_gate", txt("gdnv_gate"), // name - if null, defaultName from custom_entities.json will be used
-                "inactive_gate", // type of object, defined in custom_entities.json
-                null); // faction
+        SectorEntityToken gate = system.addCustomEntity("gdnv_gate", txt("gdnv_gate"),
+                "inactive_gate",
+                Factions.NEUTRAL);
         gate.setCircularOrbit(star, 35 - 60, 5000, 700);
 
-//        //15000
-//        PlanetAPI gdnv5 = system.addPlanet("gdnv_5", star, "Smoosh", "frozen", 80, 75, 14000, 1700);    
-//        //ASTEROIDS
-//        system.addAsteroidBelt(gdnv5, 50, 600, 128, 39, 45);
         StarSystemGenerator.addOrbitingEntities(system, star, StarAge.AVERAGE,
                 2, 4, // min/max entities to add
-                7000, // radius to start adding at 
+                7000, // radius to start adding at
                 4, // name offset - next planet will be <system name> <roman numeral of this parameter + 1>
                 true); // whether to use custom or system-name based names
 

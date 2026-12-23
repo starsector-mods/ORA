@@ -1,56 +1,56 @@
 {
-    "displayName": "Pulse",
-    "fluxCapacitors": 8,
-    "fluxVents": 4,
-    "goalVariant": true,
-    "hullId": "ora_harmony",
-    "hullMods": [
-        "safetyoverrides",
-        "hardened_subsystems"
-    ],
-    "permaMods": [],
-    "sMods": [],
-    "variantId": "ora_harmony_pulse",
-    "weaponGroups": [
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0001": "ora_recital"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0002": "ora_recital"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0005": "ora_recital",
-                "WS0007": "ora_recital",
-                "WS0009": "ora_recital"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0006": "ora_recital",
-                "WS0008": "ora_recital",
-                "WS0010": "ora_recital"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0003": "ora_choir",
-                "WS0004": "ora_choir"
-            }
-        }
-    ]
+  "displayName": "Pulse",
+  "fluxCapacitors": 6,
+  "fluxVents": 10,
+  "goalVariant": true,
+  "hullId": "ora_harmony",
+  "hullMods": [
+    "safetyoverrides",
+    "hardened_subsystems"
+  ],
+  "permaMods": [],
+  "sMods": [],
+  "variantId": "ora_harmony_pulse",
+  "weaponGroups": [
+    {
+      "autofire": true,
+      "mode": "LINKED",
+      "weapons": {
+        "WS0001": "pulselaser"
+      }
+    },
+    {
+      "autofire": true,
+      "mode": "LINKED",
+      "weapons": {
+        "WS0002": "pulselaser"
+      }
+    },
+    {
+      "autofire": true,
+      "mode": "LINKED",
+      "weapons": {
+        "WS0005": "irpulse",
+        "WS0007": "irpulse",
+        "WS0009": "irpulse"
+      }
+    },
+    {
+      "autofire": true,
+      "mode": "LINKED",
+      "weapons": {
+        "WS0006": "irpulse",
+        "WS0008": "irpulse",
+        "WS0010": "irpulse"
+      }
+    },
+    {
+      "autofire": true,
+      "mode": "LINKED",
+      "weapons": {
+        "WS0003": "ora_choir",
+        "WS0004": "ora_choir"
+      }
+    }
+  ]
 }

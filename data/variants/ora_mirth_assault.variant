@@ -1,27 +1,39 @@
 {
-    "displayName": "Assault",
-    "fluxCapacitors": 0,
-    "fluxVents": 9,
-    "goalVariant": true,
-    "hullId": "ora_mirth",
-    "hullMods": [
-        "hardenedshieldemitter",
-        "safetyoverrides",
-        "hardened_subsystems"
-    ],
-    "permaMods": [],
-    "sMods": [],
-    "variantId": "ora_mirth_assault",
-    "weaponGroups": [
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {"WS0001": "ora_animus"}
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {"WS0002": "ora_choir"}
-        }
-    ]
+  "displayName": "Assault",
+  "fluxCapacitors": 2,
+  "fluxVents": 8,
+  "goalVariant": true,
+  "hullId": "ora_mirth",
+  "hullMods": [
+    "safetyoverrides"
+  ],
+  "permaMods": [],
+  "sMods": [],
+  "variantId": "ora_mirth_assault",
+  "weaponGroups": [
+    {
+      "autofire": false,
+      "mode": "LINKED",
+      "weapons": {
+        "WS0001": "ora_animus"
+      }
+    },
+    {
+      "autofire": true,
+      "mode": "LINKED",
+      "weapons": {
+        "WS0003": "irpulse",
+        "WS0004": "irpulse"
+      }
+    },
+    {
+      "autofire": true,
+      "mode": "LINKED",
+      "weapons": {
+        "WS0002": "pdlaser",
+        "WS0005": "pdlaser",
+        "WS0006": "pdlaser"
+      }
+    }
+  ]
 }

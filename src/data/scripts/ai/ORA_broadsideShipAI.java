@@ -144,8 +144,8 @@ public class ORA_broadsideShipAI {
         this.root = new Selector(
                 this::branchYieldIfRecovering,
                 this::branchEncircledBreakaway,
-                this::branchActiveSystemCommit,
                 this::branchCrossfireAndSurvival,
+                this::branchActiveSystemCommit,
                 this::branchCarrierStandOff,
                 this::branchSystemCooldownBackOff,
                 this::branchDeliberateFlankFlip,
@@ -162,8 +162,15 @@ public class ORA_broadsideShipAI {
             return;
         }
         String key = STATE_PREFIX + ship.getId();
-        if (!ship.isAlive() || ship.isHulk()) {
-            engine.getCustomData().remove(key);
+        if (!ship.isAlive() || ship.isHulk() || ship.isRetreating()) {
+            Object existing = engine.getCustomData().remove(key);
+            if (existing instanceof ORA_broadsideShipAI) {
+                ((ORA_broadsideShipAI) existing).resetTransientState();
+            }
+            ShipAIPlugin curAi = ship.getShipAI();
+            if (curAi != null && curAi.getAIFlags() != null) {
+                ORA_broadsideManeuver.clearManeuverOverrides(curAi.getAIFlags());
+            }
             ship.removeCustomData(FLANK_FLIP_KEY);
             ORA_missileDiscipline.removeShip(engine, ship);
             return;
@@ -467,8 +474,11 @@ public class ORA_broadsideShipAI {
             breakawayUntil = Math.max(breakawayUntil, b.now + 1.0f);
         }
 
-        // Present the fresher flank toward the heaviest threat so ORA_shield covers the breakout
-        int defensiveSide = ORA_broadsideManeuver.pickDefensiveSide(b);
+        // Present the fresher flank directly toward shieldTarget (biggestThreat when available)
+        // so ORA_shield covers the breakout without double-negating primaryTarget-relative signs
+        ShipAPI shieldTarget = (b.biggestThreat != null) ? b.biggestThreat : b.primaryTarget;
+        float shieldBearing = (b.biggestThreat != null) ? b.biggestThreatBearing : b.targetRelBearing;
+        int defensiveSide = ORA_broadsideManeuver.pickFreshFlankForTarget(b, shieldBearing);
         if (lockedSide != defensiveSide
                 && (lockedSide == 0 || flipCooldown <= 0f
                 || ORA_broadsideManeuver.isEmergencyArmorCollapse(b, lockedSide))) {
@@ -483,7 +493,6 @@ public class ORA_broadsideShipAI {
             }
         }
 
-        ShipAPI shieldTarget = (b.biggestThreat != null) ? b.biggestThreat : b.primaryTarget;
         float shieldAngle = (shieldTarget != null)
                 ? VectorUtils.getAngle(ship.getLocation(), shieldTarget.getLocation())
                 : b.angleToTarget;
@@ -512,22 +521,19 @@ public class ORA_broadsideShipAI {
 
     private Status branchActiveSystemCommit(Blackboard b) {
         ShipSystemAPI sys = ship.getSystem();
-        if (sys == null || sys.getId() == null) {
+        if (sys == null || !"ora_solid".equals(sys.getId())) {
             return Status.FAILURE;
         }
-        String sysId = sys.getId();
-        boolean isSolid = "ora_solid".equals(sysId);
-        if (!isSolid && !"ora_fortressshield".equals(sysId)) {
-            return Status.FAILURE;
-        }
-        if (!sys.isActive() && !(isSolid && sys.isChargeup())) {
+        if (!sys.isActive() && !sys.isChargeup()) {
             return Status.FAILURE;
         }
         float engageRange = Math.max(b.maxBroadsideRange, b.maxMissileEngageRange);
         if (b.primaryTarget == null || engageRange <= 0f || b.targetDist > engageRange + 650f) {
             return Status.FAILURE;
         }
-        if (b.fluxLevel >= 0.85f) {
+        if (b.fluxLevel >= 0.80f || b.hardFluxLevel >= 0.72f || b.inCrossfire
+                || b.flags.hasFlag(AIFlags.RUN_QUICKLY)
+                || b.flags.hasFlag(AIFlags.IN_CRITICAL_DPS_DANGER)) {
             return Status.FAILURE;
         }
 
@@ -537,12 +543,10 @@ public class ORA_broadsideShipAI {
             lockRemaining = HYSTERESIS_SECONDS;
         }
         applyAndCacheBroadsideFlags(b, lockedSide, b.primaryTarget, b.targetDist, engageRange, b.angleToTarget);
-        if (isSolid || !b.flags.hasFlag(AIFlags.SAFE_VENT)) {
-            b.flags.setFlag(AIFlags.DO_NOT_BACK_OFF, 0.50f);
-            b.flags.setFlag(AIFlags.DO_NOT_VENT, 0.50f);
-            if (b.fluxLevel < 0.82f && b.flags.hasFlag(AIFlags.HAS_INCOMING_DAMAGE)) {
-                b.flags.setFlag(AIFlags.KEEP_SHIELDS_ON, 0.45f);
-            }
+        b.flags.setFlag(AIFlags.DO_NOT_BACK_OFF, 0.50f);
+        b.flags.setFlag(AIFlags.DO_NOT_VENT, 0.50f);
+        if (b.fluxLevel < 0.75f && b.flags.hasFlag(AIFlags.HAS_INCOMING_DAMAGE)) {
+            b.flags.setFlag(AIFlags.KEEP_SHIELDS_ON, 0.45f);
         }
         return Status.SUCCESS;
     }

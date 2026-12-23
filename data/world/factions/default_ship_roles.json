@@ -46,7 +46,6 @@
 		"ora_revelation_artillery": 2,
 		"ora_revelation_beamer": 1,
 		"ora_revelation_brawler": 2,
-		"ora_revelation_miner": 1,
 		"ora_revelation_pulse": 2,
 		"ora_revelation_pestcontrol": 2,
 		"ora_elevation_pulse": 2,
@@ -100,7 +99,9 @@
 	"linerLarge": {},
 	"tug": {},
 	"crig": {},
-	"utility": {},
+	"utility": {
+		"ora_revelation_miner": 1
+	},
 	"orbitalStationLowTech": {},
 	"battlestationLowTech": {}
 }

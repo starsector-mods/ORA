@@ -626,6 +626,11 @@ final class ORA_missileDiscipline {
         if (target.isPhased()) {
             return false;
         }
+        // Never break a ship's 0-flux speed boost by force-firing a flux-cost weapon while closing
+        if (w.getFluxCostToFire() > 0f && ship.getFluxTracker() != null
+                && (ship.getFluxTracker().isEngineBoostActive() || ship.getFluxTracker().getCurrFlux() <= 0f)) {
+            return false;
+        }
         float edgeDist = Math.max(0f,
                 MathUtils.getDistance(w.getLocation(), target.getLocation()) - target.getCollisionRadius());
         return edgeDist <= Math.min(w.getRange() - 25f, p.getLiveEffectiveRange());

@@ -38,8 +38,8 @@ public class ORA_gen implements SectorGeneratorPlugin {
         FactionAPI church = sector.getFaction(Factions.LUDDIC_CHURCH);
         FactionAPI path = sector.getFaction(Factions.LUDDIC_PATH);   
         FactionAPI kol = sector.getFaction(Factions.KOL);	
-        FactionAPI diktat = sector.getFaction(Factions.DIKTAT); 
-	FactionAPI persean = sector.getFaction(Factions.PERSEAN);
+        FactionAPI diktat = sector.getFaction(Factions.DIKTAT);
+        FactionAPI persean = sector.getFaction(Factions.PERSEAN);
         FactionAPI guard = sector.getFaction(Factions.LIONS_GUARD);
 
         ora.setRelationship(player.getId(), 0.2f);	
@@ -55,8 +55,8 @@ public class ORA_gen implements SectorGeneratorPlugin {
         ora.setRelationship(guard.getId(), -0.25f);     
                 
         //modded factions
-        ora.setRelationship("SCY", RepLevel.WELCOMING);
-        ora.setRelationship("shadow_industry", RepLevel.FAVORABLE);
+        ora.setRelationship("SCY", 0.25f);
+        ora.setRelationship("shadow_industry", 0.15f);
         ora.setRelationship("syndicate_asp", RepLevel.WELCOMING);
         
         ora.setRelationship("citadeldefenders", RepLevel.FAVORABLE);     
@@ -75,7 +75,7 @@ public class ORA_gen implements SectorGeneratorPlugin {
         ora.setRelationship("pack", RepLevel.INHOSPITABLE);       
         ora.setRelationship("6eme_bureau", RepLevel.INHOSPITABLE);
         
-        ora.setRelationship("diableavionics", RepLevel.HOSTILE);  
+        ora.setRelationship("diableavionics", -0.5f);  
         ora.setRelationship("mayorate", RepLevel.HOSTILE);
         ora.setRelationship("pirateAnar", RepLevel.HOSTILE);
         ora.setRelationship("sun_ici", RepLevel.HOSTILE);

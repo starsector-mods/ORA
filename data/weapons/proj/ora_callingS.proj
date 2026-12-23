@@ -6,14 +6,14 @@
 	"size": [12, 12],
 	"center": [6, 6],
 	"collisionRadius": 6,
-	"collisionClass": "MISSILE_FF",
+	"collisionClass": "MISSILE_NO_FF",
 	"explosionColor": [50, 165, 255, 255],
 	"explosionRadius": 75,
 	"maxFlightTime": 4,
 	"engineSpec": {
 		"turnAcc": 240,
 		"turnRate": 120,
-		"maxSpeed": 200,
+		"maxSpeed": 350,
 		"acc": 600,
 		"dec": 25
 	},

@@ -46,6 +46,7 @@ public class ORA_attitudeAI implements ShipSystemAIScript {
     private final IntervalUtil timer = new IntervalUtil(0.15f, 0.25f);
     private float nextLogAllowedTime = 0f;
     private float nextNonEmergAllowedTime = 0f;
+    private boolean wasActiveOrDown = false;
     private boolean pendingConfirm = false;
     private int ammoBeforeUse = -1;
     private float confirmAtTime = 0f;
@@ -66,6 +67,17 @@ public class ORA_attitudeAI implements ShipSystemAIScript {
         }
         if (!ship.isAlive() || ship.isHulk()) {
             return;
+        }
+
+        // Stamp non-emergency cooldown when the system finishes its active/down/cooldown cycle and returns to IDLE
+        SystemState sysState = system.getState();
+        float nowFrame = engine.getTotalElapsedTime(false);
+        if (sysState == SystemState.IN || sysState == SystemState.ACTIVE
+                || sysState == SystemState.OUT || sysState == SystemState.COOLDOWN) {
+            wasActiveOrDown = true;
+        } else if (sysState == SystemState.IDLE && wasActiveOrDown) {
+            wasActiveOrDown = false;
+            nextNonEmergAllowedTime = nowFrame + NON_EMERG_COOLDOWN;
         }
 
         timer.advance(amount);
@@ -253,9 +265,6 @@ public class ORA_attitudeAI implements ShipSystemAIScript {
     private void activate(String reason, int ammo, float fluxLevel, float yawError, boolean emergency) {
         ship.useSystem();
         float now = engine.getTotalElapsedTime(false);
-        if (!emergency) {
-            nextNonEmergAllowedTime = now + NON_EMERG_COOLDOWN;
-        }
         pendingConfirm = true;
         ammoBeforeUse = ammo;
         confirmAtTime = now + 0.12f;

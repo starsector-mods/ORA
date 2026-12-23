@@ -1,9 +1,12 @@
 package data.shipsystems.scripts;
 
+import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
+import com.fs.starfarer.api.combat.ShipSystemAPI.SystemState;
 import com.fs.starfarer.api.impl.combat.BaseShipSystemScript;
 import static data.scripts.util.ORA_txt.txt;
 
@@ -16,21 +19,29 @@ public class ORA_solid extends BaseShipSystemScript {
     private final String DESC0 = txt("sstm_solid0");
     private final String DESC1 = txt("sstm_solid1");
     private final String DESC2 = txt("sstm_solid2");
-    private transient float displayDamagePct = 0f;
+
+    private static float computeFluxLevel(ShipAPI ship) {
+        if (ship == null) {
+            return 0f;
+        }
+        FluxTrackerAPI flux = ship.getFluxTracker();
+        if (flux == null || flux.getMaxFlux() <= 0f) {
+            return 0f;
+        }
+        return Math.min(1f, Math.max(0f, flux.getFluxLevel()));
+    }
+
+    private static float computeLiveDamagePct(float fluxLevel, float effectLevel) {
+        return fluxLevel * MAX_DAMAGE_BONUS * 100f * effectLevel;
+    }
 
     @Override
     public void apply(MutableShipStatsAPI stats, String id, State state, float effectLevel) {
-        float fluxLevel = 0f;
-        if (stats.getEntity() instanceof ShipAPI) {
-            FluxTrackerAPI flux = ((ShipAPI) stats.getEntity()).getFluxTracker();
-            if (flux != null && flux.getMaxFlux() > 0f) {
-                fluxLevel = Math.min(1f, Math.max(0f, flux.getFluxLevel()));
-            }
-        }
+        float fluxLevel = (stats.getEntity() instanceof ShipAPI)
+                ? computeFluxLevel((ShipAPI) stats.getEntity()) : 0f;
 
         // Live scaling: higher current flux yields higher energy weapon damage, up to +50% at 100% flux
-        float damagePct = fluxLevel * MAX_DAMAGE_BONUS * 100f * effectLevel;
-        displayDamagePct = damagePct;
+        float damagePct = computeLiveDamagePct(fluxLevel, effectLevel);
 
         if (damagePct > 0f) {
             stats.getEnergyWeaponDamageMult().modifyPercent(id, damagePct);
@@ -42,7 +53,6 @@ public class ORA_solid extends BaseShipSystemScript {
 
     @Override
     public void unapply(MutableShipStatsAPI stats, String id) {
-        displayDamagePct = 0f;
         stats.getEnergyWeaponDamageMult().unmodify(id);
         stats.getEnergyProjectileSpeedMult().unmodify(id);
     }
@@ -67,10 +77,15 @@ public class ORA_solid extends BaseShipSystemScript {
         if (system.isCoolingDown() || system.isOutOfAmmo()) {
             return null;
         }
-        float fluxLevel = Math.min(1f, Math.max(0f, ship.getFluxTracker().getFluxLevel()));
-        int pct = Math.round(fluxLevel * MAX_DAMAGE_BONUS * 100f);
-        if (system.isActive() || fluxLevel > MIN_ACTIVATION_FLUX) {
-            return "+" + pct + "% DMG";
+        float fluxLevel = computeFluxLevel(ship);
+        SystemState sysState = system.getState();
+        if (sysState == SystemState.IN || sysState == SystemState.ACTIVE || sysState == SystemState.OUT) {
+            int livePct = Math.round(computeLiveDamagePct(fluxLevel, system.getEffectLevel()));
+            return "+" + livePct + "% DMG";
+        }
+        if (fluxLevel > MIN_ACTIVATION_FLUX) {
+            int readyPct = Math.round(computeLiveDamagePct(fluxLevel, 1f));
+            return "READY (+" + readyPct + "%)";
         }
         return "NEED >50%";
     }
@@ -80,7 +95,12 @@ public class ORA_solid extends BaseShipSystemScript {
         if (index == 0) {
             return new StatusData(DESC0, false);
         } else if (index == 1) {
-            int pct = Math.round(displayDamagePct);
+            CombatEngineAPI engine = Global.getCombatEngine();
+            ShipAPI player = (engine != null) ? engine.getPlayerShip() : null;
+            float fluxLevel = (player != null && player.getSystem() != null
+                    && "ora_solid".equals(player.getSystem().getId()))
+                    ? computeFluxLevel(player) : 0f;
+            int pct = Math.round(computeLiveDamagePct(fluxLevel, effectLevel));
             if (pct > 0) {
                 return new StatusData("+" + pct + DESC1, false);
             }

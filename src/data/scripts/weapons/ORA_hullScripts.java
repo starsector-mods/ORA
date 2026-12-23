@@ -34,6 +34,7 @@ public class ORA_hullScripts implements EveryFrameWeaponEffectPlugin {
     private float previousTurnAcceleration, deltaTurnAcceleration;
     private Vector2f previousVelocity= new Vector2f(), deltaVelocity=new Vector2f();
     private boolean init=false;
+    private boolean cleanedOnDeath=false;
     private final Vector2f size= new Vector2f(8,74);
     
     @Override
@@ -87,12 +88,16 @@ public class ORA_hullScripts implements EveryFrameWeaponEffectPlugin {
             return;
         }
 
-        //check for death
-        if (!SHIP.isAlive()) {
-            for (WeaponAPI w : THRUSTERS) {
-                if (w != null && w.getAnimation() != null) {
-                    w.getAnimation().setFrame(0);
-                    w.getAnimation().setFrameRate(0);
+        //check for death (reset thruster animation once on hulk transition)
+        if (!SHIP.isAlive() || SHIP.isHulk()) {
+            if (!cleanedOnDeath) {
+                cleanedOnDeath = true;
+                init = false;
+                for (WeaponAPI w : THRUSTERS) {
+                    if (w != null && w.getAnimation() != null) {
+                        w.getAnimation().setFrame(0);
+                        w.getAnimation().setFrameRate(0);
+                    }
                 }
             }
             return;
@@ -159,18 +164,27 @@ public class ORA_hullScripts implements EveryFrameWeaponEffectPlugin {
         }
     }
     
+    private static float clamp01(float v) {
+        if (Float.isNaN(v) || v < 0f) return 0f;
+        if (v > 1f) return 1f;
+        return v;
+    }
+
     private void thrust(CombatEngineAPI engine, WeaponAPI weapon, float thrust, float system) {
         if (weapon == null || weapon.getAnimation() == null || weapon.getSprite() == null) {
             return;
         }
+
+        float safeThrust = clamp01(thrust);
+        float safeSys = clamp01(system);
         
         engine.addSmoothParticle(
                 weapon.getLocation(),
-                MathUtils.getPoint(new Vector2f(), 100+500*thrust, weapon.getCurrAngle()),
-                25+75*thrust,
-                thrust*0.5f,
-                (thrust+(float)Math.random()*0.5f)/3,
-                new Color(0.02f, 0.066f*system, 0.1f*system)
+                MathUtils.getPoint(new Vector2f(), 100+500*safeThrust, weapon.getCurrAngle()),
+                25+75*safeThrust,
+                safeThrust*0.5f,
+                (safeThrust+(float)Math.random()*0.5f)/3,
+                new Color(clamp01(0.02f), clamp01(0.066f*safeSys), clamp01(0.1f*safeSys))
         );
         
         int numFrames = weapon.getAnimation().getNumFrames();
@@ -183,10 +197,10 @@ public class ORA_hullScripts implements EveryFrameWeaponEffectPlugin {
         }
         
         SpriteAPI sprite = weapon.getSprite();
-        float width=MagicAnim.smooth(thrust)*size.x/2+size.x/2;
-        float height=MagicAnim.smooth(thrust)*size.y+(float)Math.random()*3+3;
+        float width=MagicAnim.smooth(safeThrust)*size.x/2+size.x/2;
+        float height=MagicAnim.smooth(safeThrust)*size.y+(float)Math.random()*3+3;
         sprite.setSize(width, height);
         sprite.setCenter(width/2, height/2);
-        sprite.setColor(new Color(1f, 0.25f+3*system/4, system));
+        sprite.setColor(new Color(1f, clamp01(0.25f+3*safeSys/4), safeSys));
     }    
 }

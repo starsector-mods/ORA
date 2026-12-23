@@ -19,7 +19,7 @@
                 "population",
                 "megaport",
                 "mining",
-                ["orbitalworks"],
+                "refining",
                 "starfortress_high",
                 "heavybatteries",
                 "militarybase"

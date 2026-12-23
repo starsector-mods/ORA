@@ -13,7 +13,6 @@
 	"hardpointOffsets":[17, -8, 17, 8],
 	"hardpointAngleOffsets":[0,0],
 	"barrelMode":"LINKED",
-        "separateRecoilForLinkedBarrels":"TRUE",
 	"animationType":"GLOW_AND_FLASH",
 	"muzzleFlashSpec":{
                 "length":34.0,

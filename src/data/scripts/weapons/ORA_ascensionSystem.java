@@ -42,9 +42,11 @@ public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
     private final List<ShipAPI> leechedList = new ArrayList<>();
     private final Set<ShipAPI> nearbySet = new HashSet<>();
     private final List<ShipAPI> nearbyList = new ArrayList<>();
-    // Cap max timeflow at 1f + MAX_BUFF = 3.0f (matching Scarab/Chronos balance)
-    private final float MAX_BUFF = 2f;
-    private final int RANGE = 1000;
+    private final Set<ShipAPI> countedRoots = new HashSet<>();
+    // Cap max timeflow at 1f + MAX_BUFF = 2.5f and enemy slow debuff at -35% (0.65f)
+    private static final float MAX_BUFF = 1.5f;
+    private static final float ENEMY_SLOW_REDUCTION = 0.35f;
+    private static final int RANGE = 1000;
 
     @Override
     public void advance(float amount, CombatEngineAPI engine, WeaponAPI weapon) {
@@ -112,27 +114,10 @@ public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
 
             level = system.getEffectLevel();
 
-            // maintain player status and timewarp; always unmodify timeKey if player transferred away
-            if (ship == engine.getPlayerShip()) {
-                engine.maintainStatusForPlayerShip("ora_newton",
-                        "graphics/ORA/icons/hullsys/ora_newton.png",
-                        UI0,
-                        UI1 + Math.round(level * leeching * 100f * (1f - (1f / (MAX_BUFF + 1f)))) + UI2,
-                        leeching <= 0f
-                );
-
-                float slowdown = 1f + (level * leeching * MAX_BUFF);
-                engine.getTimeMult().modifyMult(timeKey, 1f / slowdown);
-            } else {
-                engine.getTimeMult().unmodify(timeKey);
-            }
-
-            if (visible) {
-                // jitter
-                ship.setJitterUnder(ship, Color.PINK, level * leeching / 2f, (int) (10 * leeching), level * 50f * leeching);
-            }
-
-            timer.advance(amount);
+            // Advance VFX & scan timer using undilated combat-world delta so 2.5x timeflow
+            // does not spawn 2.5x sprites/particles per real second
+            float shipTimeMult = Math.max(0.01f, ship.getMutableStats().getTimeMult().getModifiedValue());
+            timer.advance(amount / shipTimeMult);
             if (timer.intervalElapsed()) {
                 nearbySet.clear();
                 nearbyList.clear();
@@ -176,7 +161,7 @@ public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
                 int alpha = Math.max(0, Math.min(255, (int) (200 * level)));
                 Color leechColor = (visible || sourceVisible) ? new Color(255, 255, 255, alpha) : null;
                 SpriteAPI leechSprite = (visible || sourceVisible) ? Global.getSettings().getSprite("graphics/fx/ora_leech.png") : null;
-                float mult = 1f - (level * 0.5f);
+                float mult = 1f - (level * ENEMY_SLOW_REDUCTION);
                 float sourceSize = shipRadius * 2f;
 
                 // Apply/refresh leech on all current nearby enemies
@@ -188,33 +173,39 @@ public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
                     }
                 }
 
-                // apply the leeching bonus
-                if (!leechedList.isEmpty()) {
-                    float targets = 0f;
-                    for (int i = 0, size = leechedList.size(); i < size; i++) {
-                        ShipAPI s = leechedList.get(i);
-                        if (s.isCapital()) {
-                            targets += 30f;
-                        } else if (s.isCruiser()) {
-                            targets += 15f;
-                        } else if (s.isDestroyer()) {
-                            targets += 7f;
-                        } else if (s.isFrigate()) {
-                            targets += 3f;
-                        } else {
-                            targets += 1f;
-                        }
+                // Compute timeflow leech bonus: ignore fighters/drones and deduplicate multi-module stations
+                countedRoots.clear();
+                float targets = 0f;
+                for (int i = 0, size = leechedList.size(); i < size; i++) {
+                    ShipAPI s = leechedList.get(i);
+                    if (s.isFighter() || s.isDrone()) {
+                        continue;
                     }
+                    ShipAPI root = s;
+                    while (root.getParentStation() != null) {
+                        root = root.getParentStation();
+                    }
+                    if (!countedRoots.add(root)) {
+                        continue;
+                    }
+                    if (root.isCapital()) {
+                        targets += 30f;
+                    } else if (root.isCruiser()) {
+                        targets += 15f;
+                    } else if (root.isDestroyer()) {
+                        targets += 7f;
+                    } else if (root.isFrigate()) {
+                        targets += 3f;
+                    }
+                }
+                if (targets > 0f) {
                     // soft cap formula for leeching ratio in [0, 1)
                     leeching = 1f - (1f / ((0.05f * targets) + 1f));
-                    applyBuff(ship, leeching, level);
                 } else {
-                    unapplyBuff(ship);
                     leeching = 0f;
                 }
 
                 // visual effect
-                float effLevel = system.getEffectLevel();
                 if (weapon.getAnimation() != null) {
                     weapon.getAnimation().setFrame(1);
                 }
@@ -228,12 +219,41 @@ public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
                                             1f,
                                             Math.max(
                                                     0f,
-                                                    effLevel * 0.75f + 0.25 * Math.random()
+                                                    level * 0.75f + 0.25 * Math.random()
                                             )
                                     )
                             )
                     );
                 }
+            }
+
+            // Update ship.timeMult and engine.timeMult together on the exact same cadence every frame
+            // so State.IN / State.OUT never stutter from mismatched update rates
+            if (leeching > 0f && level > 0f) {
+                float timeFlow = 1f + (level * leeching * MAX_BUFF);
+                ship.getMutableStats().getTimeMult().modifyMult(buffKey, timeFlow);
+                if (ship == engine.getPlayerShip()) {
+                    engine.getTimeMult().modifyMult(timeKey, 1f / timeFlow);
+                } else {
+                    engine.getTimeMult().unmodify(timeKey);
+                }
+            } else {
+                unapplyBuff(ship);
+                engine.getTimeMult().unmodify(timeKey);
+            }
+
+            if (ship == engine.getPlayerShip()) {
+                engine.maintainStatusForPlayerShip("ora_newton",
+                        "graphics/ORA/icons/hullsys/ora_newton.png",
+                        UI0,
+                        UI1 + Math.round(level * leeching * 100f * (1f - (1f / (MAX_BUFF + 1f)))) + UI2,
+                        leeching <= 0f
+                );
+            }
+
+            if (visible && leeching > 0f) {
+                // jitter
+                ship.setJitterUnder(ship, Color.PINK, level * leeching / 2f, (int) (10 * leeching), level * 50f * leeching);
             }
         } else if (bonus) {
             cleanup(engine, weapon);
@@ -256,6 +276,7 @@ public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
         clearLeeched();
         nearbySet.clear();
         nearbyList.clear();
+        countedRoots.clear();
     }
 
     private void clearLeeched() {
@@ -385,10 +406,6 @@ public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
         target.getMutableStats().getDeceleration().unmodify(leechId);
         target.getMutableStats().getMaxTurnRate().unmodify(leechId);
         target.getMutableStats().getTurnAcceleration().unmodify(leechId);
-    }
-
-    private void applyBuff(ShipAPI targetShip, float bonusMult, float level) {
-        targetShip.getMutableStats().getTimeMult().modifyMult(buffKey, 1f + level * bonusMult * MAX_BUFF);
     }
 
     private void unapplyBuff(ShipAPI targetShip) {

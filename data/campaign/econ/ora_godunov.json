@@ -18,9 +18,9 @@
                 "highcommand",
                 "heavybatteries",
                 "farming",
-                ["heavyindustry", "corrupted_nanoforge"],
+                ["orbitalworks", "corrupted_nanoforge"],
                 "starfortress_high",
-                "spaceport"
+                "megaport"
             ]
         },
         {

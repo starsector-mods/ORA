@@ -14,6 +14,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.impl.campaign.ids.Entities;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.StarTypes;
+import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.impl.campaign.ids.Terrain;
 import com.fs.starfarer.api.impl.campaign.procgen.DefenderDataOverride;
 import com.fs.starfarer.api.impl.campaign.procgen.StarAge;
@@ -28,16 +29,13 @@ import static data.scripts.util.ORA_txt.txt;
 
 public class ORA_groom implements SectorGeneratorPlugin {
 
-    public static SectorEntityToken getSectorAccess() {
-        StarSystemAPI system = Global.getSector().getStarSystem(txt("grm_system"));
-        return system != null ? system.getEntityById("grm_starA") : null;
-    }
-
     @Override
     public void generate(SectorAPI sector) {
 
-        StarSystemAPI system = sector.createStarSystem(txt("grm_system"));        
-        system.getMemoryWithoutUpdate().set(MusicPlayerPluginImpl.MUSIC_SET_MEM_KEY, "ora_system_minor");        
+        StarSystemAPI system = sector.createStarSystem(txt("grm_system"));
+        system.addTag(Tags.THEME_CORE);
+        system.addTag(Tags.THEME_CORE_POPULATED);
+        system.getMemoryWithoutUpdate().set(MusicPlayerPluginImpl.MUSIC_SET_MEM_KEY, "ora_system_minor");
         system.setBackgroundTextureFilename("graphics/ORA/backgrounds/ora_groom.jpg");
 
         // create the star and generate the hyperspace anchor for this system
@@ -46,60 +44,11 @@ public class ORA_groom implements SectorGeneratorPlugin {
                 400f,
                 300f);		// radius (in pixels at default zoom)
         system.setLightColor(new Color(255, 220, 180)); // light color in entire system, affects all entities
-//        star.setCustomDescriptionId("ora_godunovStar");        
 
         system.getLocation().set(-21000, 4000);
 
-//        SectorEntityToken field = system.addTerrain(Terrain.MAGNETIC_FIELD,
-//			new MagneticFieldTerrainPlugin.MagneticFieldParams(800f, // terrain effect band width 
-//					600, // terrain effect middle radius
-//					star, // entity that it's around
-//					100f, // visual band start
-//					1100f, // visual band end
-//					new Color(200, 50, 20, 70), // base color
-//					0.25f, // probability to spawn aurora sequence, checked once/day when no aurora in progress
-//					new Color(110, 120, 20, 130),
-//					new Color(120, 150, 30, 150), 
-//					new Color(200, 130, 50, 190),
-//					new Color(250, 150, 70, 240),
-//					new Color(200, 130, 80, 255),
-//					new Color(75, 160, 0, 255), 
-//					new Color(127, 255, 5, 255)
-//					));
-//        field.setCircularOrbit(star, 0, 0, 150);
-        /*
-         * addPlanet() parameters:
-         * 1. What the planet orbits (orbit is always circular)
-         * 2. Name
-         * 3. Planet type id in planets.json
-         * 4. Starting angle in orbit, i.e. 0 = to the right of the star
-         * 5. Planet radius, pixels at default zoom
-         * 6. Orbit radius, pixels at default zoom
-         * 7. Days it takes to complete an orbit. 1 day = 10 seconds.
-         */
- /*
-         * addAsteroidBelt() parameters:
-         * 1. What the belt orbits
-         * 2. Number of asteroids
-         * 3. Orbit radius
-         * 4. Belt width
-         * 6/7. Range of days to complete one orbit. Value picked randomly for each asteroid. 
-         */
- /*
-         * addRingBand() parameters:
-         * 1. What it orbits
-         * 2. Category under "graphics" in settings.json
-         * 3. Key in category
-         * 4. Width of band within the texture
-         * 5. Index of band
-         * 6. Color to apply to band
-         * 7. Width of band (in the game)
-         * 8. Orbit radius (of the middle of the band)
-         * 9. Orbital period, in days
-         */
         //2000
         PlanetAPI grm1 = system.addPlanet("grm_1", star, txt("grm_planetA"), "ora_lava", 90, 150, 700, 10);
-//        grm1.setCircularOrbitPointingDown(star, 0, 700, 10);
         grm1.setCustomDescriptionId("ora_cureus");
 
         PlanetAPI grm2 = system.addPlanet("grm_2", star, txt("grm_planetB"), "irradiated", 120, 100, 2000, 200);
@@ -120,9 +69,6 @@ public class ORA_groom implements SectorGeneratorPlugin {
         jumpPoint1.setStandardWormholeToHyperspaceVisual();
         system.addEntity(jumpPoint1);
 
-//        //2500
-//        //ASTEROID BELT
-//        system.addAsteroidBelt(star, 250, 2700, 256, 190, 210);  
         //3000
         PlanetAPI grm3 = system.addPlanet("ora_camillia", star, txt("grm_planetC"), "ora_water", 270, 175, 5000, 600);
         grm3.setCustomDescriptionId("ora_camillia");
@@ -152,14 +98,14 @@ public class ORA_groom implements SectorGeneratorPlugin {
         Misc.setDefenderOverride(derelict, new DefenderDataOverride(Factions.DERELICT, 0, 0, 0));
         CargoAPI extraProbeSalvage = Global.getFactory().createCargo(true);
         float extLootMult = Misc.isExtended() ? Global.getSettings().getFloat("ext_commoditySalvageDropFraction") : 1f;
-        extraProbeSalvage.addCommodity(Commodities.DRUGS, Math.max(1, Math.round(127 * extLootMult)));
+        extraProbeSalvage.addCommodity(Commodities.DRUGS, Math.max(1, Math.round(35 * extLootMult)));
         BaseSalvageSpecial.addExtraSalvage(extraProbeSalvage, derelict.getMemoryWithoutUpdate(), -1);
 
         //RELAY
-        SectorEntityToken relay = system.addCustomEntity("grm_relay", // unique id
-                null, // name - if null, defaultName from custom_entities.json will be used
-                "comm_relay", // type of object, defined in custom_entities.json
-                "neutral"); // faction
+        SectorEntityToken relay = system.addCustomEntity("grm_relay",
+                null,
+                "comm_relay",
+                Factions.NEUTRAL);
         relay.setCircularOrbit(star, 95, 8500, 1000);
 
         //GIANT
@@ -174,7 +120,7 @@ public class ORA_groom implements SectorGeneratorPlugin {
         grm_station2.setCustomDescriptionId("ora_portia");
         grm_station2.setInteractionImage("illustrations", "ora_orbital");
 
-        SectorEntityToken locationA = system.addCustomEntity("grm_stableA", null, "stable_location", "neutral");
+        SectorEntityToken locationA = system.addCustomEntity("grm_stableA", null, "stable_location", Factions.NEUTRAL);
         locationA.setCircularOrbit(grm5, 64, 1580, 45);
 
         system.addRingBand(grm5, "misc", "ora_rings4", 512f, 0, new Color(1, 1, 1, 0.25f), 512f, 1050, 75f);
@@ -187,9 +133,9 @@ public class ORA_groom implements SectorGeneratorPlugin {
                         700f, // max radius
                         20, // min asteroid count
                         30, // max asteroid count
-                        4f, // min asteroid radius 
+                        4f, // min asteroid radius
                         16f, // max asteroid radius
-                        txt("grm_fieldL5"))); // null for default name
+                        txt("grm_fieldL5")));
         asteroidField1.setCircularOrbit(star, 275 + 60, 14000, 2500);
 
         SectorEntityToken asteroidField2 = system.addTerrain(Terrain.ASTEROID_FIELD,
@@ -198,16 +144,10 @@ public class ORA_groom implements SectorGeneratorPlugin {
                         700f, // max radius
                         20, // min asteroid count
                         30, // max asteroid count
-                        4f, // min asteroid radius 
+                        4f, // min asteroid radius
                         16f, // max asteroid radius
-                        txt("grm_fieldL4"))); // null for default name
+                        txt("grm_fieldL4")));
         asteroidField2.setCircularOrbit(star, 275 - 60, 14000, 2500);
-
-        SectorEntityToken gate = system.addCustomEntity("grm_gate", // unique id
-                txt("grm_gate"), // name - if null, defaultName from custom_entities.json will be used
-                "inactive_gate", // type of object, defined in custom_entities.json
-                null); // faction
-        gate.setCircularOrbit(star, 275 + 60, 14000, 2500);
 
         SectorEntityToken grm_station3 = system.addCustomEntity("ora_caretaker",
                 txt("grm_station1"),
@@ -228,7 +168,7 @@ public class ORA_groom implements SectorGeneratorPlugin {
 
         StarSystemGenerator.addOrbitingEntities(system, star, StarAge.AVERAGE,
                 1, 3, // min/max entities to add
-                17000, // radius to start adding at 
+                17000, // radius to start adding at
                 5, // name offset - next planet will be <system name> <roman numeral of this parameter + 1>
                 true); // whether to use custom or system-name based names
 

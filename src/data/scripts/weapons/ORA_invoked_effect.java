@@ -1,61 +1,69 @@
-
 package data.scripts.weapons;
 
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.OnHitEffectPlugin;
-//import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import java.awt.Color;
-//import java.util.HashMap;
-//import java.util.Map;
 import org.lazywizard.lazylib.MathUtils;
 import org.lazywizard.lazylib.VectorUtils;
 import org.lwjgl.util.vector.Vector2f;
+import org.magiclib.util.MagicRender;
 
-public class ORA_invoked_effect implements OnHitEffectPlugin {    
-    
-//    private final static Map<ShipAPI.HullSize, Float> SIZE_RATIO = new HashMap<>();
-//    static {
-//        SIZE_RATIO.put(ShipAPI.HullSize.DEFAULT, 0.5f);
-//        SIZE_RATIO.put(ShipAPI.HullSize.CAPITAL_SHIP, 0.8f);
-//        SIZE_RATIO.put(ShipAPI.HullSize.CRUISER, 0.6f);
-//        SIZE_RATIO.put(ShipAPI.HullSize.DESTROYER, 0.4f);
-//        SIZE_RATIO.put(ShipAPI.HullSize.FRIGATE, 0.2f);
-//        SIZE_RATIO.put(ShipAPI.HullSize.FIGHTER, 0f);
-//    }
-    private final Float FIXED_SLOW = 0.25f;
-    
+public class ORA_invoked_effect implements OnHitEffectPlugin {
+
+    private static final float BLASTER_SLOW = 0.25f;
+    private static final float INVOKED_SLOW = 0.12f;
+    private static final float MIN_HIT_SCALE = 0.55f;
+    private static final float MIN_SPEED_FRAC = 0.25f;
+
     @Override
     public void onHit(DamagingProjectileAPI projectile, CombatEntityAPI target, Vector2f point, boolean shieldHit, ApplyDamageResultAPI damageResult, CombatEngineAPI engine) {
-        float mult=1;
-        if(shieldHit)mult=0.5f;
-        
-//        if(target instanceof ShipAPI){
-//            target.getVelocity().scale(mult*SIZE_RATIO.get(((ShipAPI)target).getHullSize()));
-//        } else {
-//            target.getVelocity().scale(0.5f);
-//        }
-
-        //effect get increased with skills and systems
-        if(projectile.getSource()!=null && projectile.getSource().getMutableStats().getEnergyWeaponDamageMult()!=null){
-            mult*=projectile.getSource().getMutableStats().getEnergyWeaponDamageMult().getModifiedValue();
+        if (projectile == null || target == null || target.getVelocity() == null || point == null || engine == null) {
+            return;
         }
-        
-        target.getVelocity().scale(Math.max(0.4f, 1f - (FIXED_SLOW * mult)));
-        
-        engine.addSmoothParticle(
-                point,
-                MathUtils.getPoint(
-                        new Vector2f(),
-                        150, 
-                        VectorUtils.getAngle(target.getLocation(), point)
-                ),
-                100,
-                0.75f,
-                0.5f,
-                new Color(255,25,200)
-        );
+
+        float baseSlow = "ora_invokedS".equals(projectile.getProjectileSpecId()) ? INVOKED_SLOW : BLASTER_SLOW;
+        float mult = shieldHit ? 0.5f : 1f;
+
+        // Effect scales with energy weapon damage modifiers
+        if (projectile.getSource() != null
+                && projectile.getSource().getMutableStats() != null
+                && projectile.getSource().getMutableStats().getEnergyWeaponDamageMult() != null) {
+            mult *= projectile.getSource().getMutableStats().getEnergyWeaponDamageMult().getModifiedValue();
+        }
+
+        float scaleFactor = Math.max(MIN_HIT_SCALE, 1f - (baseSlow * mult));
+        Vector2f vel = target.getVelocity();
+        float currSpeed = vel.length();
+        if (currSpeed > 0.01f) {
+            float newSpeed = currSpeed * scaleFactor;
+            if (target instanceof ShipAPI) {
+                float minSpeed = ((ShipAPI) target).getMaxSpeed() * MIN_SPEED_FRAC;
+                if (currSpeed <= minSpeed) {
+                    scaleFactor = 1f;
+                } else if (newSpeed < minSpeed) {
+                    scaleFactor = minSpeed / currSpeed;
+                }
+            }
+            vel.scale(scaleFactor);
+        }
+
+        if (MagicRender.screenCheck(0.1f, point)) {
+            engine.addSmoothParticle(
+                    point,
+                    MathUtils.getPoint(
+                            new Vector2f(),
+                            150,
+                            VectorUtils.getAngle(target.getLocation(), point)
+                    ),
+                    100,
+                    0.75f,
+                    0.5f,
+                    new Color(255, 25, 200)
+            );
+        }
     }
 }
