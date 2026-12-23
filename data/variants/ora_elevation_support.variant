@@ -1,51 +1,51 @@
 {
-    "displayName": "Support",
-    "fluxCapacitors": 24,
-    "fluxVents": 30,
-    "goalVariant": true,
-    "hullId": "ora_elevation",
-    "hullMods": [
-        "targetingunit"
-    ],
-    "permaMods": [],
-    "sMods": [],
-    "variantId": "ora_elevation_support",
-    "weaponGroups": [
-        {
-            "autofire": false,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0001": "ora_incantation"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0002": "ora_eschewal"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0003": "ora_eschewal"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0004": "ora_choir",
-                "WS0005": "ora_choir",
-                "WS0006": "ora_choir",
-                "WS0007": "ora_choir",
-                "WS0012": "ora_choir",
-                "WS0013": "ora_choir"
-            }
-        }
-    ],
-    "wings": [
-        "ora_allure_wing"
-    ]
+  "displayName": "Support",
+  "fluxCapacitors": 28,
+  "fluxVents": 30,
+  "goalVariant": true,
+  "hullId": "ora_elevation",
+  "hullMods": [
+    "targetingunit"
+  ],
+  "permaMods": [],
+  "sMods": [],
+  "variantId": "ora_elevation_support",
+  "weaponGroups": [
+    {
+      "autofire": false,
+      "mode": "LINKED",
+      "weapons": {
+        "WS0001": "ora_incantation"
+      }
+    },
+    {
+      "autofire": true,
+      "mode": "LINKED",
+      "weapons": {
+        "WS0002": "ora_eschewal"
+      }
+    },
+    {
+      "autofire": true,
+      "mode": "LINKED",
+      "weapons": {
+        "WS0003": "ora_eschewal"
+      }
+    },
+    {
+      "autofire": true,
+      "mode": "LINKED",
+      "weapons": {
+        "WS0004": "ora_choir",
+        "WS0005": "ora_choir",
+        "WS0006": "ora_choir",
+        "WS0007": "ora_choir",
+        "WS0012": "ora_choir",
+        "WS0013": "ora_choir"
+      }
+    }
+  ],
+  "wings": [
+    "ora_allure_wing"
+  ]
 }

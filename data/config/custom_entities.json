@@ -18,7 +18,7 @@
         "scaleNameWithZoom":false,
         "scaleIconWithZoom":true,
         "tags":["station", "neutrino"],
-        "layers":[STATIONS],
+        "layers":[STATIONS]
     },
     "ora_devaney_type":{
         "defaultName":"Devaney Trade Hub",
@@ -39,7 +39,7 @@
         "scaleNameWithZoom":false,
         "scaleIconWithZoom":true,
         "tags":["station", "neutrino"],
-        "layers":[STATIONS],
+        "layers":[STATIONS]
     },
     "ora_pendulum_type":{
         "defaultName":"Pendulum Lagrange Facility",
@@ -60,7 +60,7 @@
         "scaleNameWithZoom":false,
         "scaleIconWithZoom":true,
         "tags":["station", "neutrino"],
-        "layers":[STATIONS],
+        "layers":[STATIONS]
     },
     "ora_lumen_type":{
         "defaultName":"Lum'en Factory",
@@ -82,7 +82,7 @@
         "scaleNameWithZoom":false,
         "scaleIconWithZoom":true,
         "tags":["station", "neutrino"],
-        "layers":[STATIONS],
+        "layers":[STATIONS]
     },
     "ora_lumen_ring":{
         "defaultName":"Coriolis Habitats",
@@ -100,7 +100,7 @@
         "showNameOnMap":false,
         "interactable":false,
 		#"tags":["orbital_junk"],
-        "layers":[JUMP_POINTS],
+        "layers":[JUMP_POINTS]
     },    
     "ora_asteroid_1":{
         "defaultName":"Planetoid",
@@ -123,7 +123,7 @@
         "tags":["station", "has_interaction_dialog", "neutrino"],
         "layers":[STATIONS],
 		"renderCircleIndicator":true,
-		"renderCircleIndicatorSelectionFlash":true,
+		"renderCircleIndicatorSelectionFlash":true
     },
     "ora_asteroid_2":{
         "defaultName":"Planetoid",
@@ -146,7 +146,7 @@
         "tags":["station", "has_interaction_dialog", "neutrino"],
         "layers":[STATIONS],
 		"renderCircleIndicator":true,
-		"renderCircleIndicatorSelectionFlash":true,
+		"renderCircleIndicatorSelectionFlash":true
     },
     "ora_asteroid_3":{
         "defaultName":"Planetoid",
@@ -169,7 +169,7 @@
         "tags":["station", "has_interaction_dialog", "neutrino"],
         "layers":[STATIONS],
 		"renderCircleIndicator":true,
-		"renderCircleIndicatorSelectionFlash":true,
+		"renderCircleIndicatorSelectionFlash":true
     },
     "ora_asteroid_4":{
         "defaultName":"Planetoid",
@@ -192,7 +192,7 @@
         "tags":["station", "has_interaction_dialog", "neutrino"],
         "layers":[STATIONS],
 		"renderCircleIndicator":true,
-		"renderCircleIndicatorSelectionFlash":true,
+		"renderCircleIndicatorSelectionFlash":true
     },
     "ora_recycled_type":{
         "defaultName":"Recycled Station", # used if name=null in addCustomEntity()
@@ -252,6 +252,6 @@
         "showNameOnMap":false,
         "interactable":false,
 		#"tags":[],
-        "layers":[JUMP_POINTS],
-    }, 
+        "layers":[JUMP_POINTS]
+    } 
 }
