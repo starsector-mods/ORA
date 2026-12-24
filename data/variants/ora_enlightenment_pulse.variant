@@ -28,17 +28,23 @@
       "autofire": true,
       "mode": "LINKED",
       "weapons": {
-        "WS0003": "ora_invocation",
-        "WS0017": "irpulse",
-        "WS0019": "irpulse"
+        "WS0003": "ora_invocation"
       }
     },
     {
       "autofire": true,
       "mode": "LINKED",
       "weapons": {
-        "WS0004": "ora_invocation",
+        "WS0004": "ora_invocation"
+      }
+    },
+    {
+      "autofire": true,
+      "mode": "LINKED",
+      "weapons": {
+        "WS0017": "irpulse",
         "WS0018": "irpulse",
+        "WS0019": "irpulse",
         "WS0020": "irpulse"
       }
     },

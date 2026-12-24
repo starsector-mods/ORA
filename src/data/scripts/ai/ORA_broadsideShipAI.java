@@ -135,6 +135,8 @@ public class ORA_broadsideShipAI {
     private float flipShieldUntil = 0f;
     private float breakawayUntil = 0f;
     private boolean breakawayActive = false;
+    private boolean straightAttitudeLatched = false;
+    private float nextAttitudeDiagTime = 0f;
 
     private ORA_broadsideShipAI(ShipAPI ship) {
         this.ship = ship;
@@ -146,11 +148,25 @@ public class ORA_broadsideShipAI {
                 this::branchEncircledBreakaway,
                 this::branchCrossfireAndSurvival,
                 this::branchActiveSystemCommit,
+                this::branchStraightAttitudeSprint,
                 this::branchCarrierStandOff,
                 this::branchSystemCooldownBackOff,
                 this::branchDeliberateFlankFlip,
                 this::branchSteadyBroadsideEngage
         );
+    }
+
+    public static float getBroadsideGunRange(CombatEngineAPI engine, ShipAPI ship) {
+        if (engine != null && ship != null) {
+            Object existing = engine.getCustomData().get(STATE_PREFIX + ship.getId());
+            if (existing instanceof ORA_broadsideShipAI) {
+                float r = ((ORA_broadsideShipAI) existing).bb.maxBroadsideRange;
+                if (r > 0f) {
+                    return r;
+                }
+            }
+        }
+        return ship != null ? ORA_broadsideManeuver.getMaxGunRange(ship, true, null) : 1000f;
     }
 
     public static void advanceForShip(ShipAPI ship, float amount) {
@@ -206,6 +222,7 @@ public class ORA_broadsideShipAI {
         flipShieldUntil = 0f;
         breakawayActive = false;
         breakawayUntil = 0f;
+        straightAttitudeLatched = false;
         maneuver.resetTransientState();
         missileDiscipline.restoreAutoToggledGroups();
         bb.primaryTarget = null;
@@ -247,22 +264,25 @@ public class ORA_broadsideShipAI {
                 applyBowHardpointFlags(bb, recovering);
             }
         } else if (isBroadsider && lockedSide != 0 && !recovering) {
-            ShipAPI fTarget = (bb.facingTarget != null && bb.facingTarget.isAlive() && !bb.facingTarget.isHulk())
-                    ? bb.facingTarget : bb.primaryTarget;
-            float fAngle = (fTarget != null)
-                    ? VectorUtils.getAngle(ship.getLocation(), fTarget.getLocation())
-                    : bb.facingAngle;
-            float fDist = (fTarget != null) ? MathUtils.getDistance(ship, fTarget) : bb.targetDist;
-            float fRange = bb.facingRange > 0f ? bb.facingRange : Math.max(bb.maxBroadsideRange, bb.maxMissileEngageRange);
-            ORA_broadsideManeuver.applyBroadsideFlags(flags, lockedSide, fTarget, fDist, fRange, fAngle);
-            if (now < flipShieldUntil && getFluxLevel() < 0.72f && !flags.hasFlag(AIFlags.SAFE_VENT)) {
-                flags.setFlag(AIFlags.KEEP_SHIELDS_ON, 0.35f);
+            if (!shouldUseStraightAttitudeAdvance(flags, now)) {
+                ShipAPI fTarget = (bb.facingTarget != null && bb.facingTarget.isAlive() && !bb.facingTarget.isHulk())
+                        ? bb.facingTarget : bb.primaryTarget;
+                float fAngle = (fTarget != null)
+                        ? VectorUtils.getAngle(ship.getLocation(), fTarget.getLocation())
+                        : bb.facingAngle;
+                float fDist = (fTarget != null) ? MathUtils.getDistance(ship, fTarget) : bb.targetDist;
+                float fRange = bb.maxBroadsideRange > 0f ? bb.maxBroadsideRange : bb.facingRange;
+                ORA_broadsideManeuver.applyBroadsideFlags(flags, lockedSide, fTarget, fDist, fRange, fAngle);
+                if (now < flipShieldUntil && getFluxLevel() < 0.72f && !flags.hasFlag(AIFlags.SAFE_VENT)) {
+                    flags.setFlag(AIFlags.KEEP_SHIELDS_ON, 0.35f);
+                }
             }
         } else if (!isBroadsider && bb.bowHardpointRange > 0f) {
             applyBowHardpointFlags(bb, recovering);
         }
 
-        // Per-frame directional breakaway thrust when encircled, soft broadside nudge on ora_shield hulls,
+        // Per-frame directional breakaway thrust when encircled, straight Attitude Jets advance
+        // when closing/transiting out of gun range, soft broadside nudge on ora_shield hulls,
         // or bow hardpoint nose-alignment nudge on non-ora_shield ORA hulls (e.g. ora_ascension, ora_elevation)
         if (isBroadsider) {
             if (breakawayActive) {
@@ -270,10 +290,46 @@ public class ORA_broadsideShipAI {
                 if (maneuver.applyBreakawayThrust(engine, flags, now, recovering, bb.escapeAngle)) {
                     telemetry.recordBreakawayFrame();
                 }
+            } else if (shouldUseStraightAttitudeAdvance(flags, now)) {
+                float moveAngle = resolveStraightMoveAngle(flags);
+                boolean hasMoveAngle = !Float.isNaN(moveAngle);
+                boolean applied = maneuver.applyStraightAttitudeAdvance(engine, flags, now, recovering, moveAngle, hasMoveAngle, bb.primaryTarget, bb.fluxLevel);
+                if (TELEMETRY_ENABLED && now >= nextAttitudeDiagTime) {
+                    nextAttitudeDiagTime = now + 0.75f;
+                    float yawErr = hasMoveAngle ? Math.abs(MathUtils.getShortestRotation(ship.getFacing(), moveAngle)) : -1f;
+                    Global.getLogger(ORA_broadsideShipAI.class).info(
+                            "[ORA_AI] t=" + (Math.round(now * 10f) / 10f) + "s [ATTITUDE_STRAIGHT] " + ship.getId()
+                            + " applied=" + applied + " hasAngle=" + hasMoveAngle
+                            + " dist=" + Math.round(bb.targetDist) + " gunR=" + Math.round(bb.maxBroadsideRange)
+                            + " yawErr=" + Math.round(yawErr)
+                            + " moveDest=" + flags.hasFlag(AIFlags.MOVEMENT_DEST)
+                            + " inc=" + flags.hasFlag(AIFlags.HAS_INCOMING_DAMAGE)
+                            + " mine=" + flags.hasFlag(AIFlags.HAS_POTENTIAL_MINE_TRIGGER_NEARBY));
+                }
             } else {
+                if (TELEMETRY_ENABLED && now >= nextAttitudeDiagTime) {
+                    ShipSystemAPI s = ship.getSystem();
+                    if (s != null && "ora_attitude".equals(s.getId()) && (s.isActive() || s.isChargeup())) {
+                        nextAttitudeDiagTime = now + 0.75f;
+                        Global.getLogger(ORA_broadsideShipAI.class).info(
+                                "[ORA_AI] t=" + (Math.round(now * 10f) / 10f) + "s [ATTITUDE_SIDEWAYS] " + ship.getId()
+                                + " dist=" + Math.round(bb.targetDist) + " gunR=" + Math.round(bb.maxBroadsideRange)
+                                + " flux=" + Math.round(bb.fluxLevel * 100f) + "%"
+                                + " shieldsOff=" + bb.shieldsOff
+                                + " inc=" + flags.hasFlag(AIFlags.HAS_INCOMING_DAMAGE)
+                                + " backOff=" + (flags.hasFlag(AIFlags.BACK_OFF) || flags.hasFlag(AIFlags.BACKING_OFF))
+                                + " run=" + flags.hasFlag(AIFlags.RUN_QUICKLY)
+                                + " border=" + flags.hasFlag(AIFlags.AVOIDING_BORDER)
+                                + " mine=" + flags.hasFlag(AIFlags.HAS_POTENTIAL_MINE_TRIGGER_NEARBY)
+                                + " brk=" + breakawayActive
+                                + " pursue=" + (flags.hasFlag(AIFlags.PURSUING) || flags.hasFlag(AIFlags.HARASS_MOVE_IN)));
+                    }
+                }
+                ShipAPI steeringTarget = (bb.facingTarget != null && bb.facingTarget.isAlive() && !bb.facingTarget.isHulk())
+                        ? bb.facingTarget : bb.primaryTarget;
                 boolean tightArc = (lockedSide > 0) ? bb.hasTightLeftArc : (lockedSide < 0 && bb.hasTightRightArc);
                 if (maneuver.applySoftBroadsideHeadingNudge(engine, flags, now, lockedSide,
-                        recovering, bb.primaryTarget, bb.maxBroadsideRange, bb.fluxLevel, tightArc)) {
+                        recovering, steeringTarget, bb.maxBroadsideRange, bb.fluxLevel, tightArc)) {
                     telemetry.recordNudgeFrame();
                 }
             }
@@ -303,7 +359,8 @@ public class ORA_broadsideShipAI {
         if (config != null) {
             config.alwaysStrafeOffensively = true;
             if (isBroadsider) {
-                config.turnToFaceWithUndamagedArmor = true;
+                // Let the broadside BT own flank flips so BasicShipAI doesn't swing armor mid-brawl
+                config.turnToFaceWithUndamagedArmor = false;
             }
         }
     }
@@ -405,8 +462,93 @@ public class ORA_broadsideShipAI {
             ShipAPI target, float targetDist, float range, float angle) {
         b.facingTarget = target;
         b.facingAngle = angle;
-        b.facingRange = range;
-        ORA_broadsideManeuver.applyBroadsideFlags(b.flags, side, target, targetDist, range, angle);
+        // Pass actual gun range for facing-override locking so LRMs don't hold ships sideways at 2000+su
+        float gunLockRange = b.maxBroadsideRange > 0f ? b.maxBroadsideRange : range;
+        b.facingRange = gunLockRange;
+        ORA_broadsideManeuver.applyBroadsideFlags(b.flags, side, target, targetDist, gunLockRange, angle);
+    }
+
+    private boolean shouldUseStraightAttitudeAdvance(ShipwideAIFlags flags, float now) {
+        ShipSystemAPI sys = ship.getSystem();
+        if (sys == null || !"ora_attitude".equals(sys.getId()) || (!sys.isActive() && !sys.isChargeup())) {
+            // Transitioning from straight-line sprint into State.OUT (brake & turn bonus still active):
+            // snap broadside flank onto target cleanly to complete straight-line -> maneuver -> fire
+            if (straightAttitudeLatched && sys != null && "ora_attitude".equals(sys.getId())
+                    && sys.getState() == ShipSystemAPI.SystemState.OUT && bb.primaryTarget != null) {
+                flags.setFlag(AIFlags.TURN_QUICKLY, 1.5f);
+            }
+            straightAttitudeLatched = false;
+            return false;
+        }
+        if (breakawayActive
+                || flags.hasFlag(AIFlags.BACK_OFF) || flags.hasFlag(AIFlags.BACKING_OFF)
+                || flags.hasFlag(AIFlags.RUN_QUICKLY)
+                || flags.hasFlag(AIFlags.AVOIDING_BORDER)) {
+            straightAttitudeLatched = false;
+            return false;
+        }
+        Object flipObj = ship.getCustomData().get(FLANK_FLIP_KEY);
+        if (flipObj instanceof Float && now <= (Float) flipObj) {
+            straightAttitudeLatched = false;
+            return false;
+        }
+        boolean incoming = flags.hasFlag(AIFlags.HAS_INCOMING_DAMAGE);
+        if (flags.hasFlag(AIFlags.HAS_POTENTIAL_MINE_TRIGGER_NEARBY)
+                && (incoming || bb.fluxLevel > 0.35f || ship.getHullLevel() < 0.75f)) {
+            straightAttitudeLatched = false;
+            return false;
+        }
+        // Only abort for heavy pressure/high flux; ignore stray chip fire and lingering mine flags on healthy ships
+        float minArmor = Math.min(bb.leftArmor, bb.rightArmor);
+        boolean healthyLowFlux = bb.fluxLevel < 0.35f && minArmor > 0.70f && ship.getHullLevel() > 0.80f;
+        if (incoming && !healthyLowFlux && bb.fluxLevel >= 0.45f) {
+            straightAttitudeLatched = false;
+            return false;
+        }
+        if (bb.fluxLevel >= 0.50f) {
+            straightAttitudeLatched = false;
+            return false;
+        }
+        float gunRange = bb.maxBroadsideRange;
+        if (bb.primaryTarget == null) {
+            straightAttitudeLatched = flags.hasFlag(AIFlags.MOVEMENT_DEST);
+            return straightAttitudeLatched;
+        }
+        // Once committed to a straight Attitude Jets burn, hold it until close gun range
+        // so BasicShipAI flickering PURSUING off near max range doesn't snap sideways mid-burn
+        if (straightAttitudeLatched) {
+            if (bb.targetDist <= gunRange * 0.78f) {
+                flags.setFlag(AIFlags.TURN_QUICKLY, 1.25f);
+                straightAttitudeLatched = false;
+                return false;
+            }
+            return true;
+        }
+        boolean closing = flags.hasFlag(AIFlags.PURSUING) || flags.hasFlag(AIFlags.HARASS_MOVE_IN);
+        if (bb.targetDist > gunRange + 100f
+                || (closing && bb.targetDist > gunRange * 0.85f)
+                || (bb.fluxLevel < 0.50f && minArmor > 0.60f && ship.getHullLevel() > 0.55f
+                    && bb.targetDist > gunRange * 0.85f)) {
+            straightAttitudeLatched = true;
+            return true;
+        }
+        return false;
+    }
+
+    private float resolveStraightMoveAngle(ShipwideAIFlags flags) {
+        if (flags.hasFlag(AIFlags.MOVEMENT_DEST)) {
+            Object dest = flags.getCustom(AIFlags.MOVEMENT_DEST);
+            if (dest instanceof org.lwjgl.util.vector.Vector2f) {
+                org.lwjgl.util.vector.Vector2f destVec = (org.lwjgl.util.vector.Vector2f) dest;
+                if (MathUtils.getDistance(ship.getLocation(), destVec) > 100f) {
+                    return VectorUtils.getAngle(ship.getLocation(), destVec);
+                }
+            }
+        }
+        if (bb.primaryTarget != null && bb.primaryTarget.isAlive() && !bb.primaryTarget.isHulk()) {
+            return VectorUtils.getAngle(ship.getLocation(), bb.primaryTarget.getLocation());
+        }
+        return Float.NaN;
     }
 
     private float getFluxLevel() {
@@ -551,6 +693,18 @@ public class ORA_broadsideShipAI {
         return Status.SUCCESS;
     }
 
+    private Status branchStraightAttitudeSprint(Blackboard b) {
+        if (!shouldUseStraightAttitudeAdvance(b.flags, b.now)) {
+            return Status.FAILURE;
+        }
+        telemetry.setActiveBranch("SPRINT");
+        maneuver.resetNudge();
+        b.flags.unsetFlag(AIFlags.FACING_OVERRIDE_FOR_MOVE_AND_ESCORT_MANEUVERS);
+        b.flags.unsetFlag(AIFlags.PREFER_LEFT_BROADSIDE);
+        b.flags.unsetFlag(AIFlags.PREFER_RIGHT_BROADSIDE);
+        return Status.SUCCESS;
+    }
+
     private Status branchCrossfireAndSurvival(Blackboard b) {
         breakawayActive = false;
         breakawayUntil = 0f;
@@ -611,7 +765,8 @@ public class ORA_broadsideShipAI {
         b.flags.setFlag(AIFlags.DO_NOT_PURSUE, FLAG_DURATION);
 
         float engageRange = Math.max(b.maxBroadsideRange, b.maxMissileEngageRange);
-        if (b.primaryTarget == null || engageRange <= 0f || b.targetDist > engageRange + 350f) {
+        float turnRef = b.maxBroadsideRange > 0f ? b.maxBroadsideRange : engageRange;
+        if (b.primaryTarget == null || engageRange <= 0f || b.targetDist > turnRef + 150f) {
             lockedSide = 0;
             maneuver.resetNudge();
             clearFlipBoost();

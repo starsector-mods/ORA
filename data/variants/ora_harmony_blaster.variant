@@ -12,7 +12,7 @@
     "variantId": "ora_harmony_blaster",
     "weaponGroups": [
         {
-            "autofire": false,
+            "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0009": "sabot",
@@ -20,7 +20,7 @@
             }
         },
         {
-            "autofire": false,
+            "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0007": "harpoon",

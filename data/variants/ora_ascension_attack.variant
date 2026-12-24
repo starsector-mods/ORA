@@ -12,7 +12,7 @@
   "variantId": "ora_ascension_attack",
   "weaponGroups": [
     {
-      "autofire": false,
+      "autofire": true,
       "mode": "ALTERNATING",
       "weapons": {
         "WS0001": "typhoon"

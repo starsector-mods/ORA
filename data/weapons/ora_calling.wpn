@@ -46,7 +46,7 @@
                             "particleDuration":0.15,
                             "particleCount":30,
                             "particleColor":[150,100,250,255]},
-	"interruptibleBurst":true,
+	"interruptibleBurst":false,
 	"autocharge":true,
 	"projectileSpecId":"ora_callingS",
 	"fireSoundTwo":"ora_calling",

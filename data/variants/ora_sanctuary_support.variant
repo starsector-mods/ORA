@@ -13,7 +13,7 @@
   "variantId": "ora_sanctuary_support",
   "weaponGroups": [
     {
-      "autofire": false,
+      "autofire": true,
       "mode": "ALTERNATING",
       "weapons": {
         "WS0011": "sabot",
@@ -21,7 +21,7 @@
       }
     },
     {
-      "autofire": false,
+      "autofire": true,
       "mode": "ALTERNATING",
       "weapons": {
         "WS0013": "harpoon",

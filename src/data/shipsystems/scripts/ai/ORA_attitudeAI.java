@@ -37,7 +37,7 @@ import org.lwjgl.util.vector.Vector2f;
 public class ORA_attitudeAI implements ShipSystemAIScript {
 
     private static final Logger LOG = Global.getLogger(ORA_attitudeAI.class);
-    private static final float NON_EMERG_COOLDOWN = 3.5f;
+    private static final float NON_EMERG_COOLDOWN = 1.0f;
 
     private ShipAPI ship;
     private ShipSystemAPI system;
@@ -169,33 +169,35 @@ public class ORA_attitudeAI implements ShipSystemAIScript {
             return;
         }
         if (missileDangerDir != null
-                && (shieldsOff || fluxLevel > 0.65f || ship.getHullLevel() < 0.50f)) {
+                && ((shieldsOff && (fluxLevel >= 0.25f || ship.getHullLevel() < 0.80f))
+                || fluxLevel > 0.65f || ship.getHullLevel() < 0.50f)) {
             activate("MISSILE_DODGE", ammo, fluxLevel, 0f, true);
             return;
         }
 
         ShipAPI effectiveTarget = (target != null && target.isAlive() && !target.isHulk()) ? target : ship.getShipTarget();
         if (effectiveTarget == null || !effectiveTarget.isAlive() || effectiveTarget.isHulk()) {
-            // Out-of-duel waypoint/lateral transit on full rack only so 20s regen isn't wasted sitting at 3/3
-            if (nonEmergReady && ammo >= 3 && (isStrafing || isAccelerating)
-                    && flags.hasFlag(AIFlags.MOVEMENT_DEST) && fluxLevel < 0.30f) {
-                activate("TRANSIT_LATERAL", ammo, fluxLevel, 0f, false);
+            // Out-of-duel waypoint transit: willing to spend down to 2 charges (or last charge if safe)
+            if (nonEmergReady && ammo >= 2
+                    && flags.hasFlag(AIFlags.MOVEMENT_DEST) && fluxLevel < 0.45f) {
+                activate("TRANSIT", ammo, fluxLevel, 0f, false);
             }
             return;
         }
 
         float dist = MathUtils.getDistance(ship, effectiveTarget);
+        float gunRange = ORA_broadsideShipAI.getBroadsideGunRange(engine, ship);
         float angleToTarget = VectorUtils.getAngle(ship.getLocation(), effectiveTarget.getLocation());
         float relBearing = MathUtils.getShortestRotation(ship.getFacing(), angleToTarget);
 
-        // Determine desired broadside angle (+85 for port, -85 for starboard)
+        // Determine desired broadside angle (+90 for port, -90 for starboard)
         float desiredBroadsideOffset;
         if (flags.hasFlag(AIFlags.PREFER_LEFT_BROADSIDE)) {
-            desiredBroadsideOffset = 85f;
+            desiredBroadsideOffset = 90f;
         } else if (flags.hasFlag(AIFlags.PREFER_RIGHT_BROADSIDE)) {
-            desiredBroadsideOffset = -85f;
+            desiredBroadsideOffset = -90f;
         } else {
-            desiredBroadsideOffset = relBearing >= 0f ? 85f : -85f;
+            desiredBroadsideOffset = relBearing >= 0f ? 90f : -90f;
         }
         float yawError = Math.abs(MathUtils.getShortestRotation(desiredBroadsideOffset, relBearing));
 
@@ -210,9 +212,16 @@ public class ORA_attitudeAI implements ShipSystemAIScript {
         }
 
         // Priority 2 (ammo >= 2, keeps 1 emergency charge in reserve):
-        // real hazards, threatened collisions, heavy lateral strafe evasion, true inertia reversals, realignment
+        // prioritize closing gaps & real hazards so slow broadsiders sprint -> maneuver -> fire
         if (ammo >= 2) {
-            if (flags.hasFlag(AIFlags.HAS_POTENTIAL_MINE_TRIGGER_NEARBY)
+            if (!backingOff && ship.getHullLevel() > 0.55f && gunRange > 0f
+                    && ((dist > gunRange * 0.85f && fluxLevel < 0.50f)
+                    || (dist > gunRange * 1.15f && fluxLevel < 0.60f))) {
+                activate("CLOSE_GAP", ammo, fluxLevel, yawError, false);
+                return;
+            }
+            if ((flags.hasFlag(AIFlags.HAS_POTENTIAL_MINE_TRIGGER_NEARBY)
+                    && (incomingDamage || fluxLevel > 0.35f || ship.getHullLevel() < 0.75f))
                     || (flags.hasFlag(AIFlags.AVOIDING_BORDER) && (incomingDamage || fluxLevel > 0.50f))) {
                 activate("HAZARD_DODGE", ammo, fluxLevel, yawError, false);
                 return;
@@ -226,7 +235,9 @@ public class ORA_attitudeAI implements ShipSystemAIScript {
                 return;
             }
             if (isStrafing && incomingDamage
-                    && (shieldsOff || fluxLevel > 0.45f || (dist < 850f && fluxLevel > 0.25f))) {
+                    && (fluxLevel > 0.45f
+                    || (shieldsOff && (fluxLevel >= 0.15f || ship.getHullLevel() <= 0.85f))
+                    || (dist < 850f && fluxLevel > 0.25f))) {
                 activate("STRAFE_EVADE", ammo, fluxLevel, yawError, false);
                 return;
             }
@@ -243,6 +254,13 @@ public class ORA_attitudeAI implements ShipSystemAIScript {
                 activate("PRESSURED_BACKOFF", ammo, fluxLevel, yawError, false);
                 return;
             }
+        }
+
+        // Far-out closing sprint: allow spending even the last charge when stranded safely outside fight
+        if (ammo == 1 && !backingOff && !incomingDamage && fluxLevel < 0.30f && ship.getHullLevel() > 0.70f
+                && dist > Math.max(1800f, gunRange * 1.25f)) {
+            activate("LONG_GAP_SPRINT", ammo, fluxLevel, yawError, false);
+            return;
         }
 
         // Priority 3 (full rack — 3/3 charges): proactive lateral strafe under fire, yaw snap, or closing

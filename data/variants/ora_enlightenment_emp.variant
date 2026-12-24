@@ -17,8 +17,7 @@
       "mode": "LINKED",
       "weapons": {
         "WS0001": "ora_calling",
-        "WS0002": "ora_calling",
-        "WS0005": "ionbeam"
+        "WS0002": "ora_calling"
       }
     },
     {
@@ -26,16 +25,17 @@
       "mode": "LINKED",
       "weapons": {
         "WS0003": "tachyonlance",
-        "WS0015": "ioncannon",
-        "WS0017": "ioncannon"
+        "WS0004": "tachyonlance",
+        "WS0005": "ionbeam"
       }
     },
     {
       "autofire": true,
       "mode": "LINKED",
       "weapons": {
-        "WS0004": "tachyonlance",
+        "WS0015": "ioncannon",
         "WS0016": "ioncannon",
+        "WS0017": "ioncannon",
         "WS0018": "ioncannon"
       }
     },

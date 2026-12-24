@@ -12,14 +12,14 @@
     "variantId": "ora_elevation_blaster",
     "weaponGroups": [
         {
-            "autofire": false,
+            "autofire": true,
             "mode": "LINKED",
             "weapons": {
                 "WS0001": "ora_invocation"
             }
         },
         {
-            "autofire": false,
+            "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0010": "breach",

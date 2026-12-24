@@ -34,12 +34,12 @@ final class ORA_broadsideManeuver {
 
     static final float FLAG_DURATION = 0.75f;
 
-    // Soft deadband broadside heading nudge parameters (aligned with ORA_shield 65..115 deg plateau)
-    private static final float NUDGE_TARGET_OFFSET_DEG = 85f;
-    private static final float NUDGE_ENTER_MIN_DEG = 66f;
-    private static final float NUDGE_ENTER_MAX_DEG = 110f;
-    private static final float NUDGE_EXIT_MIN_DEG = 75f;
-    private static final float NUDGE_EXIT_MAX_DEG = 101f;
+    // Soft deadband broadside heading nudge parameters (centered on 90 deg with margin inside 225 deg centerline arcs)
+    private static final float NUDGE_TARGET_OFFSET_DEG = 90f;
+    private static final float NUDGE_ENTER_MIN_DEG = 74f;
+    private static final float NUDGE_ENTER_MAX_DEG = 106f;
+    private static final float NUDGE_EXIT_MIN_DEG = 80f;
+    private static final float NUDGE_EXIT_MAX_DEG = 100f;
     // Tighter alignment band when locked flank mounts HARDPOINT or narrow-arc (<=45 deg) non-omni weapons
     private static final float NUDGE_HARDPOINT_OFFSET_DEG = 90f;
     private static final float NUDGE_HP_ENTER_MIN_DEG = 76f;
@@ -133,6 +133,9 @@ final class ORA_broadsideManeuver {
     private float nextBlockCheckTime = -1f;
     private float cachedBlockAngle = -999f;
     private boolean cachedBlocked = false;
+    private float nextCorridorCheckTime = -1f;
+    private float cachedCorridorAngle = -999f;
+    private boolean cachedCorridorBlocked = false;
 
     ORA_broadsideManeuver(ShipAPI ship) {
         this.ship = ship;
@@ -147,6 +150,9 @@ final class ORA_broadsideManeuver {
         nextBlockCheckTime = -1f;
         cachedBlockAngle = -999f;
         cachedBlocked = false;
+        nextCorridorCheckTime = -1f;
+        cachedCorridorAngle = -999f;
+        cachedCorridorBlocked = false;
     }
 
     void resetNudge() {
@@ -409,9 +415,14 @@ final class ORA_broadsideManeuver {
         }
         boolean highFluxBackOff = (flags.hasFlag(AIFlags.BACK_OFF) || flags.hasFlag(AIFlags.BACKING_OFF))
                 && fluxLevel > 0.65f;
+        boolean outOfGunTransit = (flags.hasFlag(AIFlags.PURSUING) || flags.hasFlag(AIFlags.HARASS_MOVE_IN)
+                || flags.hasFlag(AIFlags.MOVEMENT_DEST))
+                && !flags.hasFlag(AIFlags.HAS_INCOMING_DAMAGE)
+                && MathUtils.getDistance(ship, target) > maxBroadsideRange;
         if (flags.hasFlag(AIFlags.AVOIDING_BORDER)
                 || flags.hasFlag(AIFlags.HAS_POTENTIAL_MINE_TRIGGER_NEARBY)
                 || highFluxBackOff
+                || outOfGunTransit
                 || flags.hasFlag(AIFlags.RUN_QUICKLY)) {
             nudgeActive = false;
             return false;
@@ -442,11 +453,26 @@ final class ORA_broadsideManeuver {
         float exitMax = hasTightBroadsideArc ? NUDGE_HP_EXIT_MAX_DEG : NUDGE_EXIT_MAX_DEG;
         float targetOffset = hasTightBroadsideArc ? NUDGE_HARDPOINT_OFFSET_DEG : NUDGE_TARGET_OFFSET_DEG;
 
-        // Hysteresis band: engage outside enterMin..enterMax, release once comfortably inside exitMin..exitMax
+        // Hysteresis band: engage outside enterMin..enterMax, settle rotation cleanly inside exitMin..exitMax
+        // (do not release control while still carrying high angular velocity, which caused 78->106->70 deg weaving)
+        float angVel = ship.getAngularVelocity();
+        float turnAccel = Math.max(5f, ship.getTurnAcceleration());
+        float brakeTol = Math.max(NUDGE_BRAKE_TOLERANCE_DEG, Math.min(8.0f, turnAccel * 0.14f));
         if (nudgeActive) {
             if (signedBearing >= exitMin && signedBearing <= exitMax) {
-                nudgeActive = false;
-                return false;
+                if (Math.abs(angVel) <= 4.0f) {
+                    nudgeActive = false;
+                    return false;
+                }
+                // Actively brake residual angular velocity before handing steering back to BasicShipAI
+                if (angVel > 4.0f) {
+                    ship.blockCommandForOneFrame(ShipCommand.TURN_LEFT);
+                    ship.giveCommand(ShipCommand.TURN_RIGHT, null, 0);
+                } else {
+                    ship.blockCommandForOneFrame(ShipCommand.TURN_RIGHT);
+                    ship.giveCommand(ShipCommand.TURN_LEFT, null, 0);
+                }
+                return true;
             }
         } else {
             if (signedBearing >= enterMin && signedBearing <= enterMax) {
@@ -457,18 +483,16 @@ final class ORA_broadsideManeuver {
 
         float desiredFacing = Misc.normalizeAngle(liveAngleToTarget - (lockedSide * targetOffset));
         float yawError = MathUtils.getShortestRotation(ship.getFacing(), desiredFacing);
-        float angVel = ship.getAngularVelocity();
-        float turnAccel = Math.max(5f, ship.getTurnAcceleration());
 
         // Signed rotational stopping angle if braking from current angular velocity
         float stoppingAngle = (angVel * Math.abs(angVel)) / (2f * turnAccel);
         float predictedError = yawError - stoppingAngle;
 
-        if (predictedError > NUDGE_BRAKE_TOLERANCE_DEG) {
+        if (predictedError > brakeTol) {
             ship.blockCommandForOneFrame(ShipCommand.TURN_RIGHT);
             ship.giveCommand(ShipCommand.TURN_LEFT, null, 0);
             return true;
-        } else if (predictedError < -NUDGE_BRAKE_TOLERANCE_DEG) {
+        } else if (predictedError < -brakeTol) {
             ship.blockCommandForOneFrame(ShipCommand.TURN_LEFT);
             ship.giveCommand(ShipCommand.TURN_RIGHT, null, 0);
             return true;
@@ -773,6 +797,123 @@ final class ORA_broadsideManeuver {
         return false;
     }
 
+    /**
+     * Swept-circle corridor lookahead along moveAngle scaled to the ship's braking distance
+     * (v^2 / 2a, clamped 220..750su) so high-speed Attitude Jets burns yield early to allies,
+     * hulks, or asteroids lying downrange.
+     */
+    private boolean hasBlockedStraightCorridor(CombatEngineAPI engine, float worldAngleDeg,
+            float now, ShipAPI ignoreTarget) {
+        if (now < nextCorridorCheckTime
+                && Math.abs(MathUtils.getShortestRotation(cachedCorridorAngle, worldAngleDeg)) < 12f) {
+            return cachedCorridorBlocked;
+        }
+        nextCorridorCheckTime = now + COLLISION_SCAN_INTERVAL;
+        cachedCorridorAngle = worldAngleDeg;
+
+        double rad = Math.toRadians(worldAngleDeg);
+        float dirX = (float) Math.cos(rad);
+        float dirY = (float) Math.sin(rad);
+        float perpX = -dirY;
+        float perpY = dirX;
+
+        float curSpeed = ship.getVelocity() != null ? ship.getVelocity().length() : 0f;
+        float projSpeed = Math.max(curSpeed, ship.getMaxSpeed());
+        float decel = Math.max(10f, ship.getDeceleration());
+        float stoppingDist = (projSpeed * projSpeed) / (2f * decel);
+        float lookahead = Math.max(180f, Math.min(600f, stoppingDist + 80f));
+
+        float sx = ship.getLocation().x;
+        float sy = ship.getLocation().y;
+        float ownHalfW = projectedHalfWidth(ship, perpX, perpY);
+
+        List<ShipAPI> ships = engine.getShips();
+        if (ships != null) {
+            for (int i = 0; i < ships.size(); i++) {
+                ShipAPI other = ships.get(i);
+                if (other == null || other == ship || other == ignoreTarget || other.isFighter()) {
+                    continue;
+                }
+                if (!other.isAlive() && !other.isHulk()) {
+                    continue;
+                }
+                float otherR = other.getCollisionRadius();
+                float dx = other.getLocation().x - sx;
+                float dy = other.getLocation().y - sy;
+                float along = dx * dirX + dy * dirY;
+                if (along < -otherR || along > lookahead + otherR) {
+                    continue;
+                }
+                float otherHalfW = projectedHalfWidth(other, perpX, perpY);
+                float perp = Math.abs(dx * perpX + dy * perpY);
+                float clearR = ownHalfW + otherHalfW + (other.isHulk() ? 35f : 45f);
+                if (perp < clearR) {
+                    cachedCorridorBlocked = true;
+                    return true;
+                }
+            }
+        }
+
+        List<CombatEntityAPI> asteroids = engine.getAsteroids();
+        if (asteroids != null && !asteroids.isEmpty()) {
+            AsteroidBounds bounds = getOrCreateAsteroidBounds(engine);
+            bounds.refreshIfNeeded(engine, now);
+            float pad = ownHalfW + bounds.maxRadius + lookahead + 100f;
+            if (!bounds.empty
+                    && sx >= bounds.minX - pad && sx <= bounds.maxX + pad
+                    && sy >= bounds.minY - pad && sy <= bounds.maxY + pad) {
+                for (int i = 0; i < asteroids.size(); i++) {
+                    CombatEntityAPI ast = asteroids.get(i);
+                    if (ast == null || ast.getCollisionRadius() < 15f) {
+                        continue;
+                    }
+                    float astR = ast.getCollisionRadius();
+                    float dx = ast.getLocation().x - sx;
+                    float dy = ast.getLocation().y - sy;
+                    float along = dx * dirX + dy * dirY;
+                    if (along < -astR || along > lookahead + astR) {
+                        continue;
+                    }
+                    float perp = Math.abs(dx * perpX + dy * perpY);
+                    float clearR = ownHalfW + astR + 30f;
+                    if (perp < clearR) {
+                        cachedCorridorBlocked = true;
+                        return true;
+                    }
+                }
+            }
+        }
+
+        cachedCorridorBlocked = false;
+        return false;
+    }
+
+    /**
+     * Computes a ship's true half-width projected onto unit axis (perpX, perpY) using sprite
+     * dimensions instead of circular collisionRadius so slender ORA hulls flying side-by-side
+     * do not falsely block each other's straight-line corridor.
+     */
+    private static float projectedHalfWidth(ShipAPI s, float perpX, float perpY) {
+        if (s == null) {
+            return 0f;
+        }
+        if (s.getSpriteAPI() == null) {
+            return s.getCollisionRadius();
+        }
+        float halfW = s.getSpriteAPI().getWidth() * 0.5f;
+        float halfL = s.getSpriteAPI().getHeight() * 0.5f;
+        if (halfW <= 0f || halfL <= 0f) {
+            return s.getCollisionRadius();
+        }
+        double fRad = Math.toRadians(s.getFacing());
+        float fwdX = (float) Math.cos(fRad);
+        float fwdY = (float) Math.sin(fRad);
+        float sideX = -fwdY;
+        float sideY = fwdX;
+        return halfL * Math.abs(fwdX * perpX + fwdY * perpY)
+                + halfW * Math.abs(sideX * perpX + sideY * perpY);
+    }
+
     private static AsteroidBounds getOrCreateAsteroidBounds(CombatEngineAPI engine) {
         Object existing = engine.getCustomData().get(ASTEROID_BOUNDS_KEY);
         if (existing instanceof AsteroidBounds) {
@@ -872,6 +1013,83 @@ final class ORA_broadsideManeuver {
         }
     }
 
+    /**
+     * When Attitude Jets (ora_attitude) is active for transit or closing distance without
+     * incoming fire, releases sideways broadside posture, rotates bow toward the travel/target
+     * vector, and suppresses lateral strafing once aligned so the ship flies straight at full speed.
+     */
+    boolean applyStraightAttitudeAdvance(CombatEngineAPI engine, ShipwideAIFlags flags,
+            float now, boolean isRecovering, float moveAngle, boolean hasMoveAngle,
+            ShipAPI ignoreTarget, float fluxLevel) {
+        boolean mineDanger = flags.hasFlag(AIFlags.HAS_POTENTIAL_MINE_TRIGGER_NEARBY)
+                && (flags.hasFlag(AIFlags.HAS_INCOMING_DAMAGE) || fluxLevel > 0.35f || ship.getHullLevel() < 0.75f);
+        if (isRecovering || !hasMoveAngle
+                || flags.hasFlag(AIFlags.AVOIDING_BORDER)
+                || mineDanger
+                || flags.hasFlag(AIFlags.RUN_QUICKLY)
+                || flags.hasFlag(AIFlags.BACK_OFF)
+                || flags.hasFlag(AIFlags.BACKING_OFF)) {
+            return false;
+        }
+        if (hasBlockedStraightCorridor(engine, moveAngle, now, ignoreTarget)) {
+            return false;
+        }
+
+        resetNudge();
+        flags.unsetFlag(AIFlags.FACING_OVERRIDE_FOR_MOVE_AND_ESCORT_MANEUVERS);
+        flags.unsetFlag(AIFlags.PREFER_LEFT_BROADSIDE);
+        flags.unsetFlag(AIFlags.PREFER_RIGHT_BROADSIDE);
+
+        float yawError = MathUtils.getShortestRotation(ship.getFacing(), moveAngle);
+        float angVel = ship.getAngularVelocity();
+        float turnAccel = Math.max(5f, ship.getTurnAcceleration());
+        float brakeTol = Math.max(NUDGE_BRAKE_TOLERANCE_DEG, Math.min(8.0f, turnAccel * 0.14f));
+        float stoppingAngle = (angVel * Math.abs(angVel)) / (2f * turnAccel);
+        float predictedError = yawError - stoppingAngle;
+
+        if (predictedError > brakeTol) {
+            ship.blockCommandForOneFrame(ShipCommand.TURN_RIGHT);
+            ship.giveCommand(ShipCommand.TURN_LEFT, null, 0);
+        } else if (predictedError < -brakeTol) {
+            ship.blockCommandForOneFrame(ShipCommand.TURN_LEFT);
+            ship.giveCommand(ShipCommand.TURN_RIGHT, null, 0);
+        } else if (Math.abs(yawError) <= brakeTol && Math.abs(angVel) > 3.0f) {
+            if (angVel > 3.0f) {
+                ship.blockCommandForOneFrame(ShipCommand.TURN_LEFT);
+                ship.giveCommand(ShipCommand.TURN_RIGHT, null, 0);
+            } else {
+                ship.blockCommandForOneFrame(ShipCommand.TURN_RIGHT);
+                ship.giveCommand(ShipCommand.TURN_LEFT, null, 0);
+            }
+        }
+
+        // Kill sideways strafe immediately during a straight Attitude Jets burn (even while turning bow onto target)
+        float latVel = 0f;
+        if (ship.getVelocity() != null) {
+            double fRad = Math.toRadians(ship.getFacing());
+            float leftX = -(float) Math.sin(fRad);
+            float leftY = (float) Math.cos(fRad);
+            latVel = ship.getVelocity().x * leftX + ship.getVelocity().y * leftY;
+        }
+        if (latVel > 8f) {
+            ship.blockCommandForOneFrame(ShipCommand.STRAFE_LEFT);
+            ship.giveCommand(ShipCommand.STRAFE_RIGHT, null, 0);
+        } else if (latVel < -8f) {
+            ship.blockCommandForOneFrame(ShipCommand.STRAFE_RIGHT);
+            ship.giveCommand(ShipCommand.STRAFE_LEFT, null, 0);
+        } else {
+            ship.blockCommandForOneFrame(ShipCommand.STRAFE_LEFT);
+            ship.blockCommandForOneFrame(ShipCommand.STRAFE_RIGHT);
+        }
+
+        if (Math.abs(yawError) <= 55f) {
+            ship.blockCommandForOneFrame(ShipCommand.DECELERATE);
+            ship.blockCommandForOneFrame(ShipCommand.ACCELERATE_BACKWARDS);
+            ship.giveCommand(ShipCommand.ACCELERATE, null, 0);
+        }
+        return true;
+    }
+
     static void applyBroadsideFlags(ShipwideAIFlags flags, int side,
             ShipAPI target, float targetDist, float maxBroadsideRange, float angleToTarget) {
         if (side > 0) {
@@ -882,8 +1100,11 @@ final class ORA_broadsideManeuver {
             flags.setFlag(AIFlags.PREFER_RIGHT_BROADSIDE, FLAG_DURATION);
         }
 
-        if (side != 0 && target != null && maxBroadsideRange > 0f
-                && targetDist <= Math.max(1800f, maxBroadsideRange + 650f)) {
+        // Only lock sideways broadside facing when within actual gun range (+150su buffer)
+        // or actively under incoming fire; outside gun range let BasicShipAI fly bow-forward.
+        boolean inCombatArcRange = maxBroadsideRange > 0f && targetDist <= maxBroadsideRange + 150f;
+        boolean underFire = flags.hasFlag(AIFlags.HAS_INCOMING_DAMAGE);
+        if (side != 0 && target != null && (inCombatArcRange || (underFire && targetDist <= Math.max(1800f, maxBroadsideRange + 650f)))) {
             float broadsideFacing = Misc.normalizeAngle(angleToTarget - (side * 90f));
             flags.setFlag(AIFlags.FACING_OVERRIDE_FOR_MOVE_AND_ESCORT_MANEUVERS,
                     FLAG_DURATION, Float.valueOf(broadsideFacing));

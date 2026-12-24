@@ -21,6 +21,8 @@
                             "particleDuration":0.2,
                             "particleCount":10,
                             "particleColor":[100,100,255,255]},
+	"autocharge":true,
+	"interruptibleBurst":false,
 	"projectileSpecId":"ora_echoesS",  # projectile that will be fired
 	"fireSoundTwo":"ora_echoes",
 }
