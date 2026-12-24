@@ -3,32 +3,32 @@ id,trigger,conditions,script,text,options,notes
 ,,,,,,
 # ora fleet greeting lines,,,,,,
 greetingORAFriendly,OpenCommLink,"$faction.id == ORA
-$faction.friendlyToPlayer","$menuState = fleetConvMain 0
+$faction.friendlyToPlayer score:10","$menuState = fleetConvMain 0
 FireAll PopulateOptions","""Greetings my friend, what can the Alliance do for you in these parts?""
 OR
 ""The O.R.A. salutes you, can we be of any assistance?""
 OR
 ""Always a pleasure to meet a friend of the O.R.A. Are you in need of help?""",,
 greetingORAHostileWeaker,OpenCommLink,"$faction.id == ORA
-$faction.hostileToPlayer
+$entity.isHostile
 $relativeStrength < 0",$ignorePlayerCommRequests = true 1,"""The Alliance takes care of its own. Destroy me and my crew and a thousand more will seek vengeance upon you.""
 OR
 ""These ships and their crew are working toward rebuilding the Sector! Don't you have any decency left in you?""",cutCommLink:Cut the comm link,
 greetingORAHostileWeakerDefiant,OpenCommLink,"$faction.id == ORA
-$faction.hostileToPlayer
+$entity.isHostile
 $relativeStrength < 0
 $entity.weakerThanPlayerButHolding",$ignorePlayerCommRequests = true 1,"""I will surren... *eye twitch* will NEVER SURRENDER! The Alliance will endure!""
 OR
 ""You are a threat to the survival of the sector and I will do my duty to remove you from it, even if it means the destruction of my ship.""",cutCommLink:Cut the comm link,
 greetingORAHostileStronger,OpenCommLink,"$faction.id == ORA
-$faction.hostileToPlayer
+$entity.isHostile
 $relativeStrength >= 0",$ignorePlayerCommRequests = true 1,"""The Alliance would have hoped you chose a wiser path, but as it stands there is nothing I can do to save you.""
 OR
 ""No Soul is ever lost, you can still seek Redemption within the New Assembly of Toban.""
 OR
 ""The O.R.A. will never spare any effort to remove even the smallest of threats to the reconstruction of the Sector.""",cutCommLink:Cut the comm link,
 greetingORANeutral,OpenCommLink,"$faction.id == ORA
-$faction.neutralToPlayer","$menuState = fleetConvMain 0
+$faction.neutralToPlayer score:10","$menuState = fleetConvMain 0
 FireAll PopulateOptions","""Good day captain, may I enquire the purpose of this communication request?""
 OR
 ""Communication Officer of the $shipOrFleet, is there something I can do for you today?""
@@ -68,13 +68,13 @@ flavorTextMarketORAPendulum,TradePanelFlavorText,"$global.tradePanelMode == MARK
 $market.id == ora_pendulum score:1000","AddText "" While small compared to its counterpart around Poincaré, the station is just as busy. Inside the security feels somewhat tight, which is hardly a surprise considering this market exists solely to serve groups that could potentially be hostile to the main commerce partners of the Alliance, and to avoid needless friction between them. Despite the industrial nature of most of the complex, the concourse is vast and clean, a trader's last breath of fresh air before departing for the rest of the local cluster. In the center of the station you notice a large recruitment center for the Alliance, offering natural coffee for a few minutes of your time."" marketFlavorTextColor",,,
 flavorTextMarketORAShuffle,TradePanelFlavorText,"$global.tradePanelMode == MARKET
 $market.id == ora_haunted score:1000","AddText "" The concourse is quite generic. Due to the high personnel turnover, the local personnel seem detached, and the decorations are jarringly soulless. Your small talk attempts are met with monosyllabic replies, your allusions to the station's reputation with disdainful scoffs. \n\n Yet you can clearly tell who has been freshly assigned here and who has been here for a while. Those black marks under twitchy eyes do not lie."" marketFlavorTextColor",,,
-marketPostOpenORASporeUntrustworthy,MarketPostOpen,"$market.id == ora_marble score:1000
-$id == ora_spore
-$faction.id == ORA score:1000
-RepIsAtBest $faction.id FRIENDLY","$marketLeaveTooltip = ""$TheFaction does not trust you enough. Use Marble's star-port instead."" 0
+marketPostOpenORASporeUntrustworthy,MarketPostOpen,"$market.id == ora_marble score:10
+$id == ora_spore score:10
+$faction.id == ORA
+RepIsAtBest $faction.id WELCOMING","$marketLeaveTooltip = ""The Alliance does not trust you enough. Use Marble's starport instead."" 0
 $menuState = main 0
 $tradeMode = NONE 0
-FireAll PopulateOptions","Apparently the Alliance does not want any suspicious craft near their precious station: Your ship's hull is suddenly hit by hundreds of range-finding lasers and an entire tactical squadron of cruisers bring their broadside to bear. Through the comm channel you receive a stern order to keep away from the Spore ship, and to trade through the planet's starport until your standing improves.",,
+FireAll PopulateOptions","Apparently the Alliance does not want any suspicious craft near their precious station: Your ship's hull is suddenly hit by hundreds of range-finding lasers and an entire tactical squadron of cruisers bring their broadside to bear. Through the comm channel you receive a stern order to keep away from the Spore-ship, and to trade through the planet's starport until your standing improves.",,
 flavorTextMarketORARefinery,TradePanelFlavorText,"$global.tradePanelMode == MARKET
 $market.id == ora_refinery score:1000","AddText "" Since there is nobody in the immediate vicinity of the airlock, you deploy your security team ahead to find the locals. After a while they signal having found a few people several levels away from the docks. Once you get there they explain that the Alliance's patrols tend to randomly visit the station and round up anyone they find around, sending them to work on their reconstruction sites."" marketFlavorTextColor",,,
 flavorTextMarketORASpore,TradePanelFlavorText,"$global.tradePanelMode == MARKET
@@ -99,7 +99,7 @@ $market.id == ora_omale score:1000","AddText "" Before exiting the shuttle you h
 flavorTextMarketORATschai,TradePanelFlavorText,"$global.tradePanelMode == MARKET
 $market.id == ora_tschai score:1000","AddText "" The settlement is clearly in its early development, with several of the official buildings still consisting of pre-fabricated mobile structures. As a frontier world, you can see that only the most devout Luddites have been sent. Many are praying near the temple before going back to work the fields. Despite using mostly manual labor to cultivate the ground, they welcome any technological help they can get to compensate for the somewhat difficult climate. Even in broad daylight you can still see the thin vapor trails of small meteorites entering the atmosphere. A brief flash indicates that a bigger one had to be destroyed by the primitive defense satellite network."" marketFlavorTextColor",,,
 flavorTextMarketORARelay,TradePanelFlavorText,"$global.tradePanelMode == MARKET
-$market.id == ora_relay_market score:1000","AddText "" No light, no heat, only a thin atmosphere left and no floor tiles, this station is clearly in the late stage of being scrapped and recycled for raw materials. There is nothing useful left to find here, the Alliance's recovery teams have the reputation of being thoroughly meticulous. Through your mag-boots you can ''hear'' the low hum of the superstructure twisting and shifting under the unbalanced load."" marketFlavorTextColor",,,
+$market.id == ora_relay_market score:1000","AddText "" No light, no heat, only a thin atmosphere left and no floor tiles, this station is clearly in the late stage of being scrapped and recycled for raw materials. There is nothing useful left to find here, the Alliance's recovery teams have the reputation of being thoroughly meticulous. Through your mag-boots you can 'hear' the low hum of the superstructure twisting and shifting under the unbalanced load."" marketFlavorTextColor",,,
 flavorTextMarketORALumen,TradePanelFlavorText,"$global.tradePanelMode == MARKET
 $market.id == ora_lumenStation score:1000","AddText "" While the Alliance trusts you enough to let you disembark here, you still are not allowed further than the main loading area. And even then it was only after a thorough inspection of your ship's logs. The sheer paranoia transpiring from this place makes you regret coming here at all. Through a glass wall isolating a sanitized dock you can see an Alliance ship loading medical supplies and unknown electronic devices."" marketFlavorTextColor",,,
 flavorTextMarketORACamillia,TradePanelFlavorText,"$global.tradePanelMode == MARKET

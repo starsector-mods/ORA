@@ -58,7 +58,7 @@ public class ORA_malachite implements SectorGeneratorPlugin {
                 txt("mlct_stationB"),
                 "ora_sporeship",
                 "ORA");
-        mlcht_station1.setCircularOrbitPointingDown(mlcht1, 240, 300, 30);
+        mlcht_station1.setCircularOrbitPointingDown(mlcht1, 240, 360, 30);
 
         //JUMP POINT
         JumpPointAPI jumpPoint1 = Global.getFactory().createJumpPoint("mlct_jumpPointA", txt("mlct_jp1"));

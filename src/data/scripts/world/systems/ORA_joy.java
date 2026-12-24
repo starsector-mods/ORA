@@ -8,6 +8,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.SectorGeneratorPlugin;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import com.fs.starfarer.api.impl.MusicPlayerPluginImpl;
 import com.fs.starfarer.api.impl.campaign.DerelictShipEntityPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.impl.campaign.ids.Conditions;
@@ -36,6 +37,7 @@ public class ORA_joy implements SectorGeneratorPlugin {
         system.addTag(Tags.THEME_CORE);
         system.addTag(Tags.THEME_CORE_POPULATED);
         system.setBackgroundTextureFilename("graphics/ORA/backgrounds/ora_joy.jpg");
+        system.getMemoryWithoutUpdate().set(MusicPlayerPluginImpl.MUSIC_SET_MEM_KEY, "ora_system_minor");
 
         // create the star and generate the hyperspace anchor for this system
         PlanetAPI star = system.initStar("joy_starA", // unique id for this star
@@ -54,7 +56,7 @@ public class ORA_joy implements SectorGeneratorPlugin {
 
         star.setCircularOrbit(barycenter, 0, 350, 10);
 
-        PlanetAPI joy0 = system.addPlanet("joy_0", barycenter, txt("joy_starB"), "star_white", 180, 175, 800, 10);
+        PlanetAPI joy0 = system.addPlanet("joy_0", barycenter, txt("joy_starB"), "star_white", 180, 175, 1400, 10);
 
         system.setType(StarSystemGenerator.StarSystemType.BINARY_CLOSE);
         system.setSecondary(joy0);

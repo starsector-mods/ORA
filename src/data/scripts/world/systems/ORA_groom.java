@@ -80,7 +80,7 @@ public class ORA_groom implements SectorGeneratorPlugin {
                 txt("grm_stationC"),
                 "ora_station_side01",
                 "ORA");
-        grm_station1.setCircularOrbitPointingDown(grm3, -33, 250, 15);
+        grm_station1.setCircularOrbitPointingDown(grm3, -33, 310, 15);
         grm_station1.setCustomDescriptionId("ora_dock");
         grm_station1.setInteractionImage("illustrations", "space_bar");
 

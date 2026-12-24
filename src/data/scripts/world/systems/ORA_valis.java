@@ -86,7 +86,7 @@ public class ORA_valis implements SectorGeneratorPlugin {
                 txt("vls_stationD"),
                 "ora_recycled_type",
                 Factions.NEUTRAL);
-        vls_station1.setCircularOrbitPointingDown(vls3, 20, 250, 40);
+        vls_station1.setCircularOrbitPointingDown(vls3, 20, 300, 40);
         vls_station1.setCustomDescriptionId("ora_relay");
         vls_station1.setInteractionImage("illustrations", "abandoned_station2");
 

@@ -5,7 +5,6 @@ import com.fs.starfarer.api.campaign.SectorGeneratorPlugin;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.RepLevel;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
-import com.fs.starfarer.api.impl.campaign.shared.SharedData;
 
 import data.scripts.world.systems.ORA_godunov;
 import data.scripts.world.systems.ORA_groom;
@@ -25,7 +24,8 @@ public class ORA_gen implements SectorGeneratorPlugin {
         new ORA_groom().generate(sector);
         new ORA_joy().generate(sector);
 
-        SharedData.getData().getPersonBountyEventData().addParticipatingFaction("ORA");   
+        // PersonBountyEventData participation is registered once in ORA_modPlugin.onNewGame()
+        // so vanilla/Corvus mode does not double-append "ORA" to the bounty list.
 //    }
 //    
 //    public static void initFactionRelationships(SectorAPI sector) {

@@ -96,7 +96,6 @@ public class ORA_modPlugin extends BaseModPlugin {
         if (market != null && market.getAdmin() != null) {
             PersonAPI person = market.getAdmin();
             if (hasIndEvo) {
-                person.getStats().setSkillLevel(Skills.INDUSTRIAL_PLANNING, 0);
                 person.getStats().setSkillLevel("indevo_planetary_operations", 1);
             } else {
                 person.getStats().setSkillLevel(Skills.INDUSTRIAL_PLANNING, 1);

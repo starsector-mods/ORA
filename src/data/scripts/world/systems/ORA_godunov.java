@@ -138,7 +138,7 @@ public class ORA_godunov implements SectorGeneratorPlugin {
                 txt("gdnv_stationC"),
                 "ora_pendulum_type",
                 "ORA");
-        gdnv_station2.setCircularOrbitPointingDown(jumpPoint2, 180, 275, 30);
+        gdnv_station2.setCircularOrbitPointingDown(jumpPoint2, 90, 320, 30);
 
         //LAGRANGE ASTEROIDS
         SectorEntityToken asteroidField1 = system.addTerrain(Terrain.ASTEROID_FIELD,

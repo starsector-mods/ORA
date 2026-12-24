@@ -1,6 +1,6 @@
 {
         "defaultChannels":[
-                "ora_public",
+                "ora_public"
         ],
         
         "ora_public":{
@@ -11,7 +11,7 @@
 		"sound":"ui_channel_news",
 		"faction":"ORA",
 		"type":"News Report",
-		"shortType":"News",
+		"shortType":"News"
 	},
 	"ora_internal":{
 		"name":"Outer Rim Alliance Private Feed",
@@ -21,6 +21,6 @@
 		"sound":"ui_channel_comm_secure",
 		"faction":"ORA",
 		"type":"Intelligence Report",
-		"shortType":"Intel",
-	},
+		"shortType":"Intel"
+	}
 }

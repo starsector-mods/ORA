@@ -346,7 +346,7 @@ ora_attitude,SHIP_SYSTEM,"Activates attitude thrusters to deliver a massive burs
 ,,,,,,,
 ,,,,,,,
 ,,,,,,,
-ora_solid,SHIP_SYSTEM,"Requires over 50% flux to activate. While active, routes current flux through super-cooled solid capacitors into energy weapons, dynamically scaling bonus energy weapon damage with current flux (up to +50% at 100% flux) and granting +25% energy projectile speed. Prevents venting while active.",Offense,Requires >50% flux. Live bonus up to +50% energy weapon damage with flux and +25% energy projectile speed. Prevents venting while active.,,,
+ora_solid,SHIP_SYSTEM,"Channels excess flux through super-cooled solid-state capacitor banks to overcharge the ship's energy weapons. Requires over 50% flux to activate. While active, grants bonus energy weapon damage that scales live with current flux (+25% at 50% flux, up to +50% at 100% flux) and +25% energy projectile speed. Venting is disabled for the duration.",Offense,Requires >50% flux. Live +25% to +50% energy weapon damage with flux and +25% energy projectile speed. Disables venting.,,,
 ,,,,,,,
 ,,,,,,,
 ,,,,,,,
