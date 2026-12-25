@@ -9,9 +9,11 @@
 	"collisionClass": "NONE",
 	"explosionColor": [50, 165, 255, 255],
 	"explosionRadius": 225,
+	"maxFlightTime": 6,
 	"engineSpec": {
 		"turnAcc": 360,
 		"turnRate": 360,
+		"maxSpeed": 300,
 		"acc": 66,
 		"dec": 0
 	},

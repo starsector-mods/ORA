@@ -6,14 +6,18 @@ import com.fs.starfarer.api.PluginPick;
 import com.fs.starfarer.api.campaign.CampaignPlugin;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
+import com.fs.starfarer.api.combat.AutofireAIPlugin;
 import com.fs.starfarer.api.combat.MissileAIPlugin;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Skills;
 import com.fs.starfarer.api.impl.campaign.shared.SharedData;
 import data.scripts.ai.ORA_callingAI;
 import data.scripts.ai.ORA_echoesAI;
 import data.scripts.ai.ORA_invocationAI;
+import data.scripts.ai.ORA_missileAutofireAI;
+import data.scripts.ai.ORA_missileDiscipline;
 import data.scripts.ai.ORA_prayerAI;
 import data.scripts.util.ORA_PaintjobUtil;
 import data.scripts.world.ORA_gen;
@@ -39,6 +43,25 @@ public class ORA_modPlugin extends BaseModPlugin {
             default:
         }
         return null;
+    }
+
+    @Override
+    public PluginPick<AutofireAIPlugin> pickWeaponAutofireAI(WeaponAPI weapon) {
+        if (weapon == null || weapon.getShip() == null || weapon.getShip().isFighter()) {
+            return null;
+        }
+        ShipAPI ship = weapon.getShip();
+        if (ship.getHullSpec() == null || ship.getHullSpec().getHullId() == null
+                || !ship.getHullSpec().getHullId().startsWith("ora_")) {
+            return null;
+        }
+        if (ORA_missileDiscipline.isExemptLauncher(weapon)) {
+            return null;
+        }
+        return new PluginPick<AutofireAIPlugin>(
+                new ORA_missileAutofireAI(weapon),
+                CampaignPlugin.PickPriority.MOD_SPECIFIC
+        );
     }
 
     @Override

@@ -401,6 +401,14 @@ final class ORA_broadsideManeuver {
     boolean applySoftBroadsideHeadingNudge(CombatEngineAPI engine, ShipwideAIFlags flags,
             float now, int lockedSide, boolean isRecovering,
             ShipAPI target, float maxBroadsideRange, float fluxLevel, boolean hasTightBroadsideArc) {
+        return applySoftBroadsideHeadingNudge(engine, flags, now, lockedSide, isRecovering,
+                target, maxBroadsideRange, fluxLevel, hasTightBroadsideArc, false);
+    }
+
+    boolean applySoftBroadsideHeadingNudge(CombatEngineAPI engine, ShipwideAIFlags flags,
+            float now, int lockedSide, boolean isRecovering,
+            ShipAPI target, float maxBroadsideRange, float fluxLevel, boolean hasTightBroadsideArc,
+            boolean isCarrier) {
         if (lockedSide == 0 || isRecovering) {
             resetNudge();
             return false;
@@ -413,12 +421,13 @@ final class ORA_broadsideManeuver {
             nudgeActive = false;
             return false;
         }
+        float lockBuffer = isCarrier ? 350f : 150f;
         boolean highFluxBackOff = (flags.hasFlag(AIFlags.BACK_OFF) || flags.hasFlag(AIFlags.BACKING_OFF))
                 && fluxLevel > 0.65f;
         boolean outOfGunTransit = (flags.hasFlag(AIFlags.PURSUING) || flags.hasFlag(AIFlags.HARASS_MOVE_IN)
                 || flags.hasFlag(AIFlags.MOVEMENT_DEST))
                 && !flags.hasFlag(AIFlags.HAS_INCOMING_DAMAGE)
-                && MathUtils.getDistance(ship, target) > maxBroadsideRange;
+                && MathUtils.getDistance(ship, target) > maxBroadsideRange + (isCarrier ? 350f : 0f);
         if (flags.hasFlag(AIFlags.AVOIDING_BORDER)
                 || flags.hasFlag(AIFlags.HAS_POTENTIAL_MINE_TRIGGER_NEARBY)
                 || highFluxBackOff
@@ -429,7 +438,7 @@ final class ORA_broadsideManeuver {
         }
 
         float liveDist = MathUtils.getDistance(ship, target);
-        if (liveDist > maxBroadsideRange + 150f) {
+        if (liveDist > maxBroadsideRange + lockBuffer) {
             nudgeActive = false;
             return false;
         }
@@ -442,7 +451,8 @@ final class ORA_broadsideManeuver {
         float liveRelBearing = MathUtils.getShortestRotation(ship.getFacing(), liveAngleToTarget);
         float signedBearing = liveRelBearing * lockedSide;
 
-        if (signedBearing < NUDGE_ACTIVE_MIN_DEG || signedBearing > NUDGE_ACTIVE_MAX_DEG) {
+        float activeMinDeg = isCarrier ? -25f : NUDGE_ACTIVE_MIN_DEG;
+        if (signedBearing < activeMinDeg || signedBearing > NUDGE_ACTIVE_MAX_DEG) {
             nudgeActive = false;
             return false;
         }
@@ -1092,6 +1102,11 @@ final class ORA_broadsideManeuver {
 
     static void applyBroadsideFlags(ShipwideAIFlags flags, int side,
             ShipAPI target, float targetDist, float maxBroadsideRange, float angleToTarget) {
+        applyBroadsideFlags(flags, side, target, targetDist, maxBroadsideRange, angleToTarget, false);
+    }
+
+    static void applyBroadsideFlags(ShipwideAIFlags flags, int side,
+            ShipAPI target, float targetDist, float maxBroadsideRange, float angleToTarget, boolean isCarrier) {
         if (side > 0) {
             flags.unsetFlag(AIFlags.PREFER_RIGHT_BROADSIDE);
             flags.setFlag(AIFlags.PREFER_LEFT_BROADSIDE, FLAG_DURATION);
@@ -1100,9 +1115,10 @@ final class ORA_broadsideManeuver {
             flags.setFlag(AIFlags.PREFER_RIGHT_BROADSIDE, FLAG_DURATION);
         }
 
-        // Only lock sideways broadside facing when within actual gun range (+150su buffer)
-        // or actively under incoming fire; outside gun range let BasicShipAI fly bow-forward.
-        boolean inCombatArcRange = maxBroadsideRange > 0f && targetDist <= maxBroadsideRange + 150f;
+        // Only lock sideways broadside facing when within actual gun/missile lock range (+350su carrier / +150su gunship)
+        // or actively under incoming fire; outside range let BasicShipAI fly bow-forward.
+        float lockBuffer = isCarrier ? 350f : 150f;
+        boolean inCombatArcRange = maxBroadsideRange > 0f && targetDist <= maxBroadsideRange + lockBuffer;
         boolean underFire = flags.hasFlag(AIFlags.HAS_INCOMING_DAMAGE);
         if (side != 0 && target != null && (inCombatArcRange || (underFire && targetDist <= Math.max(1800f, maxBroadsideRange + 650f)))) {
             float broadsideFacing = Misc.normalizeAngle(angleToTarget - (side * 90f));
@@ -1150,7 +1166,8 @@ final class ORA_broadsideManeuver {
 
     static float getMaxGunRange(ShipAPI ship, boolean broadsideOnly, ORA_missileDiscipline discipline) {
         float maxGunRange = 0f;
-        float maxMissileRange = 0f;
+        float maxNonLrmMissileRange = 0f;
+        float maxLrmMissileRange = 0f;
         List<WeaponAPI> weapons = ship.getAllWeapons();
         if (weapons == null) return 0f;
         for (int i = 0; i < weapons.size(); i++) {
@@ -1162,22 +1179,31 @@ final class ORA_broadsideManeuver {
                 if (Math.abs(angle) < 15f || Math.abs(angle) > 165f) continue;
             }
             ORA_missileDiscipline.WeaponProfile prof = (discipline != null) ? discipline.findCachedProfile(w) : null;
-            boolean isDisciplined = (prof != null)
-                    || (discipline == null && ORA_missileDiscipline.classifyWeaponRole(w) != ORA_missileDiscipline.MissileRole.NONE);
-            if (isDisciplined) {
+            ORA_missileDiscipline.MissileRole role = (prof != null)
+                    ? prof.role
+                    : ((discipline == null) ? ORA_missileDiscipline.classifyWeaponRole(w) : ORA_missileDiscipline.MissileRole.NONE);
+            if (role != ORA_missileDiscipline.MissileRole.NONE) {
                 if (w.usesAmmo() && w.getAmmo() <= 0 && w.getAmmoPerSecond() <= 0f) continue;
                 float effMissileRange = (prof != null)
                         ? prof.getLiveEffectiveRange()
                         : ORA_missileDiscipline.computeEffectiveRange(w);
-                if (effMissileRange > maxMissileRange) {
-                    maxMissileRange = effMissileRange;
+                if (role == ORA_missileDiscipline.MissileRole.LONG_RANGE_HARASS) {
+                    if (effMissileRange > maxLrmMissileRange) {
+                        maxLrmMissileRange = effMissileRange;
+                    }
+                } else if (effMissileRange > maxNonLrmMissileRange) {
+                    maxNonLrmMissileRange = effMissileRange;
                 }
             } else if (w.getType() != WeaponType.MISSILE && w.getRange() > maxGunRange) {
                 maxGunRange = w.getRange();
             }
         }
-        // Missile-only broadsiders fall back to their effective broadside missile range
-        return maxGunRange > 0f ? maxGunRange : maxMissileRange;
+        // Missile-only broadsiders prefer non-LRM missile range so Pilum/LRMs don't hold them at 3750su;
+        // only fall back to LRM range if the ship mounts neither guns nor non-LRM missiles.
+        if (maxGunRange > 0f) {
+            return maxGunRange;
+        }
+        return maxNonLrmMissileRange > 0f ? maxNonLrmMissileRange : maxLrmMissileRange;
     }
 
     static float computeFlankWeaponPower(ShipAPI ship, boolean leftSide,

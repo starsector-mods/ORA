@@ -10,6 +10,8 @@ import com.fs.starfarer.api.combat.ShieldAPI;
 import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI;
+import com.fs.starfarer.api.combat.ShipwideAIFlags;
+import com.fs.starfarer.api.combat.ShipwideAIFlags.AIFlags;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
@@ -50,7 +52,7 @@ import org.lwjgl.util.vector.Vector2f;
  * - Shares a single per-frame in-flight missile index on CombatEngineAPI.getCustomData()
  *   so engine.getMissiles() is iterated at most once per frame across all ORA ships (O(M)).
  */
-final class ORA_missileDiscipline {
+public final class ORA_missileDiscipline {
 
     enum MissileRole {
         NONE,
@@ -107,6 +109,9 @@ final class ORA_missileDiscipline {
         int prevAmmo;
         float prevCd;
         boolean inBurstPrev;
+        boolean prevFiring;
+        boolean authorizedThisFrame;
+        boolean staggerStampedForShot;
 
         WeaponProfile(WeaponAPI weapon, String id, MissileRole role, GuidanceClass guidance,
                 AmmoEconomy economy, boolean usesAmmo, boolean guidedDoNotAim,
@@ -137,6 +142,7 @@ final class ORA_missileDiscipline {
             this.prevAmmo = usesAmmo ? weapon.getAmmo() : -1;
             this.prevCd = usesAmmo ? -1f : weapon.getCooldownRemaining();
             this.inBurstPrev = weapon.isInBurst();
+            this.prevFiring = weapon.isFiring();
         }
 
         float getLiveEffectiveRange() {
@@ -298,6 +304,10 @@ final class ORA_missileDiscipline {
     private final float[] roleCommitUntil = new float[ROLE_COUNT];
     private final int[] roleLauncherCount = new int[ROLE_COUNT];
     private final int[] unblockedThisFrame = new int[ROLE_COUNT];
+    private final boolean[] roleStaggerStampedThisFrame = new boolean[ROLE_COUNT];
+    private float lastAuthFrameTime = Float.NaN;
+    private float lastEnforceFrameTime = Float.NaN;
+    private int[] cachedInFlightCounts = null;
     // Pure-missile groups temporarily switched to autofire while under AI/autopilot control
     // so AttackAIModule never cycles SELECT_GROUP between kinetic/missile groups; restored on manual control
     private final ArrayList<WeaponGroupAPI> autoToggledGroups = new ArrayList<>(4);
@@ -307,6 +317,10 @@ final class ORA_missileDiscipline {
         this.ship = ship;
         Arrays.fill(roleNextFireTime, -1f);
         Arrays.fill(roleCommitUntil, -1f);
+    }
+
+    static ORA_missileDiscipline getForShip(CombatEngineAPI engine, ShipAPI ship) {
+        return ORA_broadsideShipAI.getOrCreateDiscipline(engine, ship);
     }
 
     static void removeShip(CombatEngineAPI engine, ShipAPI ship) {
@@ -339,21 +353,22 @@ final class ORA_missileDiscipline {
     }
 
     /**
-     * Hands pure disciplined missile/launcher groups (including ENERGY-typed missile launchers
-     * such as ora_invocation and ora_calling) over to autofire (combat.ai.P) while the ship is
-     * under AI/autopilot control so AttackAIModule never cycles SELECT_GROUP between
-     * kinetic/missile groups and ORA_missileDiscipline enforces full TargetShieldState,
-     * flux, stagger, and in-flight discipline cleanly. Restored on manual control.
+     * Keeps pure WeaponType.MISSILE disciplined groups on autofire so AutofireManagerV2's
+     * 0.4-0.7s toggleOff() sweep never strands missiles in manual mode, while syncing
+     * WeaponType.ENERGY launcher groups (ora_invocation, ora_calling) only once when
+     * flux flags permit and never overriding AutofireManagerV2 flux throttling.
      */
     private void syncPureMissileGroupsToAutofire() {
-        if (missileGroupsSynced) {
-            return;
-        }
-        missileGroupsSynced = true;
         List<WeaponGroupAPI> groups = ship.getWeaponGroupsCopy();
         if (groups == null || groups.isEmpty()) {
+            missileGroupsSynced = true;
             return;
         }
+        ShipwideAIFlags flags = (ship.getShipAI() != null) ? ship.getShipAI().getAIFlags() : null;
+        boolean fluxRestricted = flags != null
+                && (flags.hasFlag(AIFlags.DO_NOT_USE_FLUX)
+                || flags.hasFlag(AIFlags.DO_NOT_AUTOFIRE_NON_ESSENTIAL_GROUPS));
+
         for (int i = 0; i < groups.size(); i++) {
             WeaponGroupAPI grp = groups.get(i);
             if (grp == null || grp.isAutofiring()) {
@@ -363,8 +378,9 @@ final class ORA_missileDiscipline {
             if (grpWeapons == null || grpWeapons.isEmpty()) {
                 continue;
             }
-            int missileCount = 0;
-            boolean pureDisciplinedMissiles = true;
+            int disciplinedCount = 0;
+            boolean pureDisciplined = true;
+            boolean allPureMissileType = true;
             for (int wi = 0; wi < grpWeapons.size(); wi++) {
                 WeaponAPI w = grpWeapons.get(wi);
                 if (w == null || w.isDecorative()) {
@@ -372,17 +388,31 @@ final class ORA_missileDiscipline {
                 }
                 WeaponProfile p = findCachedProfile(w);
                 if (p == null) {
-                    pureDisciplinedMissiles = false;
+                    pureDisciplined = false;
                     break;
                 }
-                missileCount++;
+                if (w.getType() != WeaponType.MISSILE) {
+                    allPureMissileType = false;
+                }
+                disciplinedCount++;
             }
-            if (pureDisciplinedMissiles && missileCount > 0) {
+            if (!pureDisciplined || disciplinedCount == 0) {
+                continue;
+            }
+            if (allPureMissileType) {
+                grp.toggleOn();
+                if (!autoToggledGroups.contains(grp)) {
+                    autoToggledGroups.add(grp);
+                }
+            } else if (!missileGroupsSynced && !fluxRestricted) {
                 grp.toggleOn();
                 if (!autoToggledGroups.contains(grp)) {
                     autoToggledGroups.add(grp);
                 }
             }
+        }
+        if (!fluxRestricted) {
+            missileGroupsSynced = true;
         }
     }
 
@@ -396,7 +426,144 @@ final class ORA_missileDiscipline {
         }
         autoToggledGroups.clear();
         missileGroupsSynced = false;
+        lastAuthFrameTime = Float.NaN;
+        lastEnforceFrameTime = Float.NaN;
+        cachedInFlightCounts = null;
         Arrays.fill(roleCommitUntil, -1f);
+    }
+
+    private void beginFrameIfNeeded(CombatEngineAPI engine, float now) {
+        boolean newFrame = Float.isNaN(lastAuthFrameTime)
+                || Float.compare(lastAuthFrameTime, now) != 0
+                || Float.compare(lastEnforceFrameTime, now) == 0;
+        if (!newFrame) {
+            ensureCacheFresh(engine);
+            return;
+        }
+        lastAuthFrameTime = now;
+        lastEnforceFrameTime = Float.NaN;
+        ensureCacheFresh(engine);
+        Arrays.fill(unblockedThisFrame, 0);
+        Arrays.fill(roleStaggerStampedThisFrame, false);
+        for (int i = 0; i < profiles.length; i++) {
+            profiles[i].authorizedThisFrame = false;
+        }
+        if (engine != null && profiles.length > 0) {
+            cachedInFlightCounts = getOrCreateIndex(engine).getCountsForShip(engine, ship, now);
+        } else {
+            cachedInFlightCounts = null;
+        }
+    }
+
+    boolean authorizeAutofireShot(WeaponAPI w, ShipAPI target, float now) {
+        return authorizeAutofireShot(w, target, now, true);
+    }
+
+    /**
+     * Synchronous per-frame firing authorization called by ORA_missileAutofireAI.shouldFire()
+     * during WeaponGroup.advanceAuto() (which runs before HullModEffect.advanceInCombat() -> enforce()).
+     * When reserve=true, reserves concurrency and stagger synchronously so sibling launchers never
+     * pile onto the same frame; when reserve=false (read-only query), performs all checks without
+     * mutating frame/stagger counters.
+     */
+    boolean authorizeAutofireShot(WeaponAPI w, ShipAPI target, float now, boolean reserve) {
+        if (w == null || w.isDisabled() || w.getSpec() == null || w.getSlot() == null) {
+            return false;
+        }
+        CombatEngineAPI engine = Global.getCombatEngine();
+        if (engine == null || engine.isPaused()) {
+            return false;
+        }
+        if (ship == null || !ship.isAlive() || ship.isHulk() || ship.isRetreating()) {
+            return false;
+        }
+        if (ship.getFluxTracker() != null && ship.getFluxTracker().isOverloadedOrVenting()) {
+            return false;
+        }
+
+        beginFrameIfNeeded(engine, now);
+        if (profiles.length == 0) {
+            return false;
+        }
+        WeaponProfile p = findCachedProfile(w);
+        if (p == null) {
+            return false;
+        }
+        if (p.authorizedThisFrame) {
+            return true;
+        }
+
+        boolean lastStand = ship.getHullLevel() < LAST_STAND_HULL;
+        if (lastStand) {
+            if (p.usesAmmo && w.getAmmo() <= 0) {
+                return false;
+            }
+            if (!isValidMissileTarget(target, p.role != MissileRole.PRESSURE_SUPPRESSION)) {
+                return false;
+            }
+            if (w.getLocation() == null || target.getLocation() == null) {
+                return false;
+            }
+            float edgeDist = Math.max(0f,
+                    MathUtils.getDistance(w.getLocation(), target.getLocation()) - target.getCollisionRadius());
+            if (edgeDist > w.getRange()) {
+                return false;
+            }
+            if (reserve) {
+                p.authorizedThisFrame = true;
+            }
+            return true;
+        }
+
+        if (p.usesAmmo && w.getAmmo() <= 0) {
+            return false;
+        }
+        if (w.getCooldownRemaining() > 0.05f) {
+            return false;
+        }
+        if (w.isInBurst() || (w.isFiring() && w.getChargeLevel() > 0f && w.getCooldownRemaining() <= 0f)) {
+            if (reserve) {
+                p.authorizedThisFrame = true;
+            }
+            return true;
+        }
+
+        int roleIdx = p.role.ordinal();
+        if (now < roleNextFireTime[roleIdx]) {
+            return false;
+        }
+        int maxConcurrent = getMaxLaunchersPerFrame(p, target, roleLauncherCount[roleIdx]);
+        if (unblockedThisFrame[roleIdx] >= maxConcurrent) {
+            return false;
+        }
+
+        int inFlight = (cachedInFlightCounts != null) ? cachedInFlightCounts[roleIdx] : 0;
+        boolean committed = now < roleCommitUntil[roleIdx];
+        if (!canProfileFireNow(p, w, true, target, inFlight, roleLauncherCount[roleIdx], committed)) {
+            return false;
+        }
+
+        if (!reserve) {
+            return true;
+        }
+
+        unblockedThisFrame[roleIdx]++;
+        p.authorizedThisFrame = true;
+
+        float stagger = getSalvoStaggerSeconds(p, target, roleLauncherCount[roleIdx]);
+        float commitWindow = Math.max(1.5f, stagger + 0.9f);
+        if (now + commitWindow > roleCommitUntil[roleIdx]) {
+            roleCommitUntil[roleIdx] = now + commitWindow;
+        }
+        if (unblockedThisFrame[roleIdx] >= maxConcurrent) {
+            float nextUntil = now + stagger;
+            if (nextUntil > roleNextFireTime[roleIdx]) {
+                roleNextFireTime[roleIdx] = nextUntil;
+            }
+            roleStaggerStampedThisFrame[roleIdx] = true;
+            p.staggerStampedForShot = true;
+        }
+        return true;
     }
 
     /** Zero-allocation cached lookup for ORA_broadsideManeuver. */
@@ -461,8 +628,9 @@ final class ORA_missileDiscipline {
      */
     void enforce(CombatEngineAPI engine, float now, boolean overloadedOrVenting,
             ShipAPI primaryTarget, ORA_aiTelemetry telemetry) {
-        ensureCacheFresh(engine);
+        beginFrameIfNeeded(engine, now);
         if (profiles.length == 0) {
+            lastEnforceFrameTime = now;
             return;
         }
         syncPureMissileGroupsToAutofire();
@@ -476,8 +644,11 @@ final class ORA_missileDiscipline {
                     p.prevAmmo = p.usesAmmo ? w.getAmmo() : -1;
                     p.prevCd = p.usesAmmo ? -1f : w.getCooldownRemaining();
                     p.inBurstPrev = w.isInBurst();
+                    p.prevFiring = w.isFiring();
+                    p.staggerStampedForShot = false;
                 }
             }
+            lastEnforceFrameTime = now;
             return;
         }
 
@@ -485,8 +656,9 @@ final class ORA_missileDiscipline {
         WeaponGroupAPI selectedGroup = ship.getSelectedGroupAPI();
         ShipAPI manualAimTarget = resolveManualAimTarget(engine, primaryTarget);
 
-        Arrays.fill(unblockedThisFrame, 0);
-        int[] inFlightCounts = getOrCreateIndex(engine).getCountsForShip(engine, ship, now);
+        int[] inFlightCounts = (cachedInFlightCounts != null)
+                ? cachedInFlightCounts
+                : getOrCreateIndex(engine).getCountsForShip(engine, ship, now);
 
         for (int i = 0; i < profiles.length; i++) {
             WeaponProfile p = profiles[i];
@@ -499,13 +671,16 @@ final class ORA_missileDiscipline {
 
             WeaponGroupAPI group = ship.getWeaponGroupFor(w);
             boolean autofiring = (group != null && group.isAutofiring());
+            boolean managedByOraAutofire = autofiring && group.getAutofirePlugin(w) instanceof ORA_missileAutofireAI;
             boolean canFireThisGroup = autofiring || (group == null) || (group == selectedGroup);
 
             ShipAPI target = getWeaponTarget(w, group, autofiring, manualAimTarget);
 
-            // Detect actual firing events (apply stagger & telemetry once per burst start)
+            // Detect actual firing events (apply stagger & telemetry once per burst/chargeup initiation)
             boolean isBurstNow = w.isInBurst();
-            if (didWeaponJustFire(p, w) && !p.inBurstPrev) {
+            boolean isFiringNow = w.isFiring();
+            boolean firedThisFrame = didWeaponJustFire(p, w);
+            if (firedThisFrame && !p.inBurstPrev) {
                 telemetry.recordMissileFired();
                 if (ORA_broadsideShipAI.TELEMETRY_ENABLED && target != null) {
                     float edgeDist = Math.max(0f,
@@ -516,26 +691,50 @@ final class ORA_missileDiscipline {
                             ORA_broadsideManeuver.isTargetShieldOn(target),
                             inFlightCounts[roleIdx]);
                 }
+                if (!p.staggerStampedForShot && !roleStaggerStampedThisFrame[roleIdx]) {
+                    float stagger = getSalvoStaggerSeconds(p, target, roleLauncherCount[roleIdx]);
+                    float nextUntil = now + stagger;
+                    if (nextUntil > roleNextFireTime[roleIdx]) {
+                        roleNextFireTime[roleIdx] = nextUntil;
+                    }
+                    roleStaggerStampedThisFrame[roleIdx] = true;
+                    p.staggerStampedForShot = true;
+                    float commitWindow = Math.max(1.5f, stagger + 0.9f);
+                    if (now + commitWindow > roleCommitUntil[roleIdx]) {
+                        roleCommitUntil[roleIdx] = now + commitWindow;
+                    }
+                }
+            } else if (p.authorizedThisFrame && !p.staggerStampedForShot && !roleStaggerStampedThisFrame[roleIdx]
+                    && !p.prevFiring && (isFiringNow || isBurstNow)) {
                 float stagger = getSalvoStaggerSeconds(p, target, roleLauncherCount[roleIdx]);
                 float nextUntil = now + stagger;
                 if (nextUntil > roleNextFireTime[roleIdx]) {
                     roleNextFireTime[roleIdx] = nextUntil;
                 }
-                // Commit cleanly to the active salvo window so boundary flux/range jitter does not abort mid-salvo
-                float commitWindow = Math.max(1.5f, stagger + 0.9f);
-                if (now + commitWindow > roleCommitUntil[roleIdx]) {
-                    roleCommitUntil[roleIdx] = now + commitWindow;
-                }
+                roleStaggerStampedThisFrame[roleIdx] = true;
+                p.staggerStampedForShot = true;
+            }
+            if ((!isFiringNow && !isBurstNow) || w.getCooldownRemaining() > 0.05f) {
+                p.staggerStampedForShot = false;
             }
             p.inBurstPrev = isBurstNow;
+            p.prevFiring = isFiringNow;
+
+            if (p.authorizedThisFrame) {
+                // Already approved and counted synchronously during WeaponGroup.advanceAuto()
+                continue;
+            }
 
             if (lastStand) {
                 if (p.usesAmmo && w.getAmmo() <= 0) {
                     continue;
                 }
-                // Even in a last stand, never waste anti-ship missiles on fighters or hulks
-                if (!isValidMissileTarget(target, role != MissileRole.PRESSURE_SUPPRESSION)) {
-                    if (canFireThisGroup) {
+                // Even in a last stand, never waste anti-ship missiles on fighters, hulks, or out-of-range targets
+                boolean validLastStand = isValidMissileTarget(target, role != MissileRole.PRESSURE_SUPPRESSION)
+                        && w.getLocation() != null && target.getLocation() != null
+                        && Math.max(0f, MathUtils.getDistance(w.getLocation(), target.getLocation()) - target.getCollisionRadius()) <= w.getRange();
+                if (!validLastStand) {
+                    if (canFireThisGroup && !managedByOraAutofire) {
                         w.setForceNoFireOneFrame(true);
                         if (w.getCooldownRemaining() <= 0.05f) {
                             telemetry.recordHeldArcOrTarget();
@@ -548,14 +747,16 @@ final class ORA_missileDiscipline {
                 continue;
             }
             // Don't interrupt an already-firing burst or active chargeup mid-shot
-            if (isBurstNow || (w.isFiring() && w.getChargeLevel() > 0f && w.getCooldownRemaining() <= 0f)) {
+            if (isBurstNow || (isFiringNow && w.getChargeLevel() > 0f && w.getCooldownRemaining() <= 0f)) {
                 continue;
             }
 
             // Hard per-role salvo stagger
             if (now < roleNextFireTime[roleIdx]) {
                 if (canFireThisGroup) {
-                    w.setForceNoFireOneFrame(true);
+                    if (!managedByOraAutofire) {
+                        w.setForceNoFireOneFrame(true);
+                    }
                     if (w.getCooldownRemaining() <= 0.05f) {
                         telemetry.recordHeldStagger();
                     }
@@ -566,7 +767,9 @@ final class ORA_missileDiscipline {
             // Per-frame concurrency budget (only active autofire or currently selected manual launchers)
             int maxConcurrent = getMaxLaunchersPerFrame(p, target, roleLauncherCount[roleIdx]);
             if (canFireThisGroup && unblockedThisFrame[roleIdx] >= maxConcurrent) {
-                w.setForceNoFireOneFrame(true);
+                if (!managedByOraAutofire) {
+                    w.setForceNoFireOneFrame(true);
+                }
                 if (w.getCooldownRemaining() <= 0.05f) {
                     telemetry.recordHeldStagger();
                 }
@@ -576,7 +779,9 @@ final class ORA_missileDiscipline {
             boolean committed = now < roleCommitUntil[roleIdx];
             if (!canProfileFireNow(p, w, autofiring, target, inFlightCounts[roleIdx], roleLauncherCount[roleIdx], committed)) {
                 if (canFireThisGroup) {
-                    w.setForceNoFireOneFrame(true);
+                    if (!managedByOraAutofire) {
+                        w.setForceNoFireOneFrame(true);
+                    }
                     if (w.getCooldownRemaining() <= 0.05f) {
                         if (!isValidMissileTarget(target, role != MissileRole.PRESSURE_SUPPRESSION)
                                 || !isTargetInMissileArc(w, p, target)) {
@@ -594,7 +799,7 @@ final class ORA_missileDiscipline {
                 // vanilla combat.ai.P holds regenerating Pilum until ammo>=5 (50s!) and AttackAIModule
                 // holds CONSERVE_1/2 at low ammo. Force-fire cleanly once reloaded and in arc whenever
                 // all discipline gates (stagger, concurrency, in-flight, range, non-phased) pass.
-                if (canFireThisGroup && shouldForceFireReloaded(p, w, target, unblockedThisFrame[roleIdx], maxConcurrent)) {
+                if (canFireThisGroup && shouldForceFireReloaded(engine, p, w, target, unblockedThisFrame[roleIdx], maxConcurrent)) {
                     w.setForceFireOneFrame(true);
                     unblockedThisFrame[roleIdx]++;
                 } else if (canFireThisGroup && isLauncherReadyToShoot(w, group, autofiring, selectedGroup)
@@ -603,6 +808,7 @@ final class ORA_missileDiscipline {
                 }
             }
         }
+        lastEnforceFrameTime = now;
     }
 
     private static boolean hasConserveHint(WeaponAPI w) {
@@ -623,7 +829,7 @@ final class ORA_missileDiscipline {
         return w.distanceFromArc(target.getLocation()) <= (slack + targetAngRadius);
     }
 
-    private boolean shouldForceFireReloaded(WeaponProfile p, WeaponAPI w, ShipAPI target,
+    private boolean shouldForceFireReloaded(CombatEngineAPI engine, WeaponProfile p, WeaponAPI w, ShipAPI target,
             int unblockedCount, int maxConcurrent) {
         if (target == null || ship.isHoldFire() || ship.isRetreating()) {
             return false;
@@ -639,12 +845,6 @@ final class ORA_missileDiscipline {
         if (!isHarassOrEmp && !isRegenConserve) {
             return false;
         }
-        // Never bypass friendly-fire raycasts on modded FF-enabled missiles
-        CollisionClass cc = w.getProjectileCollisionClass();
-        if (cc == CollisionClass.MISSILE_FF || cc == CollisionClass.PROJECTILE_FF
-                || cc == CollisionClass.HITS_SHIPS_ONLY_FF) {
-            return false;
-        }
         // Only assist regenerating or infinite-cooldown launchers (Pilum, Salamander, Heatseeker,
         // modded regen LRMs, ora_prayer, ora_calling)
         if (p.usesAmmo && w.getAmmoPerSecond() <= 0f) {
@@ -656,18 +856,17 @@ final class ORA_missileDiscipline {
         if (target.isPhased()) {
             return false;
         }
+        // Enforce friendly-fire raycast guard on FF-enabled projectiles
+        if (ORA_missileAutofireAI.isBlockedByFriendlyFire(engine, ship, w, target)) {
+            return false;
+        }
         // Respect own-flux safety on force-fire as well
         if (p.fluxCost > 0f && ship.getFluxTracker() != null && ship.getFluxTracker().getMaxFlux() > 0f) {
             float ownFlux = ship.getFluxTracker().getFluxLevel();
             float costFrac = p.fluxCost / ship.getFluxTracker().getMaxFlux();
-            if (ownFlux + costFrac > 0.85f || (p.fluxCost >= 250f && ownFlux >= 0.68f)) {
+            if (ownFlux + costFrac > 0.88f || (costFrac >= 0.15f && ownFlux >= 0.78f)) {
                 return false;
             }
-        }
-        // Never break a ship's 0-flux speed boost by force-firing a flux-cost weapon while closing
-        if (w.getFluxCostToFire() > 0f && ship.getFluxTracker() != null
-                && (ship.getFluxTracker().isEngineBoostActive() || ship.getFluxTracker().getCurrFlux() <= 0f)) {
-            return false;
         }
         // Verify actual in-arc clearance before force-firing (unless omni-launch)
         if (!p.omniArcAllowed && !hasActualInArcClearance(w, p, target)) {
@@ -675,7 +874,7 @@ final class ORA_missileDiscipline {
         }
         float edgeDist = Math.max(0f,
                 MathUtils.getDistance(w.getLocation(), target.getLocation()) - target.getCollisionRadius());
-        return edgeDist <= Math.min(w.getRange() - 25f, p.getLiveEffectiveRange());
+        return edgeDist <= Math.min(w.getRange(), p.getLiveEffectiveRange());
     }
 
     private void rebuildWeaponCache(CombatEngineAPI engine, List<WeaponAPI> allWeapons, int size) {
@@ -746,7 +945,7 @@ final class ORA_missileDiscipline {
     // Spec-Driven Classification & Profile Extraction (Zero Hardcoded IDs)
     // =========================================================================
 
-    static boolean isExemptLauncher(WeaponAPI w) {
+    public static boolean isExemptLauncher(WeaponAPI w) {
         if (w == null || w.isDecorative() || w.getSpec() == null || w.getSlot() == null || w.getId() == null) {
             return true;
         }
@@ -1008,9 +1207,22 @@ final class ORA_missileDiscipline {
         return dt != null ? dt : DamageType.OTHER;
     }
 
+    static GuidanceClass classifyGuidanceForWeapon(WeaponAPI w) {
+        if (w == null) {
+            return GuidanceClass.UNGUIDED;
+        }
+        MissileSpecAPI mSpec = getMissileSpec(w);
+        String mt = (mSpec != null && mSpec.getTypeString() != null) ? mSpec.getTypeString() : "";
+        return classifyGuidance(w, mt);
+    }
+
     private static GuidanceClass classifyGuidance(WeaponAPI w, String missileType) {
         if ("ROCKET".equals(missileType) || "NO_AI".equals(missileType)) {
-            if (w.hasAIHint(AIHints.DO_NOT_AIM) || w.hasAIHint(AIHints.GUIDED_POOR)) {
+            float maxTurnRate = extractMaxTurnRate(getMissileSpec(w));
+            if (maxTurnRate >= 100f && !w.hasAIHint(AIHints.GUIDED_POOR)) {
+                return GuidanceClass.GUIDED;
+            }
+            if (maxTurnRate >= 60f || w.hasAIHint(AIHints.DO_NOT_AIM) || w.hasAIHint(AIHints.GUIDED_POOR)) {
                 return GuidanceClass.POORLY_GUIDED;
             }
             return GuidanceClass.UNGUIDED;
@@ -1075,7 +1287,7 @@ final class ORA_missileDiscipline {
         }
 
         // 6. High-capacity / regenerating suppression rockets & sustained-pressure launchers (Annihilator, ORA Prayer/Calling)
-        if ((guidance != GuidanceClass.GUIDED && economy != AmmoEconomy.FINITE_SCARCE)
+        if (((guidance != GuidanceClass.GUIDED || "ROCKET".equals(missileType)) && economy != AmmoEconomy.FINITE_SCARCE)
                 || (dt == DamageType.HIGH_EXPLOSIVE && economy != AmmoEconomy.FINITE_SCARCE)) {
             return MissileRole.PRESSURE_SUPPRESSION;
         }
@@ -1089,48 +1301,38 @@ final class ORA_missileDiscipline {
         float eff;
         if (guidance == GuidanceClass.UNGUIDED) {
             eff = (role == MissileRole.PRESSURE_SUPPRESSION)
-                    ? Math.min(rawRange * 0.92f, 1380f)
-                    : Math.min(rawRange * 0.90f, 1120f);
+                    ? Math.min(rawRange * 0.94f, 1380f)
+                    : Math.min(rawRange * 0.92f, 1150f);
         } else if (guidance == GuidanceClass.POORLY_GUIDED) {
-            if (role == MissileRole.SHIELD_BREAKER && economy != AmmoEconomy.FINITE_SCARCE) {
-                eff = Math.min(rawRange * 0.86f, 2150f);
+            if (role == MissileRole.SHIELD_BREAKER && (economy != AmmoEconomy.FINITE_SCARCE || rawRange >= 1500f)) {
+                eff = Math.min(rawRange * 0.95f, 2250f);
             } else if (role == MissileRole.PRESSURE_SUPPRESSION) {
-                eff = Math.min(rawRange * 0.94f, 1250f);
+                eff = Math.min(rawRange * 0.95f, 1350f);
             } else {
-                eff = Math.min(rawRange * 0.92f, 1120f);
+                eff = Math.min(rawRange * 0.95f, 1180f);
             }
         } else {
             switch (role) {
                 case LONG_RANGE_HARASS:
-                    eff = Math.min(rawRange * 0.92f, 3700f);
-                    break;
-                case EMP_FLANKER:
-                    eff = Math.min(rawRange * 0.96f, 1950f);
+                    eff = Math.min(rawRange * 0.95f, 3750f);
                     break;
                 case SHIELD_BREAKER:
-                    eff = (economy == AmmoEconomy.FINITE_SCARCE)
-                            ? Math.min(rawRange * 0.88f, Math.min(2400f, Math.max(1100f, rawRange * 0.78f)))
-                            : Math.min(rawRange * 0.88f, 2200f);
-                    break;
-                case ARMOR_BREAKER:
-                    eff = Math.min(rawRange * 0.90f, 1550f);
-                    break;
                 case STRIKE_FINISHER:
-                    eff = (rawRange <= 1400f)
-                            ? Math.min(rawRange * 0.94f, 1180f)
-                            : Math.min(rawRange * 0.84f, Math.min(2400f, Math.max(1250f, rawRange * 0.80f)));
+                    eff = (rawRange > 2500f)
+                            ? Math.min(rawRange * 0.95f, 2400f)
+                            : rawRange * 0.95f;
                     break;
+                case EMP_FLANKER:
+                case ARMOR_BREAKER:
                 case PRESSURE_SUPPRESSION:
-                    eff = Math.min(rawRange * 0.92f, 1650f);
-                    break;
                 case GENERAL_MISSILE:
                 default:
-                    eff = Math.min(rawRange * 0.88f, 1850f);
+                    eff = rawRange * 0.95f;
                     break;
             }
         }
         if (isDem && demTriggerDist > 0f) {
-            eff = Math.max(eff, Math.min(rawRange * 0.92f, demTriggerDist + 550f));
+            eff = Math.max(eff, Math.min(rawRange * 0.95f, demTriggerDist + 550f));
         }
         return Math.max(300f, eff);
     }
@@ -1220,8 +1422,8 @@ final class ORA_missileDiscipline {
                 || !ORA_broadsideManeuver.isTargetShieldOn(target));
         switch (p.role) {
             case PRESSURE_SUPPRESSION: {
-                int mult = isCap ? 4 : (isCruiser ? 3 : 2);
-                int floor = isCap ? 28 : 16;
+                int mult = isCap ? 3 : 2;
+                int floor = isCap ? 32 : (isCruiser ? 26 : 20);
                 return Math.min(72, Math.max(floor, salvo * Math.max(mult, Math.min(pods, 5))));
             }
             case SHIELD_BREAKER: {
@@ -1274,6 +1476,9 @@ final class ORA_missileDiscipline {
         }
         if (autofiring) {
             AutofireAIPlugin plugin = group.getAutofirePlugin(w);
+            if (plugin instanceof ORA_missileAutofireAI) {
+                return ((ORA_missileAutofireAI) plugin).isReadyWithoutReservation();
+            }
             return plugin == null || plugin.shouldFire();
         }
         // Unselected manual groups cannot fire this frame and must never consume concurrency budget
@@ -1348,18 +1553,25 @@ final class ORA_missileDiscipline {
         return (best != null) ? best : primaryTarget;
     }
 
-    private static boolean isTargetInMissileArc(WeaponAPI w, WeaponProfile p, ShipAPI target) {
+    static boolean isTargetInMissileArc(WeaponAPI w, WeaponProfile p, ShipAPI target) {
+        return isTargetInMissileArc(w, p.guidance, p.omniArcAllowed, target);
+    }
+
+    static boolean isTargetInMissileArc(WeaponAPI w, GuidanceClass guidance, boolean omniArcAllowed, ShipAPI target) {
         // Omni-launch DO_NOT_AIM missiles (harpoon, breach, pilum, heatseeker, salamander, squall,
         // gazer, gorgon, hydra, dragon, hurricane, resonator, modded VLS) and true 360-degree
         // turrets can cleanly launch toward off-flank targets. Side-mounted turrets (even firing
         // high-agility homing missiles like ora_invocation, ora_prayer, ora_calling) remain
         // arc-checked so off-flank launchers never consume concurrency ahead of in-arc launchers.
-        if (p.omniArcAllowed) {
+        if (omniArcAllowed) {
             return true;
+        }
+        if (w == null || target == null || target.getLocation() == null) {
+            return false;
         }
         float centerDist = Math.max(100f, MathUtils.getDistance(w.getLocation(), target.getLocation()));
         float targetAngRadius = (float) Math.toDegrees(Math.atan2(target.getCollisionRadius(), centerDist));
-        float baseSlack = (p.guidance == GuidanceClass.UNGUIDED) ? 32f : 65f;
+        float baseSlack = (guidance == GuidanceClass.UNGUIDED) ? 32f : 65f;
         return w.distanceFromArc(target.getLocation()) <= (baseSlack + targetAngRadius);
     }
 
@@ -1393,7 +1605,7 @@ final class ORA_missileDiscipline {
                 ? ship.getFluxTracker().getFluxLevel() : 0f;
         if (p.fluxCost > 0f && ship.getFluxTracker() != null && ship.getFluxTracker().getMaxFlux() > 0f) {
             float costFrac = p.fluxCost / ship.getFluxTracker().getMaxFlux();
-            if (ownFlux + costFrac > 0.85f || (p.fluxCost >= 250f && ownFlux >= 0.68f)) {
+            if (ownFlux + costFrac > 0.88f || (costFrac >= 0.15f && ownFlux >= 0.78f)) {
                 return false;
             }
         }
@@ -1445,7 +1657,7 @@ final class ORA_missileDiscipline {
                     && (shieldState == TargetShieldState.SHIELD_DOWN
                     || shieldState == TargetShieldState.OVERLOADED_OR_VENTING)) {
                 return p.economy == AmmoEconomy.UNLIMITED_OR_FAST_REGEN
-                        && (!w.usesAmmo() || w.getMaxAmmo() <= 0 || w.getAmmo() >= w.getMaxAmmo() * 0.5f);
+                        && (!w.usesAmmo() || w.getAmmo() >= p.burstSize);
             }
             return true;
         }
@@ -1453,29 +1665,19 @@ final class ORA_missileDiscipline {
         switch (p.role) {
             case SHIELD_BREAKER: {
                 boolean regenAmmoHealthy = p.economy == AmmoEconomy.UNLIMITED_OR_FAST_REGEN
-                        && (!w.usesAmmo() || w.getMaxAmmo() <= 0 || w.getAmmo() >= w.getMaxAmmo() * 0.5f);
+                        && (!w.usesAmmo() || w.getAmmo() >= p.burstSize);
                 switch (shieldState) {
                     case SHIELD_ACTIVE:
                         if (committed) {
                             return true;
                         }
                         if (p.economy != AmmoEconomy.FINITE_SCARCE) {
-                            if (!p.useVsFrigates && target.isFrigate() && dist > 850f && tFlux < 0.25f) {
-                                return false;
-                            }
-                            return tFlux >= 0.08f || dist <= closeRange
-                                    || target.isCapital() || target.isCruiser() || p.useVsFrigates;
+                            return tFlux >= 0.05f || dist <= effectiveRange * 0.92f;
                         }
                         if (target.isFrigate()) {
-                            return p.useVsFrigates ? (tFlux >= 0.15f || dist <= closeRange) : (tFlux >= 0.30f);
+                            return p.useVsFrigates || tFlux >= 0.12f || dist <= closeRange;
                         }
-                        if (target.isDestroyer()) {
-                            return tFlux >= 0.20f || dist <= closeRange;
-                        }
-                        if (target.isCruiser()) {
-                            return tFlux >= 0.18f || dist <= closeRange;
-                        }
-                        return tFlux >= 0.15f || dist <= closeRange;
+                        return tFlux >= 0.05f || dist <= effectiveRange * 0.90f;
 
                     case NO_SHIELD:
                         if (p.fireWhenInefficient || regenAmmoHealthy) {
@@ -1552,7 +1754,7 @@ final class ORA_missileDiscipline {
         }
     }
 
-    private static boolean isValidMissileTarget(ShipAPI target, boolean skipPhased) {
+    static boolean isValidMissileTarget(ShipAPI target, boolean skipPhased) {
         return target != null
                 && target.isAlive()
                 && !target.isHulk()

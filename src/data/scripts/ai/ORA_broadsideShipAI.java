@@ -156,6 +156,23 @@ public class ORA_broadsideShipAI {
         );
     }
 
+    static ORA_missileDiscipline getOrCreateDiscipline(CombatEngineAPI engine, ShipAPI ship) {
+        if (engine == null || ship == null || ship.isFighter() || ship.isStation() || ship.isStationModule()
+                || !ship.isAlive() || ship.isHulk() || ship.isRetreating() || ship.getShipAI() == null) {
+            return null;
+        }
+        String key = STATE_PREFIX + ship.getId();
+        Object existing = engine.getCustomData().get(key);
+        ORA_broadsideShipAI controller;
+        if (existing instanceof ORA_broadsideShipAI) {
+            controller = (ORA_broadsideShipAI) existing;
+        } else {
+            controller = new ORA_broadsideShipAI(ship);
+            engine.getCustomData().put(key, controller);
+        }
+        return controller.missileDiscipline;
+    }
+
     public static float getBroadsideGunRange(CombatEngineAPI engine, ShipAPI ship) {
         if (engine != null && ship != null) {
             Object existing = engine.getCustomData().get(STATE_PREFIX + ship.getId());
@@ -271,8 +288,13 @@ public class ORA_broadsideShipAI {
                         ? VectorUtils.getAngle(ship.getLocation(), fTarget.getLocation())
                         : bb.facingAngle;
                 float fDist = (fTarget != null) ? MathUtils.getDistance(ship, fTarget) : bb.targetDist;
-                float fRange = bb.maxBroadsideRange > 0f ? bb.maxBroadsideRange : bb.facingRange;
-                ORA_broadsideManeuver.applyBroadsideFlags(flags, lockedSide, fTarget, fDist, fRange, fAngle);
+                float fRange = bb.isCarrier
+                        ? Math.max(bb.maxBroadsideRange, bb.maxNonLrmMissileRange)
+                        : bb.maxBroadsideRange;
+                if (fRange <= 0f) {
+                    fRange = bb.facingRange;
+                }
+                ORA_broadsideManeuver.applyBroadsideFlags(flags, lockedSide, fTarget, fDist, fRange, fAngle, bb.isCarrier);
                 if (now < flipShieldUntil && getFluxLevel() < 0.72f && !flags.hasFlag(AIFlags.SAFE_VENT)) {
                     flags.setFlag(AIFlags.KEEP_SHIELDS_ON, 0.35f);
                 }
@@ -328,8 +350,11 @@ public class ORA_broadsideShipAI {
                 ShipAPI steeringTarget = (bb.facingTarget != null && bb.facingTarget.isAlive() && !bb.facingTarget.isHulk())
                         ? bb.facingTarget : bb.primaryTarget;
                 boolean tightArc = (lockedSide > 0) ? bb.hasTightLeftArc : (lockedSide < 0 && bb.hasTightRightArc);
+                float nudgeRange = bb.isCarrier
+                        ? Math.max(bb.maxBroadsideRange, bb.maxNonLrmMissileRange)
+                        : bb.maxBroadsideRange;
                 if (maneuver.applySoftBroadsideHeadingNudge(engine, flags, now, lockedSide,
-                        recovering, steeringTarget, bb.maxBroadsideRange, bb.fluxLevel, tightArc)) {
+                        recovering, steeringTarget, nudgeRange, bb.fluxLevel, tightArc, bb.isCarrier)) {
                     telemetry.recordNudgeFrame();
                 }
             }
@@ -462,10 +487,15 @@ public class ORA_broadsideShipAI {
             ShipAPI target, float targetDist, float range, float angle) {
         b.facingTarget = target;
         b.facingAngle = angle;
-        // Pass actual gun range for facing-override locking so LRMs don't hold ships sideways at 2000+su
-        float gunLockRange = b.maxBroadsideRange > 0f ? b.maxBroadsideRange : range;
-        b.facingRange = gunLockRange;
-        ORA_broadsideManeuver.applyBroadsideFlags(b.flags, side, target, targetDist, gunLockRange, angle);
+        // Carriers turn for both guns and non-LRM broadside missiles; gunships lock on gun range so LRMs don't hold them sideways
+        float lockRange = b.isCarrier
+                ? Math.max(b.maxBroadsideRange, b.maxNonLrmMissileRange)
+                : b.maxBroadsideRange;
+        if (lockRange <= 0f) {
+            lockRange = range;
+        }
+        b.facingRange = lockRange;
+        ORA_broadsideManeuver.applyBroadsideFlags(b.flags, side, target, targetDist, lockRange, angle, b.isCarrier);
     }
 
     private boolean shouldUseStraightAttitudeAdvance(ShipwideAIFlags flags, float now) {
@@ -762,11 +792,18 @@ public class ORA_broadsideShipAI {
         }
 
         telemetry.setActiveBranch("CARRIER");
-        b.flags.setFlag(AIFlags.DO_NOT_PURSUE, FLAG_DURATION);
-
         float engageRange = Math.max(b.maxBroadsideRange, b.maxMissileEngageRange);
-        float turnRef = b.maxBroadsideRange > 0f ? b.maxBroadsideRange : engageRange;
-        if (b.primaryTarget == null || engageRange <= 0f || b.targetDist > turnRef + 150f) {
+        float turnRef = Math.max(b.maxBroadsideRange, b.maxNonLrmMissileRange);
+        if (turnRef <= 0f) {
+            turnRef = engageRange;
+        }
+        if (b.primaryTarget != null && turnRef > 0f && b.targetDist > turnRef * 0.95f && b.fluxLevel < 0.45f) {
+            b.flags.unsetFlag(AIFlags.DO_NOT_PURSUE);
+        } else {
+            b.flags.setFlag(AIFlags.DO_NOT_PURSUE, FLAG_DURATION);
+        }
+
+        if (b.primaryTarget == null || engageRange <= 0f || b.targetDist > turnRef + 350f) {
             lockedSide = 0;
             maneuver.resetNudge();
             clearFlipBoost();
@@ -775,11 +812,11 @@ public class ORA_broadsideShipAI {
         }
 
         updateLockWithFlipCheck(b, HYSTERESIS_SECONDS, true);
-        applyAndCacheBroadsideFlags(b, lockedSide, b.primaryTarget, b.targetDist, engageRange, b.angleToTarget);
+        applyAndCacheBroadsideFlags(b, lockedSide, b.primaryTarget, b.targetDist, turnRef, b.angleToTarget);
 
         // Anchor carrier kiting to non-LRM offensive range when carrying mid-range weapons (e.g. Heatseeker/Salamander + Pilum)
         // so mixed LRM carriers do not kite out of their own EMP/rocket/gun range
-        float kiteRef = b.maxBroadsideRange > 0f ? b.maxBroadsideRange : engageRange;
+        float kiteRef = b.maxBroadsideRange > 0f ? b.maxBroadsideRange : turnRef;
         if (b.maxNonLrmMissileRange > 0f && kiteRef > b.maxNonLrmMissileRange) {
             kiteRef = Math.min(kiteRef, Math.max(950f, b.maxNonLrmMissileRange));
         }
