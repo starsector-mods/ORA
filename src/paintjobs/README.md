@@ -25,12 +25,14 @@ The script enforces (`verify_artist_templates`) that the following files exist u
    - `solstice_maritime`: `13_panel_lines_mask.png`-locked architectural armor-plate blocking + weathered double-pinstripe squadron collar (`SolsticeAzure`).
    - `equinox_aggressor`: hard-edged JASDF aggressor / autumn woodland camo islands in burnt-maple russet & olive-moss over birch-parchment (`EquinoxEmber`).
    - `boreal_digital`: `10_hull_mask.png` silhouette rim trim + orthogonal multi-scale stepped digital camo (`BorealFrost`).
+   - `diable_stripe`: hull-conforming Diable Avionics-inspired livery — uninterrupted oxide terracotta-red + symmetrical stern/cowling iron-umber trim + silhouette-matched horizontal bulkhead bars & swept wing chevrons (`DiableVanguard`).
+   - `scy_aerospace`: hull-conforming Scy Nation-inspired architectural livery — unified cool slate-blue + one cohesive light cool-steel carapace/collar zone per hull edged by a razor-thin `2.5–3.5px` ochre-gold seam pinstripe (`ScyAegis`).
    - `solid_weathered`: clean single-tone weathered coat (`Gunmetal` / `Imperial` style).
-3. **Panel lines & shadow floor (`13_panel_lines_mask.png`)** — cool metallic ambient bounce in deep shadows (matching `Gunmetal`/`Aquamarine` shadow floors), panel-seam Multiply (`56%` + adaptive boost on lighter paint), and blurred crevice grime AO (`11%`).
-4. **Bevel highlights (`12_highlight_mask.png`)** — `bevel_preserve_v2`: hue-preserving proportional bevel lift + cool metallic rim specular on dark/mid colors (no pink washout), Pegtop Soft Light + `Blend If` taper on light paint (zero flat-white clipping), and subtle exposed-ridge scuffing.
+3. **Panel lines, crisp borders & shadow floor (`13_panel_lines_mask.png`)** — cool metallic ambient bounce in deep shadows (matching `Gunmetal`/`Aquamarine` shadow floors), panel-seam Multiply (`panel_opacity`, default `0.56`; `0.74` for machined borders), blurred crevice grime AO, and optional `line_border_boost` (`0.0` off / `0.65` crisp `1px` hull & spine silhouette edge borders with zero sticker halo around paint transitions).
+4. **Bevel highlights (`12_highlight_mask.png`)** — `bevel_preserve_v2` (`highlight_opacity`, default `0.35`; `0.42` for sharper machined ridges): hue-preserving proportional bevel lift + cool metallic rim specular on dark/mid colors (no pink washout), Pegtop Soft Light + `Blend If` taper on light paint (zero flat-white clipping), and subtle exposed-ridge scuffing.
 5. **Hull stencils** — all 137 baked hull warning marks/X-stencils preserved and optionally unified via `stencil_rgb`.
-6. **Lights (`09_lights.png`)** — premultiplied emissive sRGB `Screen` (eliminating `ora_communion`'s dark backing) with bright opaque lamp cores preserved as `Normal`, plus optional `lights_rgb` hue retinting (e.g. spring-jade on `VernalBloom`, golden-hour on `SolsticeAzure`, hearth-amber on `EquinoxEmber`, glacial frost-blue on `BorealFrost`).
-7. **25 Weapons (`weapons/`)** — multi-paintjob invariance mask with glowing red/amber core protection (`core_protect`) and soft pastel-metallic housings (`dusty_rose_silver`, `smoked_plum_slate`, `vernal_pewter`, `solstice_steel`, `ember_bronze`, `boreal_silver`, `titanium_slate`, `carbon_obsidian`, `dark_grey_steel`, `obsidian_steel`, `pure_grey_steel`) so Starsector's additive weapon glows and baked red optics pop cleanly without color clash.
+6. **Lights (`09_lights.png`)** — premultiplied emissive sRGB `Screen` (eliminating `ora_communion`'s dark backing) with bright opaque lamp cores preserved as `Normal`, plus optional `lights_rgb` hue retinting (e.g. spring-jade on `VernalBloom`, golden-hour on `SolsticeAzure`, hearth-amber on `EquinoxEmber`, glacial frost-blue on `BorealFrost`, cyan-teal on `DiableVanguard`, sky-ice on `ScyAegis`).
+7. **25 Weapons (`weapons/`)** — multi-paintjob invariance mask with glowing red/amber core protection (`core_protect`), optional `border_boost` (`0.24` deepened panel grooves + `1px` outer turret border), and soft metallic housings (`dusty_rose_silver`, `smoked_plum_slate`, `vernal_pewter`, `solstice_steel`, `ember_bronze`, `boreal_silver`, `diable_oxide_iron`, `scy_gunmetal`, `titanium_slate`, `carbon_obsidian`, `dark_grey_steel`, `obsidian_steel`, `pure_grey_steel`) so Starsector's additive weapon glows and baked red optics pop cleanly without color clash.
 
 ## Quick Usage (from `mods/ORA/`)
 
@@ -38,12 +40,13 @@ The script enforces (`verify_artist_templates`) that the following files exist u
 
 ### 1. Rebuild & preview built-in paintjobs (`out/paintjobs/`, gitignored)
 ```bash
-python3 src/paintjobs/build_ora_paintjobs.py --packages RedFractal CrimsonObsidian
+python3 src/paintjobs/build_ora_paintjobs.py --packages DiableVanguard ScyAegis --full-catalog
 ```
+Built-in packages: `RedFractal`, `CrimsonObsidian`, `VernalBloom`, `SolsticeAzure`, `EquinoxEmber`, `BorealFrost`, `DiableVanguard`, `ScyAegis`.
 
 ### 2. Install built-in paintjobs into `mods/ORA/` (idempotent — zero duplicate CSV rows)
 ```bash
-python3 src/paintjobs/build_ora_paintjobs.py --packages RedFractal CrimsonObsidian --install --compare
+python3 src/paintjobs/build_ora_paintjobs.py --packages DiableVanguard ScyAegis --install --compare
 ```
 
 ### 3. Create a brand-new colorway in one command (preview first, then add `--install`)
@@ -52,11 +55,16 @@ python3 src/paintjobs/build_ora_paintjobs.py \
   --custom-id CobaltShard \
   --custom-name "Cobalt Shard" \
   --base-template blue \
-  --pattern ora_fractal_asym \
-  --colors 38,68,112 124,128,136 28,32,42 \
-  --weapon-profile grey_steel \
-  --weapon-accent-rgb 46,82,132 \
-  --stencil-rgb 210,192,118 \
+  --pattern scy_aerospace \
+  --colors 84,106,122 152,160,166 204,150,56 \
+  --weapon-profile scy_gunmetal \
+  --stencil-rgb 176,82,62 \
+  --lights-rgb 145,200,255 \
+  --panel-opacity 0.74 \
+  --line-border-boost 0.65 \
+  --highlight-opacity 0.42 \
+  --weapon-border-boost 0.24 \
+  --full-catalog \
   --seed 204
 ```
 

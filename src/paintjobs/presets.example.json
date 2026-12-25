@@ -26,5 +26,24 @@
     "stencil_rgb": [212, 210, 216],
     "weapon_profile": "obsidian_steel",
     "weapon_accent_rgb": [158, 124, 52]
+  },
+  "SunriseVanguard": {
+    "display_name": "Sunrise Vanguard",
+    "base_template": "black",
+    "pattern": "diable_stripe",
+    "seed_offset": 419,
+    "palette": {
+      "base": [52, 54, 60],
+      "dark": [32, 34, 38],
+      "accent": [214, 118, 44]
+    },
+    "stencil_rgb": [210, 198, 182],
+    "lights_rgb": [107, 212, 228],
+    "panel_opacity": 0.74,
+    "line_border_boost": 0.65,
+    "highlight_opacity": 0.42,
+    "weapon_profile": "carbon_obsidian",
+    "weapon_accent_rgb": [196, 108, 42],
+    "weapon_border_boost": 0.24
   }
 }

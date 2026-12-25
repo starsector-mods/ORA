@@ -122,6 +122,22 @@ WEAPON_PROFILES: dict[str, dict[str, tuple[int, int, int] | float | None]] = {
         "base": (66, 74, 88),
         "rim_strength": 34.0,
     },
+    "diable_oxide_iron": {
+        "main": (78, 74, 76),         # Warm dark forged Diable iron-gunmetal core (clean backdrop for ORA glows)
+        "accent": (118, 56, 52),      # Subtle oxide terracotta outer armor cheeks (authentic Diable da turret DNA)
+        "crown": None,
+        "base": (52, 50, 52),
+        "rim_strength": 38.0,
+        "border_boost": 0.24,
+    },
+    "scy_gunmetal": {
+        "main": (108, 122, 134),      # Desaturated SCY aerospace slate-steel housing
+        "accent": (160, 164, 168),    # Clean matte SCY battleship-grey outer cheek plates
+        "crown": None,
+        "base": (68, 76, 84),
+        "rim_strength": 36.0,
+        "border_boost": 0.24,
+    },
     "titanium_slate": {
         "main": (120, 123, 130),      # Restrained machined titanium-slate
         "accent": None,
@@ -361,6 +377,78 @@ PACKAGES: dict[str, dict] = {
                 "ventFringeColor": [155, 212, 242, 255],
                 "overloadColor": [202, 238, 255, 255],
                 "explosionFlashColor": [188, 232, 252, 255],
+            },
+        },
+    },
+    "DiableVanguard": {
+        "display_name": "Diable Vanguard",
+        "base_template": "red",
+        "pattern": "diable_stripe",
+        "seed_offset": 1501,
+        "palette": {
+            "base": (136, 56, 50),     # ~74% rich uninterrupted Diable oxide terracotta-red (da/ships DNA)
+            "dark": (56, 44, 42),      # ~14% subtle dark iron-umber stern/cowling plates (never blocky black)
+            "accent": (218, 208, 202), # ~12% crisp hull-conforming off-white squadron bands (storm/hayle/pandemonium DNA)
+        },
+        "stencil_rgb": (200, 190, 182),  # Crisp bone-white hull stencils
+        "lights_rgb": (107, 212, 228),   # Signature cold Diable cyan-teal optical & deck glow
+        "panel_opacity": 0.74,
+        "line_border_boost": 0.65,
+        "highlight_opacity": 0.42,
+        "weapon_profile": "diable_oxide_iron",
+        "paintjob_json": {
+            "engines": {
+                "color": [107, 195, 210, 255],
+                "campaignColor": [107, 195, 210, 255],
+                "glowAlternateColor": [55, 138, 158, 255],
+                "contrailColor": [55, 148, 168, 55],
+                "contrailCampaignColor": [55, 148, 168, 82],
+            },
+            "shield": {
+                "innerColor": [92, 182, 202, 75],
+                "ringColor": [208, 245, 252, 255],
+            },
+            "misc": {
+                "ventCoreColor": [235, 252, 255, 255],
+                "ventFringeColor": [82, 178, 198, 255],
+                "overloadColor": [118, 214, 230, 255],
+                "explosionFlashColor": [107, 195, 210, 255],
+            },
+        },
+    },
+    "ScyAegis": {
+        "display_name": "Scy Aegis",
+        "base_template": "blue",
+        "pattern": "scy_aerospace",
+        "seed_offset": 1802,
+        "palette": {
+            "base": (84, 106, 122),    # ~70% sleek unified SCY cool aerospace slate-blue (nemeanLion/lamia DNA)
+            "dark": (152, 160, 166),   # ~25% cohesive architectural light cool-steel carapace/collar zones
+            "accent": (204, 150, 56),  # ~5% razor-thin precision SCY ochre-gold seam/edge trim (lamia/alecto DNA)
+        },
+        "stencil_rgb": (176, 82, 62),    # Terracotta-red technical warning markings (SCY_keto flash DNA)
+        "lights_rgb": (145, 200, 255),   # Crisp SCY sky-ice blue deck & running lights
+        "panel_opacity": 0.74,
+        "line_border_boost": 0.65,
+        "highlight_opacity": 0.42,
+        "weapon_profile": "scy_gunmetal",
+        "paintjob_json": {
+            "engines": {
+                "color": [238, 142, 74, 255],
+                "campaignColor": [238, 142, 74, 255],
+                "glowAlternateColor": [185, 104, 66, 255],
+                "contrailColor": [165, 112, 82, 55],
+                "contrailCampaignColor": [165, 112, 82, 82],
+            },
+            "shield": {
+                "innerColor": [95, 162, 245, 75],
+                "ringColor": [208, 234, 255, 255],
+            },
+            "misc": {
+                "ventCoreColor": [255, 244, 228, 255],
+                "ventFringeColor": [195, 128, 80, 255],
+                "overloadColor": [120, 185, 255, 255],
+                "explosionFlashColor": [238, 142, 74, 255],
             },
         },
     },
@@ -1064,6 +1152,277 @@ def gen_boreal_digital(
     return np.stack([w0, w1, w2], axis=0).astype(np.float32)
 
 
+def gen_diable_stripe(
+    hull: dict,
+    rng: np.random.Generator,
+    hull_crop: np.ndarray,
+    paintable_crop: np.ndarray,
+    panel_crop: np.ndarray,
+) -> np.ndarray:
+    """Diable Avionics (da) hull-conforming livery (storm/hayle/pandemonium lineage):
+    ~74% clean oxide terracotta-red, ~14% symmetrical stern/cowling dark iron-umber plates,
+    ~12% silhouette-matched horizontal bulkhead bars & wing-swept chevrons (zero repeating diagonal wallpaper)."""
+    h, w = hull_crop.shape
+    W, H = w * SS, h * SS
+    name = hull["name"]
+    ny, nx_sym, edge_dist, in_hull = _hull_anatomy_fields(hull_crop, paintable_crop)
+    p_bool = paintable_crop > 127
+    total_px = max(int(p_bool.sum()), 1)
+    plates, n_plates = _segment_armor_plates(paintable_crop, panel_crop)
+
+    w0 = np.ones((h, w), dtype=np.float32)   # Clean oxide terracotta-red
+    w1 = np.zeros((h, w), dtype=np.float32)  # Symmetrical dark iron-umber stern/cowling trim
+    w2 = np.zeros((h, w), dtype=np.float32)  # Silhouette-conforming off-white squadron bands
+
+    # Step 1: Symmetrical dark iron-umber structural caps ONLY at aft engine cowlings (and subtle prow tips on capitals)
+    if max(h, w) > 60 and n_plates > 0:
+        plate_info = []
+        objs = ndimage.find_objects(plates)
+        for pid, sl in enumerate(objs, 1):
+            if sl is None:
+                continue
+            pm = plates[sl] == pid
+            area = int(pm.sum())
+            if area < 5:
+                continue
+            py = float(ny[sl][pm].mean())
+            # Keep dark plates strictly localized to aft engine cowlings (bottom ~14%) so the red body stays commanding
+            score = (py - 0.82) / 0.18
+            if name in ("ora_enlightenment", "ora_discernment") and py < 0.08:
+                score = max(score, 0.75)
+            if score > 0.05:
+                plate_info.append((pid, sl, pm, area, score))
+
+        target_dark = total_px * 0.11
+        used_dark = 0
+        for _, sl, pm, area, _ in sorted(plate_info, key=lambda t: t[4], reverse=True):
+            if used_dark + area <= target_dark * 1.25:
+                w1[sl] = np.where(pm, 1.0, w1[sl])
+                used_dark += area
+            if used_dark >= target_dark:
+                break
+        w1 = np.maximum(w1, w1[:, ::-1]) * p_bool.astype(np.float32)
+    elif max(h, w) <= 60:
+        w1 = (ny > 0.78).astype(np.float32) * p_bool.astype(np.float32)
+
+    # Step 2: Hand-tailored hull-conforming white identification bands (no generic slanted wallpaper!)
+    s_img = Image.new("L", (W, H), 0)
+    sd = ImageDraw.Draw(s_img)
+    cx = W * 0.5
+
+    def h_band(y_frac: float, h_px: float, x_min_frac: float = 0.0, x_max_frac: float = 1.0) -> None:
+        y0 = y_frac * H
+        bh = h_px * SS
+        sd.rectangle([x_min_frac * W, y0, x_max_frac * W, y0 + bh], fill=255)
+
+    def sym_chevron(y_center_frac: float, slope_dy_frac: float, thick_px: float, x_start_sym: float = 0.0) -> None:
+        # Symmetrical V-chevron following swept wings (like Diable hayle / pandemonium wings)
+        yc = y_center_frac * H
+        dy = slope_dy_frac * W
+        tw = thick_px * SS
+        dx0 = x_start_sym * cx
+        # Right wing (\) and mirrored Left wing (/)
+        sd.polygon([
+            (cx + dx0, yc + dy * x_start_sym), (W + 4, yc + dy),
+            (W + 4, yc + dy + tw), (cx + dx0, yc + dy * x_start_sym + tw),
+        ], fill=255)
+        sd.polygon([
+            (cx - dx0, yc + dy * x_start_sym), (-4, yc + dy),
+            (-4, yc + dy + tw), (cx - dx0, yc + dy * x_start_sym + tw),
+        ], fill=255)
+
+    if name == "ora_enlightenment":
+        # Wide diamond-wing capital: symmetrical swept wing bands hugging the side wing flares + clean horizontal bow collar
+        h_band(0.145, 11.0)
+        h_band(0.175, 4.0)
+        sym_chevron(0.325, 0.30, 12.0, x_start_sym=0.22)
+        sym_chevron(0.365, 0.30, 4.5, x_start_sym=0.26)
+    elif name == "ora_discernment":
+        # Long fleet carrier (Diable Storm style!): clean horizontal twin deck-ID bars on mid-carrier flanks ONLY
+        h_band(0.355, 13.0)
+        h_band(0.392, 5.0)
+        h_band(0.420, 11.0)
+    elif name in ("ora_beatitude", "ora_felicity"):
+        # Long narrow rail cruisers: crisp horizontal twin nose-collar rings + clean unbroken red lower hull
+        h_band(0.165, 10.0)
+        h_band(0.205, 4.5)
+        h_band(0.232, 8.0)
+    elif name == "ora_revelation":
+        # Mid-bulge cruiser: symmetrical forward shoulder chevron following the hull flare + crisp aft horizontal tick
+        sym_chevron(0.235, 0.24, 9.5, x_start_sym=0.10)
+        sym_chevron(0.278, 0.24, 3.8, x_start_sym=0.15)
+        h_band(0.755, 6.0)
+    elif name == "ora_elevation":
+        # Hammerhead T-cruiser: crisp horizontal paired wing bands across the upper hammerhead ONLY
+        h_band(0.185, 11.0)
+        h_band(0.235, 4.5)
+        h_band(0.268, 8.5)
+    elif name in ("ora_harmony", "ora_sanctuary"):
+        # Elongated destroyers: clean horizontal twin shoulder bands (Storm style), leaving the rest solid oxide-red
+        h_band(0.22, 9.0)
+        h_band(0.275, 4.0)
+    elif name == "ora_communion":
+        # Twin-hull carrier: symmetrical horizontal launch-bay framing bands
+        h_band(0.30, 8.5)
+        h_band(0.41, 4.0)
+        h_band(0.62, 6.5)
+    elif name == "ora_grace":
+        # Diamond destroyer: symmetrical 45-deg chevrons strictly parallel to its diamond leading edges (Hayle style!)
+        sym_chevron(0.11, 0.48, 9.5, x_start_sym=0.0)
+        sym_chevron(0.20, 0.48, 4.0, x_start_sym=0.0)
+    elif name in ("ora_ascension", "ora_mirth"):
+        # Wide frigates: clean symmetrical horizontal outer-wing identification bands
+        h_band(0.34, 7.5, 0.0, 0.34)
+        h_band(0.34, 7.5, 0.66, 1.0)
+        h_band(0.48, 3.5, 0.0, 0.32)
+        h_band(0.48, 3.5, 0.68, 1.0)
+    elif name == "ora_bliss":
+        # Narrow frigate: crisp horizontal twin nose collar rings
+        h_band(0.21, 7.5)
+        h_band(0.28, 3.5)
+    else:
+        # 4 Fighters (wisdom, fervor, awareness, allure): crisp symmetrical wingtip / leading-edge collar stripe
+        if name in ("ora_awareness", "ora_allure"):
+            sym_chevron(0.20, 0.34, 4.2, x_start_sym=0.10)
+        else:
+            h_band(0.30, 4.5)
+
+    stripe = np.array(s_img, dtype=np.float32).reshape(h, SS, w, SS).mean(axis=(1, 3)) / 255.0
+    # Break cleanly only at deep armor panel seams (zero blurry halo or speckled noise)
+    seam_break = smoothstep(105.0, 175.0, panel_crop.astype(np.float32))
+    w2 = np.clip(stripe * (0.55 + 0.45 * seam_break), 0.0, 1.0)
+
+    w1 = w1 * (1.0 - w2)
+    w0 = np.clip(1.0 - w1 - w2, 0.0, 1.0)
+    return np.stack([w0, w1, w2], axis=0).astype(np.float32)
+
+
+def gen_scy_aerospace(
+    hull: dict,
+    rng: np.random.Generator,
+    hull_crop: np.ndarray,
+    paintable_crop: np.ndarray,
+    panel_crop: np.ndarray,
+) -> np.ndarray:
+    """Scy Nation (SCY) architectural livery (SCY_lamia / SCY_nemeanLion / SCY_keto / SCY_alecto lineage):
+    ~70% unified sleek cool slate-blue hull, ~25% cohesive hull-conforming light cool-steel carapace/collar zone,
+    ~5% razor-thin precision ochre-gold seam pinstripe hugging that architectural boundary (zero hazard-tape wallpaper)."""
+    h, w = hull_crop.shape
+    W, H = w * SS, h * SS
+    name = hull["name"]
+    ny, nx_sym, edge_dist, in_hull = _hull_anatomy_fields(hull_crop, paintable_crop)
+    p_bool = paintable_crop > 127
+    plates, n_plates = _segment_armor_plates(paintable_crop, panel_crop)
+
+    w0 = np.ones((h, w), dtype=np.float32)   # Unified sleek SCY cool slate-blue
+    w1 = np.zeros((h, w), dtype=np.float32)  # Cohesive light cool-steel architectural carapace / bow collar
+    w2 = np.zeros((h, w), dtype=np.float32)  # Razor-thin (2.5-3.5px) precision SCY ochre-gold edge trim
+
+    # Draw cohesive architectural light-steel mask (channel 1) + precision thin ochre-gold seam pinstripe (channel 2)
+    # directly aligned to each hull's real geometry (wings, launch bay, diamond prow, hammerhead)
+    z_img = Image.new("L", (W, H), 0)
+    zd = ImageDraw.Draw(z_img)
+    cx = W * 0.5
+
+    def h_zone_with_trim(y0_f: float, y1_f: float, trim_top: bool, trim_bot: bool, trim_px: float = 3.2) -> None:
+        y0, y1 = y0_f * H, y1_f * H
+        tw = trim_px * SS
+        zd.rectangle([0, y0, W, y1], fill=1)
+        if trim_top:
+            zd.rectangle([0, y0 - tw, W, y0], fill=2)
+        if trim_bot:
+            zd.rectangle([0, y1, W, y1 + tw], fill=2)
+
+    def chevron_zone_with_trim(y_top_f: float, y_bot_f: float, slope_dy_f: float, trim_px: float = 3.2, trim_top: bool = False, trim_bot: bool = True) -> None:
+        yt, yb = y_top_f * H, y_bot_f * H
+        dy = slope_dy_f * W
+        tw = trim_px * SS
+        zd.polygon([
+            (cx, yt), (W + 4, yt + dy), (W + 4, yb + dy), (cx, yb),
+            (-4, yb + dy), (-4, yt + dy),
+        ], fill=1)
+        if trim_top:
+            zd.polygon([
+                (cx, yt - tw), (W + 4, yt + dy - tw), (W + 4, yt + dy), (cx, yt),
+                (-4, yt + dy), (-4, yt + dy - tw),
+            ], fill=2)
+        if trim_bot:
+            zd.polygon([
+                (cx, yb), (W + 4, yb + dy), (W + 4, yb + dy + tw), (cx, yb + tw),
+                (-4, yb + dy + tw), (-4, yb + dy),
+            ], fill=2)
+
+    if name == "ora_enlightenment":
+        # Broad light-steel wing carapace across the flared diamond mid-wings + razor-thin ochre lower bevel pinstripe (SCY_lamia!)
+        chevron_zone_with_trim(0.28, 0.45, 0.28, trim_px=3.5, trim_top=False, trim_bot=True)
+        # Subtle light-steel bow prow cap
+        h_zone_with_trim(0.0, 0.11, trim_top=False, trim_bot=False)
+    elif name == "ora_discernment":
+        # Clean SCY_keto-inspired light-steel forward launch-bay carapace bounded by ONE crisp 3.5px ochre bulkhead line
+        h_zone_with_trim(0.0, 0.265, trim_top=False, trim_bot=True, trim_px=3.5)
+        # Subtle symmetrical ochre intake tick along the mid-hull flare step
+        zd.rectangle([0, 0.34 * H, W * 0.18, 0.34 * H + 3.2 * SS], fill=2)
+        zd.rectangle([W * 0.82, 0.34 * H, W, 0.34 * H + 3.2 * SS], fill=2)
+    elif name in ("ora_beatitude", "ora_felicity"):
+        # Sleek slate-blue long rails + crisp light-steel forward prow collar edged by a single 3px ochre pinstripe
+        h_zone_with_trim(0.0, 0.23, trim_top=False, trim_bot=True, trim_px=3.2)
+    elif name == "ora_revelation":
+        # Cohesive light-steel mid-bulge carapace framed by razor-thin ochre fore & aft seam pinstripes
+        h_zone_with_trim(0.24, 0.44, trim_top=True, trim_bot=True, trim_px=2.8)
+    elif name == "ora_elevation":
+        # Light-steel hammerhead upper wing carapace edged cleanly along the hammerhead underside by ONE 3.2px ochre line
+        h_zone_with_trim(0.0, 0.31, trim_top=False, trim_bot=True, trim_px=3.2)
+    elif name in ("ora_harmony", "ora_sanctuary"):
+        # Clean light-steel forward bow carapace + crisp 2.8px ochre bulkhead separator
+        h_zone_with_trim(0.0, 0.27, trim_top=False, trim_bot=True, trim_px=2.8)
+    elif name == "ora_communion":
+        # Twin-hull carrier: light-steel inner bay cheeks flanking the hangar + vertical 3px ochre bay-lip pinstripe
+        zd.rectangle([W * 0.16, 0, W * 0.84, H], fill=1)
+        tw = 3.0 * SS
+        zd.rectangle([W * 0.16 - tw, 0, W * 0.16, H], fill=2)
+        zd.rectangle([W * 0.84, 0, W * 0.84 + tw, H], fill=2)
+    elif name == "ora_grace":
+        # Diamond destroyer: light-steel forward diamond prow chevron + crisp 3px ochre bevel line parallel to its wings!
+        chevron_zone_with_trim(-0.08, 0.19, 0.48, trim_px=3.2, trim_top=False, trim_bot=True)
+    elif name in ("ora_ascension", "ora_mirth"):
+        # Wide frigates (SCY_alecto style!): light-steel upper prow brow + neat symmetrical ochre aft intake bars
+        h_zone_with_trim(0.0, 0.30, trim_top=False, trim_bot=False)
+        tw = 3.0 * SS
+        zd.rectangle([0, 0.72 * H, W * 0.30, 0.72 * H + tw], fill=2)
+        zd.rectangle([W * 0.70, 0.72 * H, W, 0.72 * H + tw], fill=2)
+    elif name == "ora_bliss":
+        h_zone_with_trim(0.0, 0.28, trim_top=False, trim_bot=True, trim_px=2.8)
+    else:
+        # 4 Fighters (SCY_alecto style): light-steel forward nose carapace + razor-thin 2px symmetrical ochre collar/intake trim
+        h_zone_with_trim(0.0, 0.34, trim_top=False, trim_bot=True, trim_px=2.0)
+
+    raw_w = labels_to_one_hot_ss(z_img, w, h)
+    w1 = raw_w[1]
+    w2 = raw_w[2]
+
+    # Snap small plate slivers cleanly to their majority steel/slate tone so panel lines act as true architectural borders!
+    if max(h, w) > 60 and n_plates > 0:
+        objs = ndimage.find_objects(plates)
+        total_px = max(int(p_bool.sum()), 1)
+        for pid, sl in enumerate(objs, 1):
+            if sl is None:
+                continue
+            pm = plates[sl] == pid
+            area = int(pm.sum())
+            if 4 <= area <= total_px * 0.035:
+                # Only snap base/light-steel transition; keep the razor-thin ochre trim intact
+                if float(w2[sl][pm].mean()) < 0.08:
+                    dom_light = float(w1[sl][pm].mean()) >= 0.50
+                    w1[sl] = np.where(pm, 1.0 if dom_light else 0.0, w1[sl])
+
+    # Crisp panel-seam break on the razor-thin ochre trim
+    seam_break = smoothstep(105.0, 175.0, panel_crop.astype(np.float32))
+    w2 = np.clip(w2 * (0.55 + 0.45 * seam_break), 0.0, 1.0)
+    w1 = w1 * (1.0 - w2)
+    w0 = np.clip(1.0 - w1 - w2, 0.0, 1.0)
+    return np.stack([w0, w1, w2], axis=0).astype(np.float32)
+
+
 ANATOMY_PATTERN_GENERATORS = {
     "ora_fractal_asym": gen_ora_fractal_asym,
     "obsidian_dazzle": gen_obsidian_dazzle,
@@ -1071,6 +1430,8 @@ ANATOMY_PATTERN_GENERATORS = {
     "solstice_maritime": gen_solstice_maritime,
     "equinox_aggressor": gen_equinox_aggressor,
     "boreal_digital": gen_boreal_digital,
+    "diable_stripe": gen_diable_stripe,
+    "scy_aerospace": gen_scy_aerospace,
 }
 
 PATTERN_GENERATORS = {
@@ -1080,6 +1441,8 @@ PATTERN_GENERATORS = {
     "solstice_maritime": gen_solstice_maritime,
     "equinox_aggressor": gen_equinox_aggressor,
     "boreal_digital": gen_boreal_digital,
+    "diable_stripe": gen_diable_stripe,
+    "scy_aerospace": gen_scy_aerospace,
     "solid_weathered": gen_solid_weathered,
 }
 
@@ -1253,6 +1616,7 @@ def composite_ora_weathered(
     lights_rgb: tuple[int, int, int] | None = None,
     weather_seed: int = 101,
     panel_opacity: float = 0.56,
+    line_border_boost: float = 0.0,
     highlight_opacity: float = 0.35,
     deck_target_lum: float = 52.0,
 ) -> np.ndarray:
@@ -1336,10 +1700,27 @@ def composite_ora_weathered(
     pat_shaded = pat_shaded + dark_ambient * shadow_t * 0.45
 
     panel_f = panel_l.astype(np.float32) / 255.0
-    panel_blur = ndimage.gaussian_filter(panel_f, sigma=1.25)
-    grime_mul = 1.0 - 0.11 * (1.0 - panel_blur)
-    eff_panel_op = np.clip(panel_opacity + 0.12 * light_paint[..., 0], 0.0, 0.88)
-    pat_lined = pat_shaded * ((1.0 - eff_panel_op * (1.0 - panel_f)) * grime_mul)[..., None]
+    if line_border_boost > 0.0:
+        # Crisp 1px machined panel-line grooves + tight 1px silhouette edge border (NO sticker halo around paint zones!)
+        panel_blur = ndimage.gaussian_filter(panel_f, sigma=0.75)
+        grime_mul = 1.0 - (0.10 + 0.06 * line_border_boost) * (1.0 - panel_blur)
+        seam_depth = np.power(np.clip(1.0 - panel_f, 0.0, 1.0), 0.82)
+        eff_panel_op = np.clip(panel_opacity + 0.10 * light_paint[..., 0], 0.0, 0.90)
+        seam_mul = (1.0 - eff_panel_op * seam_depth) * grime_mul
+
+        # Tight 1px crisp dark machined edge hugging outer hull silhouette & unpainted spine boundary
+        hull_ed = ndimage.distance_transform_edt(hull_mask > 127).astype(np.float32)
+        unp_ed = ndimage.distance_transform_edt((hull_mask > 127) & (unpainted_mask > 127)).astype(np.float32)
+        outer_rim = (1.0 - smoothstep(0.6, 1.55, hull_ed)) * (0.36 * line_border_boost)
+        spine_rim = (1.0 - smoothstep(0.6, 1.45, unp_ed)) * (0.22 * line_border_boost)
+
+        border_mul = np.clip(1.0 - np.maximum(outer_rim, spine_rim), 0.60, 1.0)
+        pat_lined = pat_shaded * (seam_mul * border_mul)[..., None]
+    else:
+        panel_blur = ndimage.gaussian_filter(panel_f, sigma=1.25)
+        grime_mul = 1.0 - 0.11 * (1.0 - panel_blur)
+        eff_panel_op = np.clip(panel_opacity + 0.12 * light_paint[..., 0], 0.0, 0.88)
+        pat_lined = pat_shaded * ((1.0 - eff_panel_op * (1.0 - panel_f)) * grime_mul)[..., None]
 
     # Bevel-preserve v2 + crisp cool metallic specular rim & subtle exposed-ridge scuffing
     hi_raw = (highlight_l.astype(np.float32) / 255.0)[..., None]
@@ -1580,6 +1961,7 @@ def recolor_ora_weapons(
     out_weapons_dir: Path,
     accent_override: tuple[int, int, int] | None = None,
     crown_override: tuple[int, int, int] | None = None,
+    border_boost_override: float | None = None,
 ) -> int:
     prof = WEAPON_PROFILES[profile_name]
     out_weapons_dir.mkdir(parents=True, exist_ok=True)
@@ -1592,6 +1974,7 @@ def recolor_ora_weapons(
     t_crown = np.array(crown_val, dtype=np.float32).reshape(1, 1, 3) if crown_val is not None else None
     t_base = np.array(prof["base"], dtype=np.float32).reshape(1, 1, 3)
     rim_str = float(prof["rim_strength"])
+    border_boost = float(prof.get("border_boost", 0.0)) if border_boost_override is None else float(border_boost_override)
 
     count = 0
     for wp in sorted(gf_w.glob("*.png")):
@@ -1643,7 +2026,20 @@ def recolor_ora_weapons(
 
         out = gf_arr.copy()
         wm3 = wmask[..., None]
-        out[..., :3] = np.clip(np.rint(base_weapon_rgb * (1.0 - wm3) + recolored * wm3), 0, 255).astype(np.uint8)
+        final_rgb = base_weapon_rgb * (1.0 - wm3) + recolored * wm3
+        if border_boost > 0.0:
+            # Deepen dark weapon panel seams & add crisp 1px outer turret border without touching glowing cores
+            groove = (1.0 - smoothstep(0.45, 0.78, ratio)) * (0.34 * border_boost)
+            w_ed = ndimage.distance_transform_edt(gf_arr[..., 3] > 20).astype(np.float32)
+            w_rim = (1.0 - smoothstep(0.8, 1.8, w_ed)) * (0.42 * border_boost)
+            if t_acc is not None and not is_under:
+                gxt, gyt = np.abs(np.gradient(trim_w))
+                t_edge = np.clip(np.hypot(gxt, gyt) * 1.4, 0.0, 1.0) * (0.28 * border_boost)
+            else:
+                t_edge = 0.0
+            w_border = (1.0 - np.maximum(np.maximum(groove, w_rim), t_edge) * (1.0 - core_protect))[..., None]
+            final_rgb = np.clip(final_rgb * w_border, 0.0, 255.0)
+        out[..., :3] = np.clip(np.rint(final_rgb), 0, 255).astype(np.uint8)
         out[out[..., 3] == 0, :3] = 0
         Image.fromarray(out, mode="RGBA").save(out_weapons_dir / wp.name)
         count += 1
@@ -1722,31 +2118,41 @@ def parse_rgb(text: str) -> tuple[int, int, int]:
     return (parts[0], parts[1], parts[2])
 
 
+def _load_centered_sprite(path: Path, scale: float = 1.0, bg_rgb: tuple[int, int, int] = (18, 22, 30)) -> tuple[Image.Image, tuple[int, int]]:
+    """Load RGBA sprite cropped to its visible alpha bbox for centered preview sheets (does not modify source files)."""
+    im = Image.open(path).convert("RGBA")
+    orig_sz = im.size
+    bbox = im.getbbox()
+    if bbox:
+        im = im.crop(bbox)
+    bg = Image.new("RGBA", im.size, (*bg_rgb, 255))
+    rgb = Image.alpha_composite(bg, im).convert("RGB")
+    if scale != 1.0:
+        nw, nh = max(1, int(round(rgb.width * scale))), max(1, int(round(rgb.height * scale)))
+        rgb = rgb.resize((nw, nh), Image.NEAREST)
+    return rgb, orig_sz
+
+
 def build_all_installed_comparison(out_path: Path) -> None:
-    """Render side-by-side comparison of every installed ORA paintjob (ships + 3x weapons)."""
+    """Render visually centered side-by-side comparison of every installed ORA paintjob (ships + 3x weapons)."""
     pjs = sorted(d.name for d in PJ_GRAPHICS.iterdir() if d.is_dir() and (d / "ships").is_dir() and (d / "weapons").is_dir())
     rows = [
-        ("ora_enlightenment.png", "ships", 1),
-        ("ora_beatitude.png", "ships", 1),
-        ("ora_communion.png", "ships", 2),
-        ("ora_grace.png", "ships", 2),
-        ("ora_callingT.png", "weapons", 3),
-        ("ora_incantationT.png", "weapons", 3),
-        ("ora_invocationT.png", "weapons", 3),
-        ("ora_sempiternalT.png", "weapons", 3),
+        ("ora_enlightenment.png", "ships", 1.0),
+        ("ora_discernment.png", "ships", 1.0),
+        ("ora_beatitude.png", "ships", 1.0),
+        ("ora_communion.png", "ships", 2.0),
+        ("ora_grace.png", "ships", 2.0),
+        ("ora_awareness.png", "ships", 3.0),
+        ("ora_callingT.png", "weapons", 3.0),
+        ("ora_incantationT.png", "weapons", 3.0),
+        ("ora_invocationT.png", "weapons", 3.0),
+        ("ora_sempiternalH.png", "weapons", 3.0),
     ]
     pad, header_h, label_w, cell_w = 14, 42, 146, 260
     row_imgs, row_h = [], []
     for fn, sub, sc in rows:
-        loaded = []
-        for name in pjs:
-            im = Image.open(PJ_GRAPHICS / name / sub / fn).convert("RGBA")
-            bg = Image.new("RGBA", im.size, (20, 24, 32, 255))
-            c = Image.alpha_composite(bg, im).convert("RGB")
-            if sc > 1:
-                c = c.resize((c.width * sc, c.height * sc), Image.NEAREST)
-            loaded.append(c)
-        row_imgs.append((f"{fn}\n({sc}x)", loaded))
+        loaded = [_load_centered_sprite(PJ_GRAPHICS / name / sub / fn, sc, (20, 24, 32))[0] for name in pjs]
+        row_imgs.append((f"{fn}\n({sc:g}x)", loaded))
         row_h.append(max(c.height for c in loaded) + pad)
 
     canvas = Image.new("RGB", (label_w + len(pjs) * cell_w + pad, header_h + sum(row_h) + pad), (18, 22, 30))
@@ -1763,6 +2169,123 @@ def build_all_installed_comparison(out_path: Path) -> None:
     canvas.save(out_path)
 
 
+def build_full_catalog_sheets(pkg_dirs: list[tuple[str, Path]], out_dir: Path) -> tuple[Path, Path]:
+    """Render full-roster showcase sheets (all 17 ships/fighters by class + all 25 weapons at 3x) for built packages."""
+    bg = (16, 20, 28)
+    font = ImageFont.load_default()
+    pad, gap, sub_h, sec_h = 16, 14, 22, 30
+    names_lbl = " | ".join(pid for pid, _ in pkg_dirs)
+
+    ship_groups = [
+        ("CAPITALS (1x)", 1.0, ["ora_enlightenment", "ora_discernment"]),
+        ("CRUISERS (1x)", 1.0, ["ora_beatitude", "ora_felicity", "ora_revelation", "ora_elevation"]),
+        ("DESTROYERS (1.5x)", 1.5, ["ora_harmony", "ora_sanctuary", "ora_communion", "ora_grace"]),
+        ("FRIGATES (2x)", 2.0, ["ora_ascension", "ora_mirth", "ora_bliss"]),
+        ("FIGHTERS (3x)", 3.0, ["ora_wisdom", "ora_fervor", "ora_awareness", "ora_allure"]),
+    ]
+    sections, max_row_w, total_h = [], 0, 56
+    for sec_title, sc, hnames in ship_groups:
+        cards, max_sh = [], 0
+        for hn in hnames:
+            loaded = [_load_centered_sprite(pdir / "ships" / f"{hn}.png", sc, bg) for _, pdir in pkg_dirs]
+            imgs = [it[0] for it in loaded]
+            orig_sz = loaded[0][1]
+            pair_w = sum(im.width for im in imgs) + 12 * max(len(imgs) - 1, 0)
+            cw = max(pair_w + 24, 150)
+            max_sh = max(max_sh, *(im.height for im in imgs))
+            cards.append((hn.replace("ora_", ""), orig_sz, imgs, cw))
+        row_w = pad * 2 + sum(c[3] for c in cards) + gap * (len(cards) - 1)
+        max_row_w = max(max_row_w, row_w)
+        row_h = sec_h + max_sh + sub_h + 20
+        sections.append((sec_title, cards, max_sh, row_h))
+        total_h += row_h + 14
+
+    canvas_s = Image.new("RGB", (max_row_w, total_h + 10), bg)
+    draw_s = ImageDraw.Draw(canvas_s)
+    draw_s.text((pad, 14), f"ALL 17 ORA SHIPS & FIGHTERS  —  {names_lbl}", fill=(238, 244, 255), font=font)
+    draw_s.line([(pad, 36), (max_row_w - pad, 36)], fill=(46, 56, 74))
+    y = 46
+    for sec_title, cards, max_sh, row_h in sections:
+        draw_s.rectangle([pad, y, max_row_w - pad, y + 22], fill=(28, 34, 48))
+        draw_s.text((pad + 8, y + 5), sec_title, fill=(195, 215, 240), font=font)
+        cy, x = y + sec_h, pad
+        for label, sz, imgs, cw in cards:
+            box_h = max_sh + sub_h + 12
+            draw_s.rectangle([x, cy, x + cw, cy + box_h], outline=(42, 50, 66), fill=(20, 24, 34))
+            pair_w = sum(im.width for im in imgs) + 12 * max(len(imgs) - 1, 0)
+            px = x + (cw - pair_w) // 2
+            for idx, im in enumerate(imgs):
+                canvas_s.paste(im, (px, cy + 6 + (max_sh - im.height) // 2))
+                if idx + 1 < len(imgs):
+                    draw_s.line([(px + im.width + 6, cy + 8), (px + im.width + 6, cy + max_sh + 4)], fill=(36, 44, 58))
+                px += im.width + 12
+            draw_s.text((x + 8, cy + max_sh + 10), f"{label} ({sz[0]}x{sz[1]})", fill=(210, 218, 232), font=font)
+            x += cw + gap
+        y += row_h + 14
+    ships_out = out_dir / "catalog_all_ships_fighters.png"
+    canvas_s.save(ships_out)
+
+    weapon_groups = [
+        ("LARGE WEAPONS — Turrets, Hardpoints & Under-Rings (3x)", [
+            "ora_callingT", "ora_callingH", "ora_incantationT", "ora_incantationH", "ora_invocationT",
+            "ora_invocationH", "ora_sempiternalT", "ora_sempiternalTB", "ora_sempiternalH", "ora_sempiternalHB",
+        ]),
+        ("MEDIUM WEAPONS — Turrets & Hardpoints (3x)", [
+            "ora_animusT", "ora_animusH", "ora_echoesT", "ora_echoesH",
+            "ora_eschewalT", "ora_eschewalH", "ora_prayerT", "ora_prayerH",
+        ]),
+        ("SMALL & FIGHTER WEAPONS — Turrets & Hardpoints (3x)", [
+            "ora_choirT", "ora_choirH", "ora_litanyT", "ora_litanyH",
+            "ora_recitalT", "ora_recitalH", "ora_eschewalF",
+        ]),
+    ]
+    cols = 5 if len(pkg_dirs) <= 2 else 3
+    cell_w = max(165 * len(pkg_dirs), 200)
+    w_sections, w_total_h = [], 56
+    for sec_title, wnames in weapon_groups:
+        rows_sec = []
+        for i in range(0, len(wnames), cols):
+            chunk = wnames[i:i + cols]
+            items, mh = [], 0
+            for wn in chunk:
+                loaded = [_load_centered_sprite(pdir / "weapons" / f"{wn}.png", 3.0, bg) for _, pdir in pkg_dirs]
+                imgs = [it[0] for it in loaded]
+                mh = max(mh, *(im.height for im in imgs))
+                items.append((wn.replace("ora_", ""), loaded[0][1], imgs))
+            rows_sec.append((items, mh))
+        w_sections.append((sec_title, rows_sec))
+        w_total_h += 30 + sum(mh + 38 for _, mh in rows_sec) + 8
+
+    w_canvas_w = pad * 2 + cols * cell_w + gap * (cols - 1)
+    canvas_w = Image.new("RGB", (w_canvas_w, w_total_h + 10), bg)
+    draw_w = ImageDraw.Draw(canvas_w)
+    draw_w.text((pad, 14), f"ALL 25 ORA WEAPONS (3x Zoom)  —  {names_lbl}", fill=(238, 244, 255), font=font)
+    draw_w.line([(pad, 36), (w_canvas_w - pad, 36)], fill=(46, 56, 74))
+    y = 46
+    for sec_title, rows_sec in w_sections:
+        draw_w.rectangle([pad, y, w_canvas_w - pad, y + 22], fill=(28, 34, 48))
+        draw_w.text((pad + 8, y + 5), sec_title, fill=(195, 215, 240), font=font)
+        y += 30
+        for items, mh in rows_sec:
+            box_h = mh + 28
+            for ci, (label, sz, imgs) in enumerate(items):
+                x = pad + ci * (cell_w + gap)
+                draw_w.rectangle([x, y, x + cell_w, y + box_h], outline=(42, 50, 66), fill=(20, 24, 34))
+                pair_w = sum(im.width for im in imgs) + 16 * max(len(imgs) - 1, 0)
+                px = x + (cell_w - pair_w) // 2
+                for idx, im in enumerate(imgs):
+                    canvas_w.paste(im, (px, y + 6 + (mh - im.height) // 2))
+                    if idx + 1 < len(imgs):
+                        draw_w.line([(px + im.width + 8, y + 8), (px + im.width + 8, y + mh + 4)], fill=(36, 44, 58))
+                    px += im.width + 16
+                draw_w.text((x + 8, y + mh + 10), f"{label} ({sz[0]}x{sz[1]})", fill=(210, 218, 232), font=font)
+            y += box_h + 10
+        y += 8
+    weapons_out = out_dir / "catalog_all_weapons.png"
+    canvas_w.save(weapons_out)
+    return ships_out, weapons_out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="ORA Quick Paintjob Pipeline (requires artist-provided templates/).")
     parser.add_argument("--packages", nargs="+", help="Built-in or preset package IDs to build.")
@@ -1774,13 +2297,19 @@ def main() -> None:
     parser.add_argument("--pattern", choices=[*PATTERN_GENERATORS.keys(), "greenfractal_recolor"], default="ora_fractal_asym")
     parser.add_argument("--colors", nargs=3, type=parse_rgb, metavar=("BASE", "SECONDARY", "ACCENT"), help="3 RGB colors (e.g. 38,68,112 126,132,140 28,32,42).")
     parser.add_argument("--stencil-rgb", type=parse_rgb, default=None, help="Optional unified stencil RGB (e.g. 200,178,96).")
+    parser.add_argument("--lights-rgb", type=parse_rgb, default=None, help="Optional running/deck light retint RGB (e.g. 107,212,228).")
     parser.add_argument("--weapon-accent-rgb", type=parse_rgb, default=None, help="Optional custom weapon outer-cheek RGB.")
     parser.add_argument("--weapon-profile", choices=["auto", *WEAPON_PROFILES.keys()], default="auto")
+    parser.add_argument("--panel-opacity", type=float, default=None, help="Override hull panel-seam Multiply opacity (default 0.56; 0.74 for crisp machined borders).")
+    parser.add_argument("--line-border-boost", type=float, default=None, help="Override hull 1px dark silhouette/seam border boost (0.0=off, 0.65=crisp).")
+    parser.add_argument("--highlight-opacity", type=float, default=None, help="Override hull bevel highlight opacity (default 0.35; 0.42 for crisp metal ridges).")
+    parser.add_argument("--weapon-border-boost", type=float, default=None, help="Override weapon groove/outline border boost (0.0=off, 0.24=crisp).")
     parser.add_argument("--seed", type=int, default=108)
     parser.add_argument("--deck-target-lum", type=float, default=52.0)
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--install", action="store_true", help="Install into graphics/ORA/paintjobs/ and data/config/paintjobs/.")
     parser.add_argument("--compare", action="store_true", help="Render comparison sheet of all installed ORA paintjobs.")
+    parser.add_argument("--full-catalog", action="store_true", help="Render full 17-ship/fighter + 25-weapon catalog sheets for the built packages.")
     args = parser.parse_args()
 
     registry = dict(PACKAGES)
@@ -1800,7 +2329,8 @@ def main() -> None:
             if pcfg.get("weapon_crown_rgb") is not None:
                 pcfg["weapon_crown_rgb"] = tuple(pcfg["weapon_crown_rgb"])
             registry[pid] = pcfg
-            selected.append(pid)
+            if not args.packages:
+                selected.append(pid)
 
     if args.custom_id:
         if not args.colors:
@@ -1812,6 +2342,7 @@ def main() -> None:
             "seed_offset": 0,
             "palette": {"base": args.colors[0], "dark": args.colors[1], "accent": args.colors[2]},
             "stencil_rgb": args.stencil_rgb,
+            "lights_rgb": args.lights_rgb,
             "weapon_profile": "grey_steel" if args.weapon_profile == "auto" else args.weapon_profile,
             "weapon_accent_rgb": args.weapon_accent_rgb or args.colors[0],
         }
@@ -1839,6 +2370,7 @@ def main() -> None:
     hulls = identify_hulls(hull_mask)
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
+    built_dirs: list[tuple[str, Path]] = []
     for pid in selected:
         cfg = registry[pid]
         base_rgba = np.array(Image.open(TEMPLATES_DIR / BASE_TEMPLATE_FILES[cfg["base_template"]]).convert("RGBA"))
@@ -1856,6 +2388,10 @@ def main() -> None:
             unpainted_mask=unp_mask,
             panel_l=panel_l,
         )
+        eff_panel_op = float(cfg.get("panel_opacity", 0.56)) if args.panel_opacity is None else float(args.panel_opacity)
+        eff_border = float(cfg.get("line_border_boost", 0.0)) if args.line_border_boost is None else float(args.line_border_boost)
+        eff_hi_op = float(cfg.get("highlight_opacity", 0.35)) if args.highlight_opacity is None else float(args.highlight_opacity)
+        eff_lights = args.lights_rgb if args.lights_rgb is not None else cfg.get("lights_rgb")
         comp = composite_ora_weathered(
             base_rgba=base_rgba,
             hull_mask=hull_mask,
@@ -1868,8 +2404,11 @@ def main() -> None:
             hulls=hulls,
             decal_ref_rgb=decal_ref_rgb,
             stencil_rgb=cfg.get("stencil_rgb"),
-            lights_rgb=cfg.get("lights_rgb"),
+            lights_rgb=eff_lights,
             weather_seed=args.seed + seed_off,
+            panel_opacity=eff_panel_op,
+            line_border_boost=eff_border,
+            highlight_opacity=eff_hi_op,
             deck_target_lum=args.deck_target_lum,
         )
         Image.fromarray(comp, mode="RGBA").save(pkg_dir / f"{pid}_sheet.png")
@@ -1882,12 +2421,24 @@ def main() -> None:
         wprof = cfg.get("weapon_profile", "grey_steel") if args.weapon_profile == "auto" else args.weapon_profile
         wacc = args.weapon_accent_rgb or cfg.get("weapon_accent_rgb")
         wcrown = cfg.get("weapon_crown_rgb")
-        n_wpn = recolor_ora_weapons(wprof, pkg_dir / "weapons", accent_override=wacc, crown_override=wcrown)
+        wborder = args.weapon_border_boost if args.weapon_border_boost is not None else cfg.get("weapon_border_boost")
+        n_wpn = recolor_ora_weapons(
+            wprof,
+            pkg_dir / "weapons",
+            accent_override=wacc,
+            crown_override=wcrown,
+            border_boost_override=wborder,
+        )
         write_paintjob_configs(pid, cfg, pkg_dir)
+        built_dirs.append((pid, pkg_dir))
         print(f"Built {pid} -> {pkg_dir} (17 ships IoU min={min_iou:.4f} mean={mean_iou:.4f}, {n_wpn} weapons [{wprof}])")
 
         if args.install:
             install_package(pid, pkg_dir)
+
+    if args.full_catalog and built_dirs:
+        s_out, w_out = build_full_catalog_sheets(built_dirs, args.out_dir)
+        print(f"Saved full catalog sheets: {s_out} & {w_out}")
 
     if args.compare:
         cmp_path = args.out_dir / "compare_all_ora_paintjobs.png"
