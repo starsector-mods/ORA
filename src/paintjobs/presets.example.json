@@ -1,0 +1,30 @@
+{
+  "CobaltShard": {
+    "display_name": "Cobalt Shard",
+    "base_template": "blue",
+    "pattern": "ora_fractal_asym",
+    "seed_offset": 131,
+    "palette": {
+      "base": [38, 68, 112],
+      "dark": [124, 128, 136],
+      "accent": [26, 30, 40]
+    },
+    "stencil_rgb": [210, 192, 118],
+    "weapon_profile": "grey_steel",
+    "weapon_accent_rgb": [46, 82, 132]
+  },
+  "ObsidianGold": {
+    "display_name": "Obsidian Gold",
+    "base_template": "black",
+    "pattern": "obsidian_dazzle",
+    "seed_offset": 211,
+    "palette": {
+      "base": [30, 32, 38],
+      "dark": [132, 102, 42],
+      "accent": [186, 148, 62]
+    },
+    "stencil_rgb": [212, 210, 216],
+    "weapon_profile": "obsidian_steel",
+    "weapon_accent_rgb": [158, 124, 52]
+  }
+}

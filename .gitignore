@@ -1,4 +1,6 @@
 *.class
+__pycache__/
+*.pyc
 .idea/
 *.iml
 bin/
