@@ -1,37 +1,39 @@
 {
-  "displayName": "Combat",
-  "fluxCapacitors": 4,
-  "fluxVents": 10,
-  "goalVariant": true,
-  "hullId": "ora_ascension",
-  "hullMods": [
-    "hardenedshieldemitter"
-  ],
-  "permaMods": [],
-  "sMods": [],
-  "variantId": "ora_ascension_combat",
-  "weaponGroups": [
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0001": "pulselaser"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0003": "ora_litany",
-        "WS0004": "ora_litany"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0002": "ora_echoes"
-      }
-    }
-  ]
+    "displayName": "Combat",
+    "fluxCapacitors": 0,
+    "fluxVents": 9,
+    "goalVariant": true,
+    "hullId": "ora_ascension",
+    "hullMods": [
+        "fluxdistributor",
+        "stabilizedshieldemitter"
+    ],
+    "permaMods": [],
+    "quality": 0.5,
+    "variantId": "ora_ascension_combat",
+    "weaponGroups": [
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "ora_eschewal"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0003": "ora_litany",
+                "WS0004": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0002": "ora_echoes"
+            }
+        }
+    ],
+    "wings": []
 }

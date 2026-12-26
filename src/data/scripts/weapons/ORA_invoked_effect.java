@@ -5,6 +5,7 @@ import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamagingProjectileAPI;
 import com.fs.starfarer.api.combat.OnHitEffectPlugin;
 import com.fs.starfarer.api.combat.ShipAPI;
+import com.fs.starfarer.api.combat.ShipAPI.HullSize;
 import com.fs.starfarer.api.combat.listeners.ApplyDamageResultAPI;
 import java.awt.Color;
 import org.lazywizard.lazylib.MathUtils;
@@ -35,7 +36,20 @@ public class ORA_invoked_effect implements OnHitEffectPlugin {
             mult *= projectile.getSource().getMutableStats().getEnergyWeaponDamageMult().getModifiedValue();
         }
 
-        float scaleFactor = Math.max(MIN_HIT_SCALE, 1f - (baseSlow * mult));
+        // Scale velocity dampening by target hull size so slow capitals aren't crippled harder than frigates
+        float sizeMult = 1.0f;
+        if (target instanceof ShipAPI) {
+            HullSize size = ((ShipAPI) target).getHullSize();
+            if (size == HullSize.DESTROYER) {
+                sizeMult = 0.90f;
+            } else if (size == HullSize.CRUISER) {
+                sizeMult = 0.72f;
+            } else if (size == HullSize.CAPITAL_SHIP) {
+                sizeMult = 0.50f;
+            }
+        }
+
+        float scaleFactor = Math.max(MIN_HIT_SCALE, 1f - (baseSlow * mult * sizeMult));
         Vector2f vel = target.getVelocity();
         float currSpeed = vel.length();
         if (currSpeed > 0.01f) {

@@ -1,58 +1,55 @@
 {
-  "displayName": "Beamer",
-  "fluxCapacitors": 14,
-  "fluxVents": 30,
-  "goalVariant": true,
-  "hullId": "ora_revelation",
-  "hullMods": [
-    "targetingunit",
-    "advancedoptics"
-  ],
-  "permaMods": [],
-  "sMods": [],
-  "variantId": "ora_revelation_beamer",
-  "weaponGroups": [
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0001": "tachyonlance"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0002": "gravitonbeam",
-        "WS0003": "ionbeam",
-        "WS0004": "gravitonbeam"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0007": "taclaser",
-        "WS0009": "taclaser"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0008": "taclaser",
-        "WS0010": "taclaser"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0005": "lrpdlaser",
-        "WS0006": "lrpdlaser",
-        "WS0011": "lrpdlaser",
-        "WS0012": "lrpdlaser"
-      }
-    }
-  ]
+    "displayName": "Pressure",
+    "fluxCapacitors": 13,
+    "fluxVents": 30,
+    "goalVariant": true,
+    "hullId": "ora_revelation",
+    "hullMods": [
+        "targetingunit",
+        "magazines",
+        "hardenedshieldemitter",
+        "stabilizedshieldemitter"
+    ],
+    "permaMods": [],
+    "quality": 0.5,
+    "variantId": "ora_revelation_beamer",
+    "weaponGroups": [
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "autopulse"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0002": "ora_eschewal",
+                "WS0003": "ora_eschewal",
+                "WS0004": "ora_eschewal"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0007": "breach",
+                "WS0008": "breach",
+                "WS0009": "breach",
+                "WS0010": "breach"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0005": "ora_choir",
+                "WS0006": "ora_choir",
+                "WS0011": "ora_choir",
+                "WS0012": "ora_choir"
+            }
+        }
+    ],
+    "wings": []
 }

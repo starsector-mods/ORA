@@ -98,6 +98,6 @@ public class ORA_gen implements SectorGeneratorPlugin {
         ora.setRelationship("oculus", RepLevel.NEUTRAL);
         ora.setRelationship("nomads", RepLevel.NEUTRAL);
         ora.setRelationship("thulelegacy", RepLevel.NEUTRAL);
-        ora.setRelationship("infected", RepLevel.NEUTRAL);   
+        ora.setRelationship("infected", -0.75f);   
     }
 }

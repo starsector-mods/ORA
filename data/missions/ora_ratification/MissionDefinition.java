@@ -1,9 +1,13 @@
 package data.missions.ora_ratification;
 
-import com.fs.starfarer.api.campaign.CargoAPI;
+import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.characters.FullName;
+import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.fleet.FleetGoal;
-//import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.fleet.FleetMemberType;
+import com.fs.starfarer.api.impl.campaign.ids.Personalities;
+import com.fs.starfarer.api.impl.campaign.ids.Skills;
 import com.fs.starfarer.api.mission.FleetSide;
 import com.fs.starfarer.api.mission.MissionDefinitionAPI;
 import com.fs.starfarer.api.mission.MissionDefinitionPlugin;
@@ -33,14 +37,62 @@ public class MissionDefinition implements MissionDefinitionPlugin {
 		// Set up the player's fleet.  Variant names come from the
 		// files in data/variants and data/variants/fighters
                 
-                api.addToFleet(FleetSide.PLAYER, "ora_enlightenment_artillery", FleetMemberType.SHIP, "ANS Illumination", true);
+                FleetMemberAPI flagship = api.addToFleet(FleetSide.PLAYER, "ora_enlightenment_artillery", FleetMemberType.SHIP, "ANS Illumination", true);
+                flagship.setCaptain(createOfficer(
+                    "Sera", "Vane", FullName.Gender.FEMALE,
+                    "graphics/ORA/portraits/ora_female1.png",
+                    Personalities.STEADY, 5,
+                    new String[] {
+                        Skills.HELMSMANSHIP,
+                        Skills.ORDNANCE_EXPERTISE,
+                        Skills.FIELD_MODULATION,
+                        Skills.SYSTEMS_EXPERTISE,
+                        Skills.GUNNERY_IMPLANTS
+                    },
+                    new int[] {2, 1, 1, 1, 1}
+                ));
                 
-                api.addToFleet(FleetSide.PLAYER, "ora_beatitude_artillery", FleetMemberType.SHIP, false); 
+                FleetMemberAPI beatitudeLead = api.addToFleet(FleetSide.PLAYER, "ora_beatitude_artillery", FleetMemberType.SHIP, false);
+                beatitudeLead.setCaptain(createOfficer(
+                    "Orin", "Kael", FullName.Gender.MALE,
+                    "graphics/ORA/portraits/ora_male1.png",
+                    Personalities.STEADY, 4,
+                    new String[] {
+                        Skills.FIELD_MODULATION,
+                        Skills.ORDNANCE_EXPERTISE,
+                        Skills.HELMSMANSHIP,
+                        Skills.GUNNERY_IMPLANTS
+                    },
+                    new int[] {1, 1, 1, 1}
+                ));
                 api.addToFleet(FleetSide.PLAYER, "ora_beatitude_artillery", FleetMemberType.SHIP, false); 
                 api.addToFleet(FleetSide.PLAYER, "ora_beatitude_artillery", FleetMemberType.SHIP, false);   
-                api.addToFleet(FleetSide.PLAYER, "ora_revelation_artillery", FleetMemberType.SHIP, false);              
+                FleetMemberAPI revelationLead = api.addToFleet(FleetSide.PLAYER, "ora_revelation_artillery", FleetMemberType.SHIP, false);
+                revelationLead.setCaptain(createOfficer(
+                    "Lyra", "Dorn", FullName.Gender.FEMALE,
+                    "graphics/ORA/portraits/ora_female2.png",
+                    Personalities.STEADY, 4,
+                    new String[] {
+                        Skills.SYSTEMS_EXPERTISE,
+                        Skills.FIELD_MODULATION,
+                        Skills.ORDNANCE_EXPERTISE,
+                        Skills.HELMSMANSHIP
+                    },
+                    new int[] {1, 1, 1, 1}
+                ));
                 
-                api.addToFleet(FleetSide.PLAYER, "ora_harmony_blaster", FleetMemberType.SHIP, false);
+                FleetMemberAPI harmonyLead = api.addToFleet(FleetSide.PLAYER, "ora_harmony_blaster", FleetMemberType.SHIP, false);
+                harmonyLead.setCaptain(createOfficer(
+                    "Taren", "Mire", FullName.Gender.MALE,
+                    "graphics/ORA/portraits/ora_male2.png",
+                    Personalities.AGGRESSIVE, 3,
+                    new String[] {
+                        Skills.ENERGY_WEAPON_MASTERY,
+                        Skills.FIELD_MODULATION,
+                        Skills.HELMSMANSHIP
+                    },
+                    new int[] {1, 1, 1}
+                ));
                 api.addToFleet(FleetSide.PLAYER, "ora_harmony_blaster", FleetMemberType.SHIP, false);
                 api.addToFleet(FleetSide.PLAYER, "ora_sanctuary_blaster", FleetMemberType.SHIP, false);
                 api.addToFleet(FleetSide.PLAYER, "ora_sanctuary_blaster", FleetMemberType.SHIP, false);
@@ -50,7 +102,6 @@ public class MissionDefinition implements MissionDefinitionPlugin {
                 api.addToFleet(FleetSide.PLAYER, "ora_bliss_support", FleetMemberType.SHIP, false);
                 api.addToFleet(FleetSide.PLAYER, "ora_bliss_support", FleetMemberType.SHIP, false);                
                 
-//                api.addToFleet(FleetSide.PLAYER, "ora_felicity_support", FleetMemberType.SHIP, false);
                 api.addToFleet(FleetSide.PLAYER, "ora_communion_support", FleetMemberType.SHIP, false); 
                 
                 
@@ -58,20 +109,65 @@ public class MissionDefinition implements MissionDefinitionPlugin {
 			
 		// Set up the enemy fleet.
                 
-		api.addToFleet(FleetSide.ENEMY, "onslaught_Elite", FleetMemberType.SHIP, false);
+		FleetMemberAPI enemyOnslaught = api.addToFleet(FleetSide.ENEMY, "onslaught_Elite", FleetMemberType.SHIP, false);
+		enemyOnslaught.setCaptain(createOfficer(
+			"Marcus", "Harrow", FullName.Gender.MALE,
+			"graphics/portraits/portrait_hegemony01.png",
+			Personalities.AGGRESSIVE, 5,
+			new String[] {
+				Skills.BALLISTIC_MASTERY,
+				Skills.IMPACT_MITIGATION,
+				Skills.POLARIZED_ARMOR,
+				Skills.HELMSMANSHIP,
+				Skills.TARGET_ANALYSIS
+			},
+			new int[] {2, 1, 1, 1, 1}
+		));
                 
-		api.addToFleet(FleetSide.ENEMY, "dominator_Assault", FleetMemberType.SHIP, false);
+		FleetMemberAPI enemyDominator = api.addToFleet(FleetSide.ENEMY, "dominator_Assault", FleetMemberType.SHIP, false);
+		enemyDominator.setCaptain(createOfficer(
+			"Garrick", "Stahl", FullName.Gender.MALE,
+			"graphics/portraits/portrait_hegemony03.png",
+			Personalities.AGGRESSIVE, 4,
+			new String[] {
+				Skills.BALLISTIC_MASTERY,
+				Skills.IMPACT_MITIGATION,
+				Skills.POLARIZED_ARMOR,
+				Skills.ORDNANCE_EXPERTISE
+			},
+			new int[] {1, 1, 1, 1}
+		));
                 
-		api.addToFleet(FleetSide.ENEMY, "eagle_Assault", FleetMemberType.SHIP, false);   
-		api.addToFleet(FleetSide.ENEMY, "falcon_Attack", FleetMemberType.SHIP, false);   
+		FleetMemberAPI enemyEagle = api.addToFleet(FleetSide.ENEMY, "eagle_Assault", FleetMemberType.SHIP, false);
+		enemyEagle.setCaptain(createOfficer(
+			"Helena", "Vargas", FullName.Gender.FEMALE,
+			"graphics/portraits/portrait_hegemony05.png",
+			Personalities.STEADY, 4,
+			new String[] {
+				Skills.FIELD_MODULATION,
+				Skills.BALLISTIC_MASTERY,
+				Skills.HELMSMANSHIP,
+				Skills.TARGET_ANALYSIS
+			},
+			new int[] {1, 1, 1, 1}
+		));
+		FleetMemberAPI enemyFalcon = api.addToFleet(FleetSide.ENEMY, "falcon_Attack", FleetMemberType.SHIP, false);
+		enemyFalcon.setCaptain(createOfficer(
+			"Dante", "Mercer", FullName.Gender.MALE,
+			"graphics/portraits/portrait_hegemony07.png",
+			Personalities.AGGRESSIVE, 3,
+			new String[] {
+				Skills.HELMSMANSHIP,
+				Skills.FIELD_MODULATION,
+				Skills.MISSILE_SPECIALIZATION
+			},
+			new int[] {1, 1, 1}
+		));   
 		api.addToFleet(FleetSide.ENEMY, "falcon_d_CS", FleetMemberType.SHIP, false);   
                                          
 		api.addToFleet(FleetSide.ENEMY, "gryphon_FS", FleetMemberType.SHIP, false);
-//		api.addToFleet(FleetSide.ENEMY, "gryphon_FS", FleetMemberType.SHIP, false);
                 
 		api.addToFleet(FleetSide.ENEMY, "sunder_CS", FleetMemberType.SHIP, false);
-//		api.addToFleet(FleetSide.ENEMY, "sunder_d_Assault", FleetMemberType.SHIP, false);
-//		api.addToFleet(FleetSide.ENEMY, "hammerhead_Elite", FleetMemberType.SHIP, false);
 		api.addToFleet(FleetSide.ENEMY, "hammerhead_d_CS", FleetMemberType.SHIP, false);
 		api.addToFleet(FleetSide.ENEMY, "enforcer_Escort", FleetMemberType.SHIP, false);
 		api.addToFleet(FleetSide.ENEMY, "enforcer_Escort", FleetMemberType.SHIP, false);
@@ -114,8 +210,6 @@ public class MissionDefinition implements MissionDefinitionPlugin {
 			api.addNebula(x, y, radius);
 		}
 		
-//                api.addAsteroidField(0, 0, -90, 18000, 20, 25, 300);
-                
 		// Add objectives. These can be captured by each side
 		// and provide stat bonuses and extra command points to
 		// bring in reinforcements.
@@ -129,7 +223,27 @@ public class MissionDefinition implements MissionDefinitionPlugin {
 		api.addObjective(minX + width * 0.25f, minY + height * 0.55f, "sensor_array");
 		api.addObjective(minX + width * 0.75f, minY + height * 0.45f, "comm_relay");
 		
-		api.addPlanet(0, 0, 150, "desert", 0, true);
+		api.addPlanet(0, 0, 150, "ora_water", 0, true);
+	}
+
+	private static PersonAPI createOfficer(
+			String firstName,
+			String lastName,
+			FullName.Gender gender,
+			String portrait,
+			String personality,
+			int level,
+			String[] skillIds,
+			int[] skillRanks) {
+		PersonAPI officer = Global.getFactory().createPerson();
+		officer.setName(new FullName(firstName, lastName, gender));
+		officer.setPortraitSprite(portrait);
+		officer.setPersonality(personality);
+		officer.getStats().setLevel(level);
+		for (int i = 0; i < skillIds.length; i++) {
+			officer.getStats().setSkillLevel(skillIds[i], skillRanks[i]);
+		}
+		return officer;
 	}
 
 }

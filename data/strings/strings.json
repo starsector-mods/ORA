@@ -1,16 +1,14 @@
 {
     "ORA": {
         "%": "%",
-        "su": "su",
         "op": "OP",
-        "/": "/",
-        "-": "-",
         "+": "+",
         "sstm_newton0": "Newtonian Slinging",
-        "sstm_newton1": "Inertia reduction: ",
+        "sstm_newton1": "Timeflow: ",
         "sstm_solid0": "Flux-linked energy weapons",
-        "sstm_solid1": "% energy weapon damage (live)",
+        "sstm_solid1": "% energy weapon damage",
         "sstm_solid2": "% energy projectile speed",
+        "sstm_solid3": "% energy weapon flux",
         "sstem_aj0": "Improved turn rate",
         "sstem_aj1": " top speed",
         "hm_slow0": "Loadout Balanced",
@@ -50,7 +48,6 @@
         "grm_ring": "Dust Ring",
         "grm_fieldL4": "L4 Asteroid Field",
         "grm_fieldL5": "L5 Asteroid Field",
-        "grm_gate": "Groom Gate",
         "grm_station1": "Caretaker Base",
         "grm_station1m": "Ruined Pirate Base",
         "joy_system": "Joy",
@@ -75,7 +72,6 @@
         "joy_ring3": "Ice Ring",
         "joy_fieldL5b": "L5 Asteroid Field",
         "joy_fieldL4b": "L4 Asteroid Field",
-        "joy_gate": "Joy Gate",
         "mlct_system": "Malachite",
         "mlct_planetA": "Diamond",
         "mlct_planetB": "Marble",
@@ -95,7 +91,6 @@
         "mlct_POI5": "Planetoid",
         "mlct_POI6": "Planetoid",
         "mlct_ring1": "Dust Belt",
-        "mlct_gate": "Malachite Gate",
         "mlct_planetD": "Jade",
         "mlct_ring2": "Ice Dust",
         "mlct_stationD": "Bucky Ice Collector",
@@ -118,7 +113,6 @@
         "vls_fieldL5": "L5 Asteroid Field",
         "vls_fieldL4": "L4 Asteroid Field",
         "vls_station1": "Lum'en Factory",
-        "vls_station2": "Coriolis Ring",
-        "vls_gate": "Valis Gate"
+        "vls_station2": "Coriolis Ring"
     }
 }

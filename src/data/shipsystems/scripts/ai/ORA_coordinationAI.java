@@ -85,8 +85,11 @@ public class ORA_coordinationAI implements ShipSystemAIScript {
 
         // Pass 1: gather visible enemies and check whether the carrier itself is in combat proximity
         visibleEnemies.clear();
-        boolean carrierInCombat = (target != null && target.isAlive() && !target.isHulk())
-                || (ship.getShipTarget() != null && ship.getShipTarget().isAlive() && !ship.getShipTarget().isHulk());
+        boolean carrierInCombat = (target != null && target.isAlive() && !target.isHulk()
+                && target.getOwner() != shipOwner && isWithinRange(ship, target, COMBAT_PROXIMITY))
+                || (ship.getShipTarget() != null && ship.getShipTarget().isAlive() && !ship.getShipTarget().isHulk()
+                && ship.getShipTarget().getOwner() != shipOwner
+                && isWithinRange(ship, ship.getShipTarget(), COMBAT_PROXIMITY));
 
         for (int i = 0, size = ships.size(); i < size; i++) {
             ShipAPI s = ships.get(i);
@@ -167,7 +170,7 @@ public class ORA_coordinationAI implements ShipSystemAIScript {
 
             if (s.isFighter()) {
                 boolean fighterEngaged = carrierInCombat
-                        || hasAliveTarget(s)
+                        || hasAliveTarget(s, FIGHTER_ENGAGE_RANGE)
                         || hasEnemyNear(s, FIGHTER_ENGAGE_RANGE);
                 if (fighterEngaged) {
                     totalBenefitScore += FIGHTER_WEIGHT * upgradeMult;
@@ -175,11 +178,13 @@ public class ORA_coordinationAI implements ShipSystemAIScript {
                 continue;
             }
 
-            boolean decayingCR = (s.losesCRDuringCombat() && s.getPeakTimeRemaining() <= 0f)
-                    || s.getCurrentCR() < 0.70f;
-            boolean allyEngaged = decayingCR
-                    || hasAliveTarget(s)
+            boolean allyInCombat = hasAliveTarget(s, ALLY_ENGAGE_RANGE)
                     || hasEnemyNear(s, ALLY_ENGAGE_RANGE);
+            boolean activelyDecayingCR = s.losesCRDuringCombat() && s.getPeakTimeRemaining() <= 0f;
+            boolean decayingCR = activelyDecayingCR || s.getCurrentCR() < 0.70f;
+            boolean allyEngaged = allyInCombat
+                    || (carrierInCombat && decayingCR)
+                    || (activelyDecayingCR && hasEnemyNear(s, COMBAT_PROXIMITY));
             if (!allyEngaged) {
                 continue;
             }
@@ -200,9 +205,24 @@ public class ORA_coordinationAI implements ShipSystemAIScript {
         }
     }
 
-    private boolean hasAliveTarget(ShipAPI ally) {
+    private boolean hasAliveTarget(ShipAPI ally, float maxRange) {
         ShipAPI t = ally.getShipTarget();
-        return t != null && t.isAlive() && !t.isHulk() && t.getOwner() != ally.getOwner();
+        return t != null && t.isAlive() && !t.isHulk() && t.getOwner() != ally.getOwner()
+                && isWithinRange(ally, t, maxRange);
+    }
+
+    private static boolean isWithinRange(ShipAPI a, ShipAPI b, float range) {
+        if (a == null || b == null || a.getLocation() == null || b.getLocation() == null) {
+            return false;
+        }
+        float maxDist = range + a.getCollisionRadius() + b.getCollisionRadius();
+        Vector2f aLoc = a.getLocation();
+        Vector2f bLoc = b.getLocation();
+        float dx = bLoc.x - aLoc.x;
+        if (dx > maxDist || dx < -maxDist) return false;
+        float dy = bLoc.y - aLoc.y;
+        if (dy > maxDist || dy < -maxDist) return false;
+        return dx * dx + dy * dy <= maxDist * maxDist;
     }
 
     private boolean hasEnemyNear(ShipAPI ally, float range) {

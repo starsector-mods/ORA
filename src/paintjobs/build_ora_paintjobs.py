@@ -21,6 +21,7 @@ Quick custom paintjob examples (from mods/ORA/):
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import math
 import shutil
@@ -186,6 +187,7 @@ WEAPON_PROFILES: dict[str, dict[str, tuple[int, int, int] | float | None]] = {
 PACKAGES: dict[str, dict] = {
     "RedFractal": {
         "display_name": "Red Fractal",
+        "description": "Crimson splinter camouflage.",
         "base_template": "red",
         "pattern": "greenfractal_recolor",
         "seed_offset": 6,
@@ -218,6 +220,9 @@ PACKAGES: dict[str, dict] = {
     },
     "CrimsonObsidian": {
         "display_name": "Crimson Obsidian",
+        "description": "Dark slate crimson dazzle.",
+        "unlocked_automatically": False,
+        "unlock_conditions": "Complete Third Assembly bounty.",
         "base_template": "red",
         "pattern": "obsidian_dazzle",
         "seed_offset": 73,
@@ -250,6 +255,7 @@ PACKAGES: dict[str, dict] = {
     },
     "VernalBloom": {
         "display_name": "Vernal Bloom",
+        "description": "Sage and sakura camo.",
         "base_template": "green",
         "pattern": "vernal_bloom",
         "seed_offset": 301,
@@ -283,6 +289,7 @@ PACKAGES: dict[str, dict] = {
     },
     "SolsticeAzure": {
         "display_name": "Solstice Azure",
+        "description": "Maritime azure armor coat.",
         "base_template": "blue",
         "pattern": "solstice_maritime",
         "seed_offset": 621,
@@ -316,6 +323,7 @@ PACKAGES: dict[str, dict] = {
     },
     "EquinoxEmber": {
         "display_name": "Equinox Ember",
+        "description": "Autumn russet woodland camo.",
         "base_template": "yellow",
         "pattern": "equinox_aggressor",
         "seed_offset": 922,
@@ -349,6 +357,7 @@ PACKAGES: dict[str, dict] = {
     },
     "BorealFrost": {
         "display_name": "Boreal Frost",
+        "description": "Glacial digital winter camo.",
         "base_template": "white",
         "pattern": "boreal_digital",
         "seed_offset": 1221,
@@ -382,6 +391,7 @@ PACKAGES: dict[str, dict] = {
     },
     "DiableVanguard": {
         "display_name": "Diable Vanguard",
+        "description": "Diable tribute oxide livery.",
         "base_template": "red",
         "pattern": "diable_stripe",
         "seed_offset": 1501,
@@ -418,6 +428,7 @@ PACKAGES: dict[str, dict] = {
     },
     "ScyAegis": {
         "display_name": "Scy Aegis",
+        "description": "Scy tribute slate livery.",
         "base_template": "blue",
         "pattern": "scy_aerospace",
         "seed_offset": 1802,
@@ -2078,22 +2089,49 @@ def make_default_paintjob_json(accent_rgb: tuple[int, int, int]) -> dict:
 def write_paintjob_configs(pkg_id: str, cfg: dict, pkg_dir: Path) -> None:
     pj_dir = pkg_dir / "paintjobs"
     pj_dir.mkdir(parents=True, exist_ok=True)
-    pj_json = cfg.get("paintjob_json") or make_default_paintjob_json(cfg["palette"]["base"])
+    pj_json = cfg.get("paintjob_json") or make_default_paintjob_json(cfg["palette"].get("accent", cfg["palette"]["base"]))
     for gf_f in sorted(PJ_CONFIG_DIR.glob("ORA_GreenFractal_*.paintjob")):
         new_name = gf_f.name.replace("ORA_GreenFractal_", f"ORA_{pkg_id}_")
         (pj_dir / new_name).write_text(json.dumps(pj_json, indent=2) + "\n")
 
-    for csv_name in ("magic_paintjobs.csv", "magic_weapon_paintjobs.csv"):
-        src = (PJ_CONFIG_DIR / csv_name).read_text().splitlines()
-        out_lines = [src[0]]
-        for line in src[1:]:
-            if "GreenFractal" in line:
-                out_lines.append(line.replace("Green Fractal", cfg["display_name"]).replace("GreenFractal", pkg_id))
-        (pkg_dir / f"snippet_{csv_name}").write_text("\n".join(out_lines) + "\n")
+    theme_desc = (cfg.get("description") or "").strip() or (
+        f"{cfg['display_name']} livery."
+    )
+    unlocked_auto = "TRUE" if cfg.get("unlocked_automatically", True) else "FALSE"
+    unlock_cond = (cfg.get("unlock_conditions") or "").strip()
+
+    with (PJ_CONFIG_DIR / "magic_paintjobs.csv").open("r", encoding="utf-8", newline="") as f:
+        pj_rows = list(csv.reader(f))
+    pj_out = [pj_rows[0]]
+    for row in pj_rows[1:]:
+        if len(row) >= 9 and row[3] == "GreenFractal":
+            new_row = list(row)
+            new_row[0] = row[0].replace("GreenFractal", pkg_id)
+            new_row[2] = cfg["display_name"]
+            new_row[3] = pkg_id
+            new_row[4] = row[4].replace("GreenFractal", pkg_id)
+            new_row[5] = unlocked_auto
+            new_row[7] = unlock_cond
+            new_row[8] = theme_desc
+            pj_out.append(new_row)
+    with (pkg_dir / "snippet_magic_paintjobs.csv").open("w", encoding="utf-8", newline="") as f:
+        csv.writer(f, lineterminator="\n").writerows(pj_out)
+
+    with (PJ_CONFIG_DIR / "magic_weapon_paintjobs.csv").open("r", encoding="utf-8", newline="") as f:
+        wpn_rows = list(csv.reader(f))
+    wpn_out = [wpn_rows[0]]
+    for row in wpn_rows[1:]:
+        if len(row) >= 4 and row[1] == "GreenFractal":
+            wpn_out.append([
+                col.replace("Green Fractal", cfg["display_name"]).replace("GreenFractal", pkg_id)
+                for col in row
+            ])
+    with (pkg_dir / "snippet_magic_weapon_paintjobs.csv").open("w", encoding="utf-8", newline="") as f:
+        csv.writer(f, lineterminator="\n").writerows(wpn_out)
 
 
 def install_package(pkg_id: str, pkg_dir: Path) -> None:
-    """Install built package into mods/ORA/ idempotently (no duplicate CSV rows)."""
+    """Install built package into mods/ORA/ idempotently (no duplicate CSV rows; preserves non-empty descriptions)."""
     dst_gfx = PJ_GRAPHICS / pkg_id
     for sub in ("ships", "weapons"):
         shutil.copytree(pkg_dir / sub, dst_gfx / sub, dirs_exist_ok=True)
@@ -2102,13 +2140,36 @@ def install_package(pkg_id: str, pkg_dir: Path) -> None:
 
     for csv_name in ("magic_paintjobs.csv", "magic_weapon_paintjobs.csv"):
         dst_csv = PJ_CONFIG_DIR / csv_name
-        existing = dst_csv.read_text().splitlines()
-        existing_ids = {line.split(",", 1)[0].strip() for line in existing if line.strip()}
-        snippet_lines = (pkg_dir / f"snippet_{csv_name}").read_text().splitlines()[1:]
-        added = [line for line in snippet_lines if line.split(",", 1)[0].strip() not in existing_ids]
-        if added:
-            dst_csv.write_text("\n".join(existing + added) + "\n")
-        print(f"  Installed {csv_name}: +{len(added)} rows (skipped {len(snippet_lines) - len(added)} existing)")
+        with dst_csv.open("r", encoding="utf-8", newline="") as f:
+            existing_rows = list(csv.reader(f))
+        with (pkg_dir / f"snippet_{csv_name}").open("r", encoding="utf-8", newline="") as f:
+            snippet_rows = list(csv.reader(f))[1:]
+
+        existing_idx = {
+            row[0].strip(): idx
+            for idx, row in enumerate(existing_rows)
+            if idx > 0 and row and row[0].strip()
+        }
+        added_rows = []
+        updated_desc = 0
+        for srow in snippet_rows:
+            sid = srow[0].strip()
+            if sid not in existing_idx:
+                added_rows.append(srow)
+            elif csv_name == "magic_paintjobs.csv" and len(srow) >= 9:
+                erow = existing_rows[existing_idx[sid]]
+                # Preserve existing non-empty descriptions; only backfill if blank and snippet has one
+                if len(erow) >= 9 and not erow[8].strip() and srow[8].strip():
+                    erow[8] = srow[8].strip()
+                    updated_desc += 1
+
+        if added_rows or updated_desc:
+            with dst_csv.open("w", encoding="utf-8", newline="") as f:
+                csv.writer(f, lineterminator="\n").writerows(existing_rows + added_rows)
+        msg = f"  Installed {csv_name}: +{len(added_rows)} rows (skipped {len(snippet_rows) - len(added_rows)} existing"
+        if updated_desc:
+            msg += f", backfilled {updated_desc} descriptions"
+        print(msg + ")")
 
 
 def parse_rgb(text: str) -> tuple[int, int, int]:
@@ -2293,6 +2354,7 @@ def main() -> None:
     # Fast one-liner custom paintjob flags
     parser.add_argument("--custom-id", help="ID for a quick custom paintjob (e.g. CobaltShard).")
     parser.add_argument("--custom-name", help="In-game display name (e.g. 'Cobalt Shard').")
+    parser.add_argument("--description", default=None, help="Optional concise MagicLib paintjob selector description (< 5 words).")
     parser.add_argument("--base-template", choices=list(BASE_TEMPLATE_FILES.keys()), default="red")
     parser.add_argument("--pattern", choices=[*PATTERN_GENERATORS.keys(), "greenfractal_recolor"], default="ora_fractal_asym")
     parser.add_argument("--colors", nargs=3, type=parse_rgb, metavar=("BASE", "SECONDARY", "ACCENT"), help="3 RGB colors (e.g. 38,68,112 126,132,140 28,32,42).")
@@ -2337,6 +2399,7 @@ def main() -> None:
             parser.error("--custom-id requires --colors BASE SECONDARY ACCENT")
         registry[args.custom_id] = {
             "display_name": args.custom_name or args.custom_id,
+            "description": args.description,
             "base_template": args.base_template,
             "pattern": args.pattern,
             "seed_offset": 0,

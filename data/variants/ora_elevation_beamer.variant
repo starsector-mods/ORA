@@ -1,68 +1,68 @@
 {
-  "displayName": "Beamer",
-  "fluxCapacitors": 15,
-  "fluxVents": 27,
-  "goalVariant": true,
-  "hullId": "ora_elevation",
-  "hullMods": [
-    "targetingunit",
-    "advancedoptics"
-  ],
-  "permaMods": [],
-  "sMods": [],
-  "variantId": "ora_elevation_beamer",
-  "weaponGroups": [
-    {
-      "autofire": false,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0001": "hil"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0002": "gravitonbeam",
-        "WS0003": "gravitonbeam"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0006": "taclaser",
-        "WS0008": "taclaser"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0007": "taclaser",
-        "WS0009": "taclaser"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0010": "harpoon",
-        "WS0011": "harpoon"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0004": "lrpdlaser",
-        "WS0005": "lrpdlaser",
-        "WS0012": "lrpdlaser",
-        "WS0013": "lrpdlaser"
-      }
-    }
-  ],
-  "wings": [
-    "xyphos_wing"
-  ]
+    "displayName": "Long-Range",
+    "fluxCapacitors": 7,
+    "fluxVents": 30,
+    "goalVariant": true,
+    "hullId": "ora_elevation",
+    "hullMods": [
+        "targetingunit",
+        "magazines"
+    ],
+    "permaMods": [],
+    "quality": 0.5,
+    "variantId": "ora_elevation_beamer",
+    "weaponGroups": [
+        {
+            "autofire": false,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "autopulse"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0002": "ora_eschewal",
+                "WS0003": "ora_eschewal"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0006": "ora_litany",
+                "WS0008": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0007": "ora_litany",
+                "WS0009": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0010": "harpoon",
+                "WS0011": "harpoon"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0004": "ora_choir",
+                "WS0005": "ora_choir",
+                "WS0012": "ora_choir",
+                "WS0013": "ora_choir"
+            }
+        }
+    ],
+    "wings": [
+        "ora_fervor_wing"
+    ]
 }

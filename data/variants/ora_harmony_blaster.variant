@@ -1,14 +1,15 @@
 {
     "displayName": "Blaster",
-    "fluxCapacitors": 12,
+    "fluxCapacitors": 6,
     "fluxVents": 20,
     "goalVariant": true,
     "hullId": "ora_harmony",
     "hullMods": [
-        "missleracks"
+        "missleracks",
+        "stabilizedshieldemitter"
     ],
     "permaMods": [],
-    "sMods": [],
+    "quality": 0.5,
     "variantId": "ora_harmony_blaster",
     "weaponGroups": [
         {
@@ -63,5 +64,6 @@
                 "WS0004": "ora_choir"
             }
         }
-    ]
+    ],
+    "wings": []
 }

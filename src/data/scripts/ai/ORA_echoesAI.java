@@ -25,6 +25,7 @@ import org.lwjgl.util.vector.Vector2f;
 public class ORA_echoesAI implements MissileAIPlugin, GuidedMissileAI {
 
     private static final float SHIP_RANGE = 50f;
+    private static final float EMP_DAMAGE = 125f;
     private static final float MISSILE_RANGE = 150f;
     private static final float MISSILE_RANGE_SQ = MISSILE_RANGE * MISSILE_RANGE;
     private static final float MISSILE_BOX = MISSILE_RANGE * 2f;
@@ -54,6 +55,7 @@ public class ORA_echoesAI implements MissileAIPlugin, GuidedMissileAI {
     private final Vector2f scratchPos = new Vector2f();
     private CombatEntityAPI target;
     private final IntervalUtil timer = new IntervalUtil(0.05f, 0.15f);
+    private final IntervalUtil flickerTimer = new IntervalUtil(0.03f, 0.05f);
 
     //////////////////////
     //  DATA COLLECTING //
@@ -102,7 +104,8 @@ public class ORA_echoesAI implements MissileAIPlugin, GuidedMissileAI {
 
         Global.getSoundPlayer().playLoop("ora_echoesS", missile, 1, 0.5f, mLoc, mVel);
 
-        if (sprite != null && visible) {
+        flickerTimer.advance(amount);
+        if (flickerTimer.intervalElapsed() && sprite != null && visible) {
             sprite.setColor(SHIMMER_COLORS[(int) (Math.random() * SHIMMER_COLORS.length)]);
 
             int flip = (Math.random() > 0.5) ? -1 : 1;
@@ -145,77 +148,80 @@ public class ORA_echoesAI implements MissileAIPlugin, GuidedMissileAI {
             int missileOwner = missile.getOwner();
             float missileRadius = missile.getCollisionRadius();
             ShipAPI source = missile.getSource();
-            float dmgMult = 1f;
-            if (source != null && source.getMutableStats() != null
-                    && source.getMutableStats().getEnergyWeaponDamageMult() != null) {
-                dmgMult = source.getMutableStats().getEnergyWeaponDamageMult().getModifiedValue();
-            }
-            float arcDamage = 20f * dmgMult;
-
-            List<ShipAPI> ships = engine.getShips();
-            for (int i = 0, size = ships.size(); i < size; i++) {
-                ShipAPI s = ships.get(i);
-                if (s == null || !s.isAlive() || s.getOwner() == missileOwner || s.isHulk() || s.isShuttlePod()
-                        || s.getCollisionClass() == CollisionClass.NONE) {
-                    continue;
+            if (source != null) {
+                float dmgMult = 1f;
+                if (source.getMutableStats() != null
+                        && source.getMutableStats().getEnergyWeaponDamageMult() != null) {
+                    dmgMult = source.getMutableStats().getEnergyWeaponDamageMult().getModifiedValue();
                 }
-                float maxDist = SHIP_RANGE + missileRadius + s.getCollisionRadius();
-                Vector2f sLoc = s.getLocation();
-                float dx = sLoc.x - mLoc.x;
-                if (dx > maxDist || dx < -maxDist) continue;
-                float dy = sLoc.y - mLoc.y;
-                if (dy > maxDist || dy < -maxDist) continue;
-                if (dx * dx + dy * dy <= maxDist * maxDist && isVisibleToSide(engine, s, missileOwner)) {
-                    engine.spawnEmpArc(source,
-                            mLoc,
-                            s,
-                            s,
-                            DamageType.ENERGY,
-                            arcDamage,
-                            200f,
-                            1000f,
-                            null,
-                            3f,
-                            EMP_FRINGE_COLOR,
-                            EMP_CORE_COLOR
-                    );
+                float arcDamage = 20f * dmgMult;
+
+                List<ShipAPI> ships = engine.getShips();
+                for (int i = 0, size = ships.size(); i < size; i++) {
+                    ShipAPI s = ships.get(i);
+                    if (s == null || !s.isAlive() || s.getOwner() == missileOwner || s.isHulk() || s.isShuttlePod()
+                            || s.getCollisionClass() == CollisionClass.NONE) {
+                        continue;
+                    }
+                    float maxDist = SHIP_RANGE + missileRadius + s.getCollisionRadius();
+                    Vector2f sLoc = s.getLocation();
+                    float dx = sLoc.x - mLoc.x;
+                    if (dx > maxDist || dx < -maxDist) continue;
+                    float dy = sLoc.y - mLoc.y;
+                    if (dy > maxDist || dy < -maxDist) continue;
+                    if (dx * dx + dy * dy <= maxDist * maxDist && isVisibleToSide(engine, s, missileOwner)) {
+                        engine.spawnEmpArc(source,
+                                mLoc,
+                                s,
+                                s,
+                                DamageType.ENERGY,
+                                arcDamage,
+                                EMP_DAMAGE,
+                                1000f,
+                                null,
+                                3f,
+                                EMP_FRINGE_COLOR,
+                                EMP_CORE_COLOR
+                        );
+                    }
                 }
             }
 
             CollisionGridAPI missileGrid = engine.getMissileGrid();
-            if (missileGrid != null) {
-                Iterator<Object> mIt = missileGrid.getCheckIterator(mLoc, MISSILE_BOX, MISSILE_BOX);
-                while (mIt.hasNext()) {
-                    Object o = mIt.next();
-                    if (!(o instanceof MissileAPI)) continue;
-                    MissileAPI m = (MissileAPI) o;
-                    if (m == missile || m.getOwner() == missileOwner || m.getCollisionClass() == CollisionClass.NONE) {
-                        continue;
-                    }
-                    Vector2f otherLoc = m.getLocation();
-                    float dx = otherLoc.x - mLoc.x;
-                    if (dx > MISSILE_RANGE || dx < -MISSILE_RANGE) continue;
-                    float dy = otherLoc.y - mLoc.y;
-                    if (dy > MISSILE_RANGE || dy < -MISSILE_RANGE) continue;
-                    if (dx * dx + dy * dy <= MISSILE_RANGE_SQ) {
-                        float r = (float) Math.random();
-                        if (r > 0.75f) {
-                            m.setArmedWhileFizzling(false);
-                        }
-                        if (r > 0.5f) {
-                            m.flameOut();
-                            if (visible) {
-                                engine.addHitParticle(
-                                        otherLoc,
-                                        m.getVelocity(),
-                                        50f,
-                                        1f,
-                                        0.25f,
-                                        WAVE_COLOR
-                                );
-                            }
-                        }
-                    }
+            if (missileGrid == null) {
+                return;
+            }
+            Iterator<Object> mIt = missileGrid.getCheckIterator(mLoc, MISSILE_BOX, MISSILE_BOX);
+            while (mIt.hasNext()) {
+                Object o = mIt.next();
+                if (!(o instanceof MissileAPI)) continue;
+                MissileAPI m = (MissileAPI) o;
+                if (m == missile || m.getOwner() == missileOwner || m.getCollisionClass() == CollisionClass.NONE) {
+                    continue;
+                }
+                Vector2f otherLoc = m.getLocation();
+                float dx = otherLoc.x - mLoc.x;
+                if (dx > MISSILE_RANGE || dx < -MISSILE_RANGE) continue;
+                float dy = otherLoc.y - mLoc.y;
+                if (dy > MISSILE_RANGE || dy < -MISSILE_RANGE) continue;
+                if (dx * dx + dy * dy > MISSILE_RANGE_SQ) continue;
+
+                float r = (float) Math.random();
+                if (r > 0.75f) {
+                    m.setArmedWhileFizzling(false);
+                }
+                if (r <= 0.5f) continue;
+
+                m.flameOut();
+                if (visible) {
+                    engine.addHitParticle(
+                            otherLoc,
+                            m.getVelocity(),
+                            50f,
+                            1f,
+                            0.25f,
+                            WAVE_COLOR
+                    );
                 }
             }
         }

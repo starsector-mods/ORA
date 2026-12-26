@@ -95,7 +95,7 @@ public class ORA_groom implements SectorGeneratorPlugin {
         SectorEntityToken derelict = DerelictThemeGenerator.addSalvageEntity(system, Entities.ORBITAL_HABITAT, Factions.DERELICT);
         derelict.setId("groom_derelict");
         derelict.setCircularOrbitPointingDown(grm4, 200, 500, 40f);
-        Misc.setDefenderOverride(derelict, new DefenderDataOverride(Factions.DERELICT, 0, 0, 0));
+        Misc.setDefenderOverride(derelict, new DefenderDataOverride(Factions.DERELICT, 1f, 15f, 30f, 2));
         CargoAPI extraProbeSalvage = Global.getFactory().createCargo(true);
         float extLootMult = Misc.isExtended() ? Global.getSettings().getFloat("ext_commoditySalvageDropFraction") : 1f;
         extraProbeSalvage.addCommodity(Commodities.DRUGS, Math.max(1, Math.round(35 * extLootMult)));
@@ -115,10 +115,15 @@ public class ORA_groom implements SectorGeneratorPlugin {
         SectorEntityToken grm_station2 = system.addCustomEntity("ora_portia",
                 txt("grm_stationE"),
                 "station_side03",
-                "pirates");
+                Factions.NEUTRAL);
         grm_station2.setCircularOrbitPointingDown(grm5, 180, 550, 15);
         grm_station2.setCustomDescriptionId("ora_portia");
         grm_station2.setInteractionImage("illustrations", "ora_orbital");
+
+        Misc.setAbandonedStationMarket("ora_portia_market", grm_station2);
+        if (grm_station2.getMarket() != null) {
+            grm_station2.getMarket().setName(txt("grm_stationE"));
+        }
 
         SectorEntityToken locationA = system.addCustomEntity("grm_stableA", null, "stable_location", Factions.NEUTRAL);
         locationA.setCircularOrbit(grm5, 64, 1580, 45);

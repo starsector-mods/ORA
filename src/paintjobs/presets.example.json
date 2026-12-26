@@ -1,6 +1,7 @@
 {
   "CobaltShard": {
     "display_name": "Cobalt Shard",
+    "description": "Cobalt steel splinter livery.",
     "base_template": "blue",
     "pattern": "ora_fractal_asym",
     "seed_offset": 131,
@@ -15,6 +16,7 @@
   },
   "ObsidianGold": {
     "display_name": "Obsidian Gold",
+    "description": "Stealth obsidian gold dazzle.",
     "base_template": "black",
     "pattern": "obsidian_dazzle",
     "seed_offset": 211,
@@ -29,6 +31,7 @@
   },
   "SunriseVanguard": {
     "display_name": "Sunrise Vanguard",
+    "description": "Charcoal amber vanguard livery.",
     "base_template": "black",
     "pattern": "diable_stripe",
     "seed_offset": 419,

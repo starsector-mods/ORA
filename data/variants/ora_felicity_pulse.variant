@@ -1,14 +1,15 @@
 {
     "displayName": "Pulse",
     "fluxCapacitors": 0,
-    "fluxVents": 12,
+    "fluxVents": 9,
     "goalVariant": true,
     "hullId": "ora_felicity",
     "hullMods": [
+        "expanded_deck_crew",
         "recovery_shuttles"
     ],
     "permaMods": [],
-    "sMods": [],
+    "quality": 0.5,
     "variantId": "ora_felicity_pulse",
     "weaponGroups": [
         {
@@ -23,32 +24,39 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0005": "ora_litany",
-                "WS0009": "ora_litany"
+                "WS0005": "ora_litany"
             }
         },
         {
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0006": "ora_litany",
-                "WS0010": "ora_litany"
+                "WS0006": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0009": "swarmer",
+                "WS0010": "swarmer"
             }
         },
         {
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0001": "ora_choir",
-                "WS0004": "ora_choir",
-                "WS0007": "ora_choir",
-                "WS0008": "ora_choir",
-                "WS0011": "ora_choir",
-                "WS0012": "ora_choir"
+                "WS0001": "pdlaser",
+                "WS0004": "pdlaser",
+                "WS0007": "pdlaser",
+                "WS0008": "pdlaser",
+                "WS0011": "pdlaser",
+                "WS0012": "pdlaser"
             }
         }
     ],
     "wings": [
+        "ora_fervor_wing",
         "ora_fervor_wing",
         "ora_fervor_wing",
         "ora_fervor_wing"

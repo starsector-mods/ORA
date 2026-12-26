@@ -51,7 +51,7 @@
         "oculus": 0.0,
         "nomads": 0.0,
         "thulelegacy": 0.0,
-        "infected": 0.0
+        "infected": -0.75
     },
 
     "morality": "good",
@@ -64,7 +64,7 @@
     },
 
     "diplomacyTraits": ["pacifist", "monopolist", "envious", "helps_allies"],
-    "colonyExpeditionChance": 1.5,
+    "colonyExpeditionChance": 1.1,
 
     "rebelFleetSuffix": "Dissidents",
     "vengeanceLevelNames": ["Peacekeeping", "Retaliation", "Demilitarization"],
@@ -101,7 +101,7 @@
         ["ora_felicity_support", "ora_sanctuary_support", "ora_bliss_beamer"]
     ],
     "startShipsSuper": [
-        ["ora_ascension_combat", "mercury_Attack"],
+        ["ora_elevation_brawler", "ora_mirth_pulse"],
         ["ora_revelation_artillery", "ora_bliss_pulse"]
     ],
     "startShipsGrandFleet": [

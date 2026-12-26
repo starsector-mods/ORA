@@ -1,19 +1,21 @@
 {
     "displayName": "Assault",
-    "fluxCapacitors": 14,
+    "fluxCapacitors": 15,
     "fluxVents": 20,
     "goalVariant": true,
     "hullId": "ora_harmony",
-    "hullMods": [],
+    "hullMods": [
+        "fluxdistributor"
+    ],
     "permaMods": [],
-    "sMods": [],
+    "quality": 0.5,
     "variantId": "ora_harmony_assault",
     "weaponGroups": [
         {
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0001": "ora_eschewal"
+                "WS0001": "pulselaser"
             }
         },
         {
@@ -28,8 +30,7 @@
             "mode": "LINKED",
             "weapons": {
                 "WS0005": "ora_litany",
-                "WS0007": "ora_litany",
-                "WS0009": "ora_litany"
+                "WS0007": "ora_litany"
             }
         },
         {
@@ -37,8 +38,15 @@
             "mode": "LINKED",
             "weapons": {
                 "WS0006": "ora_litany",
-                "WS0008": "ora_litany",
-                "WS0010": "ora_litany"
+                "WS0008": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0009": "sabot",
+                "WS0010": "sabot"
             }
         },
         {
@@ -49,5 +57,6 @@
                 "WS0004": "ora_choir"
             }
         }
-    ]
+    ],
+    "wings": []
 }

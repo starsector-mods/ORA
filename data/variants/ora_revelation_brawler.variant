@@ -1,65 +1,61 @@
 {
-  "displayName": "Brawler",
-  "fluxCapacitors": 18,
-  "fluxVents": 30,
-  "goalVariant": true,
-  "hullId": "ora_revelation",
-  "hullMods": [
-    "magazines",
-    "unstable_injector",
-    "fluxbreakers"
-  ],
-  "permaMods": [],
-  "sMods": [],
-  "variantId": "ora_revelation_brawler",
-  "weaponGroups": [
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0001": "ora_calling"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0002": "ora_prayer"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0003": "ionpulser",
-        "WS0004": "pulselaser"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0007": "swarmer",
-        "WS0009": "swarmer"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0008": "swarmer",
-        "WS0010": "swarmer"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0005": "ora_choir",
-        "WS0006": "ora_choir",
-        "WS0011": "ora_choir",
-        "WS0012": "ora_choir"
-      }
-    }
-  ]
+    "displayName": "Brawler",
+    "fluxCapacitors": 19,
+    "fluxVents": 30,
+    "goalVariant": true,
+    "hullId": "ora_revelation",
+    "hullMods": [
+        "magazines",
+        "unstable_injector",
+        "fluxbreakers",
+        "stabilizedshieldemitter"
+    ],
+    "permaMods": [],
+    "quality": 0.5,
+    "variantId": "ora_revelation_brawler",
+    "weaponGroups": [
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "ora_calling"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0002": "ora_prayer"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0003": "ionpulser",
+                "WS0004": "pulselaser"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0007": "swarmer",
+                "WS0008": "swarmer",
+                "WS0009": "swarmer",
+                "WS0010": "swarmer"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0005": "ora_choir",
+                "WS0006": "ora_choir",
+                "WS0011": "ora_choir",
+                "WS0012": "ora_choir"
+            }
+        }
+    ],
+    "wings": []
 }

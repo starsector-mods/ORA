@@ -1,7 +1,7 @@
 {
     "displayName": "Support",
     "fluxCapacitors": 3,
-    "fluxVents": 7,
+    "fluxVents": 8,
     "goalVariant": true,
     "hullId": "ora_communion",
     "hullMods": [
@@ -9,9 +9,17 @@
         "recovery_shuttles"
     ],
     "permaMods": [],
-    "sMods": [],
+    "quality": 0.5,
     "variantId": "ora_communion_support",
     "weaponGroups": [
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0001": "heatseeker",
+                "WS0002": "heatseeker"
+            }
+        },
         {
             "autofire": true,
             "mode": "LINKED",
@@ -19,23 +27,10 @@
                 "WS0003": "ora_choir",
                 "WS0004": "ora_choir"
             }
-        },
-        {
-            "autofire": true,
-            "mode": "ALTERNATING",
-            "weapons": {
-                "WS0001": "heatseeker"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "ALTERNATING",
-            "weapons": {
-                "WS0002": "heatseeker"
-            }
         }
     ],
     "wings": [
+        "ora_fervor_wing",
         "ora_fervor_wing",
         "ora_fervor_wing"
     ]

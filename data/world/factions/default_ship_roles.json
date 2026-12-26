@@ -1,26 +1,26 @@
 {
 	"combatSmallForSmallFleet": {
-		"ora_bliss_assault": 5,
-		"ora_bliss_pulse": 5,
-		"ora_bliss_support": 3,
+		"ora_bliss_assault": 4,
+		"ora_bliss_pulse": 4,
+		"ora_bliss_support": 2,
 		"ora_mirth_pulse": 3,
-		"ora_mirth_blaster": 4,
-		"ora_mirth_assault": 3,
-		"ora_mirth_support": 3
+		"ora_mirth_blaster": 3,
+		"ora_mirth_assault": 2,
+		"ora_mirth_support": 2
 	},
 	"combatSmall": {
-		"ora_bliss_assault": 3,
-		"ora_bliss_pulse": 4,
-		"ora_bliss_beamer": 3,
+		"ora_bliss_assault": 2,
+		"ora_bliss_pulse": 3,
+		"ora_bliss_beamer": 2,
 		"ora_bliss_support": 3,
-		"ora_mirth_pulse": 4,
+		"ora_mirth_pulse": 3,
 		"ora_mirth_blaster": 3,
-		"ora_mirth_assault": 3,
-		"ora_mirth_support": 3,
-		"ora_ascension_attack": 3,
+		"ora_mirth_assault": 2,
+		"ora_mirth_support": 2,
+		"ora_ascension_attack": 2,
 		"ora_ascension_combat": 4,
-		"ora_ascension_control": 3,
-		"ora_ascension_storm": 3
+		"ora_ascension_control": 2,
+		"ora_ascension_storm": 2
 	},
 	"combatMedium": {
 		"ora_harmony_blaster": 3,
@@ -46,6 +46,7 @@
 		"ora_revelation_artillery": 2,
 		"ora_revelation_beamer": 1,
 		"ora_revelation_brawler": 2,
+		"ora_revelation_miner": 1,
 		"ora_revelation_pulse": 2,
 		"ora_revelation_pestcontrol": 2,
 		"ora_elevation_pulse": 2,
@@ -99,9 +100,7 @@
 	"linerLarge": {},
 	"tug": {},
 	"crig": {},
-	"utility": {
-		"ora_revelation_miner": 1
-	},
+	"utility": {},
 	"orbitalStationLowTech": {},
 	"battlestationLowTech": {}
 }

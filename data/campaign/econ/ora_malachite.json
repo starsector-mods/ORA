@@ -4,9 +4,9 @@
         {
             "entities": ["ora_marble", "ora_spore"],
             "faction": "ORA",
-            "size": 6,
+            "size": 5,
             "startingConditions": [
-                "population_6",
+                "population_5",
                 "habitable",
                 "ore_sparse",
                 "farmland_poor",
@@ -37,21 +37,6 @@
                 "population",
                 "spaceport",
                 "refining"
-            ]
-        },
-        {
-            "entities": ["ora_collector"],
-            "faction": "ORA",
-            "size": 3,
-            "startingConditions": [
-                "volatiles_abundant",
-                "poor_light",
-                "population_3"
-            ],
-            "industries": [
-                "population",
-                "spaceport",
-                "mining"
             ]
         }
     ]

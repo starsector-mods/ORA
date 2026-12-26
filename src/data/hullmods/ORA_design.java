@@ -154,7 +154,10 @@ public class ORA_design extends BaseHullMod {
         }
         if (index == 2) {
             return Math.abs(PD_MOD) + " " + DECS1;
-        }  
+        }
+        if (index == 3) {
+            return "+" + Math.round(SHIELD_ROTATION) + DECS0;
+        }
         return null;
     }
 
@@ -178,7 +181,7 @@ public class ORA_design extends BaseHullMod {
                     + txt("hm_slow3")
                     , 10
                     , HL
-                    , asymetry + ""
+                    , asymetry + txt("hm_slow3")
             );
         }
     }

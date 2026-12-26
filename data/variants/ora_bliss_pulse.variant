@@ -1,47 +1,49 @@
 {
-  "displayName": "Pulse",
-  "fluxCapacitors": 3,
-  "fluxVents": 10,
-  "goalVariant": true,
-  "hullId": "ora_bliss",
-  "hullMods": [
-    "hardenedshieldemitter"
-  ],
-  "permaMods": [],
-  "sMods": [],
-  "variantId": "ora_bliss_pulse",
-  "weaponGroups": [
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0002": "ora_litany",
-        "WS0003": "ioncannon"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0005": "irpulse",
-        "WS0007": "ora_recital"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0006": "irpulse",
-        "WS0008": "ora_recital"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0001": "pdlaser",
-        "WS0004": "pdlaser"
-      }
-    }
-  ]
+    "displayName": "Pulse",
+    "fluxCapacitors": 2,
+    "fluxVents": 10,
+    "goalVariant": true,
+    "hullId": "ora_bliss",
+    "hullMods": [
+        "hardenedshieldemitter",
+        "fluxdistributor"
+    ],
+    "permaMods": [],
+    "quality": 0.5,
+    "variantId": "ora_bliss_pulse",
+    "weaponGroups": [
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0002": "irpulse",
+                "WS0003": "irpulse"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0005": "ioncannon"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0006": "ioncannon"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "pdlaser",
+                "WS0004": "pdlaser",
+                "WS0007": "ora_choir",
+                "WS0008": "ora_choir"
+            }
+        }
+    ],
+    "wings": []
 }

@@ -8,6 +8,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.SectorGeneratorPlugin;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.impl.MusicPlayerPluginImpl;
 import com.fs.starfarer.api.impl.campaign.DerelictShipEntityPlugin;
 import com.fs.starfarer.api.impl.campaign.ids.Commodities;
@@ -79,9 +80,9 @@ public class ORA_joy implements SectorGeneratorPlugin {
         joy_station1.setCustomDescriptionId("ora_fortress");
         joy_station1.setInteractionImage("illustrations", "pirate_station");
 
-        addDerelict(system, barycenter, "wolf_d_pirates_Attack", ShipRecoverySpecial.ShipCondition.BATTERED, 4050, (Math.random() < 0.3f));
-        addDerelict(system, barycenter, "buffalo_pirates_Standard", ShipRecoverySpecial.ShipCondition.AVERAGE, 3900, (Math.random() < 0.4f));
-        addDerelict(system, barycenter, "cerberus_d_pirates_Standard", ShipRecoverySpecial.ShipCondition.AVERAGE, 4000, (Math.random() < 0.4f));
+        addDerelict(system, barycenter, "wolf_d_pirates_Attack", ShipRecoverySpecial.ShipCondition.BATTERED, 4050, (StarSystemGenerator.random.nextFloat() < 0.3f));
+        addDerelict(system, barycenter, "buffalo_pirates_Standard", ShipRecoverySpecial.ShipCondition.AVERAGE, 3900, (StarSystemGenerator.random.nextFloat() < 0.4f));
+        addDerelict(system, barycenter, "cerberus_d_pirates_Standard", ShipRecoverySpecial.ShipCondition.AVERAGE, 4000, (StarSystemGenerator.random.nextFloat() < 0.4f));
 
         SectorEntityToken joy_station2 = system.addCustomEntity("ora_listeningpost",
                 txt("joy_station2"),
@@ -118,6 +119,13 @@ public class ORA_joy implements SectorGeneratorPlugin {
         PlanetAPI joy22 = system.addPlanet("ora_suffering", joy2, txt("joy_planetB2"), "toxic", 200, 60, 600, 50);
         joy22.setCustomDescriptionId("ora_suffering");
         joy22.setInteractionImage("illustrations", "vacuum_colony");
+        Misc.initConditionMarket(joy22);
+        joy22.getMarket().addCondition(Conditions.DENSE_ATMOSPHERE);
+        joy22.getMarket().addCondition(Conditions.TOXIC_ATMOSPHERE);
+        joy22.getMarket().addCondition(Conditions.IRRADIATED);
+        joy22.getMarket().addCondition(Conditions.EXTREME_WEATHER);
+        joy22.getMarket().addCondition(Conditions.RUINS_EXTENSIVE);
+        joy22.getMarket().addCondition(Conditions.VOLATILES_DIFFUSE);
 
         PlanetAPI joy23 = system.addPlanet("joy_23", joy2, txt("joy_planetC"), "toxic_cold", 90, 30, 775, 120);
 
@@ -159,8 +167,10 @@ public class ORA_joy implements SectorGeneratorPlugin {
         Misc.setAbandonedStationMarket("ora_ailment_market", joy31);
         if (joy31.getMarket() != null) {
             joy31.getMarket().setName(txt("joy_planetD1m"));
-            joy31.getMarket().addCondition(Conditions.ICE);
             float extLootMult = Misc.isExtended() ? Global.getSettings().getFloat("ext_commoditySalvageDropFraction") : 1f;
+            if (!Misc.isExtended()) {
+                joy31.getMarket().getSubmarket(Submarkets.SUBMARKET_STORAGE).getCargo().addMothballedShip(FleetMemberType.SHIP, "tarsus_d_Standard", "ISS Cold Comfort");
+            }
             if (Misc.isExtended() && Misc.usePartsBasedDModRepairs()) {
                 joy31.getMarket().getSubmarket(Submarkets.SUBMARKET_STORAGE).getCargo().addCommodity(Commodities.PARTS, 1);
             }
@@ -215,8 +225,8 @@ public class ORA_joy implements SectorGeneratorPlugin {
         SectorEntityToken ship = BaseThemeGenerator.addSalvageEntity(system, Entities.WRECK, Factions.NEUTRAL, params);
         ship.setDiscoverable(true);
 
-        float orbitDays = orbitRadius / (10f + (float) Math.random() * 5f);
-        ship.setCircularOrbit(focus, (float) Math.random() * 360f, orbitRadius, orbitDays);
+        float orbitDays = orbitRadius / (10f + StarSystemGenerator.random.nextFloat() * 5f);
+        ship.setCircularOrbit(focus, StarSystemGenerator.random.nextFloat() * 360f, orbitRadius, orbitDays);
 
         if (recoverable) {
             boolean badCondition = Misc.isExtended() && Global.getSettings().getBoolean("ext_reduceDerelictQuality");

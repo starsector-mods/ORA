@@ -1,59 +1,55 @@
 {
-  "displayName": "Assault",
-  "fluxCapacitors": 2,
-  "fluxVents": 8,
-  "goalVariant": true,
-  "hullId": "ora_bliss",
-  "hullMods": [
-    "missleracks"
-  ],
-  "permaMods": [],
-  "sMods": [],
-  "variantId": "ora_bliss_assault",
-  "weaponGroups": [
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0003": "irpulse"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0007": "sabot",
-        "WS0008": "sabot"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0002": "ora_litany"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0005": "ora_litany"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0006": "ora_litany"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0001": "pdlaser",
-        "WS0004": "pdlaser"
-      }
-    }
-  ]
+    "displayName": "Assault",
+    "fluxCapacitors": 0,
+    "fluxVents": 9,
+    "goalVariant": true,
+    "hullId": "ora_bliss",
+    "hullMods": [
+        "missleracks",
+        "fluxdistributor"
+    ],
+    "permaMods": [],
+    "quality": 0.5,
+    "variantId": "ora_bliss_assault",
+    "weaponGroups": [
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0002": "irpulse",
+                "WS0003": "ioncannon"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0007": "sabot",
+                "WS0008": "sabot"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0005": "ora_recital"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0006": "ora_recital"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "pdlaser",
+                "WS0004": "pdlaser"
+            }
+        }
+    ],
+    "wings": []
 }

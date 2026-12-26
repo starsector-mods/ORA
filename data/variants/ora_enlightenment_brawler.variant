@@ -1,80 +1,82 @@
 {
-  "displayName": "Brawler",
-  "fluxCapacitors": 10,
-  "fluxVents": 46,
-  "goalVariant": true,
-  "hullId": "ora_enlightenment",
-  "hullMods": [
-    "targetingunit",
-    "hardenedshieldemitter",
-    "fluxbreakers"
-  ],
-  "permaMods": [],
-  "sMods": [],
-  "variantId": "ora_enlightenment_brawler",
-  "weaponGroups": [
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0001": "ora_invocation",
-        "WS0002": "ora_invocation"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0003": "ora_sempiternal",
-        "WS0017": "irpulse",
-        "WS0019": "irpulse"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0004": "ora_sempiternal",
-        "WS0018": "irpulse",
-        "WS0020": "irpulse"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0006": "ora_eschewal",
-        "WS0007": "ora_eschewal"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0005": "ora_prayer",
-        "WS0008": "ora_prayer",
-        "WS0009": "ora_prayer",
-        "WS0010": "ora_prayer",
-        "WS0011": "ora_prayer"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0015": "heatseeker",
-        "WS0016": "heatseeker"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0013": "ora_choir",
-        "WS0014": "ora_choir",
-        "WS0021": "ora_choir",
-        "WS0022": "ora_choir"
-      }
-    }
-  ]
+    "displayName": "Brawler",
+    "fluxCapacitors": 0,
+    "fluxVents": 40,
+    "goalVariant": true,
+    "hullId": "ora_enlightenment",
+    "hullMods": [
+        "targetingunit",
+        "hardenedshieldemitter",
+        "stabilizedshieldemitter",
+        "fluxdistributor"
+    ],
+    "permaMods": [],
+    "quality": 0.5,
+    "variantId": "ora_enlightenment_brawler",
+    "weaponGroups": [
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "ora_sempiternal",
+                "WS0002": "ora_sempiternal"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0003": "ora_calling"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0004": "ora_calling"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0005": "ora_prayer",
+                "WS0008": "ora_prayer",
+                "WS0009": "ora_prayer",
+                "WS0010": "ora_prayer",
+                "WS0011": "ora_prayer"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0015": "sabot",
+                "WS0016": "sabot",
+                "WS0017": "sabot",
+                "WS0018": "sabot",
+                "WS0019": "sabot",
+                "WS0020": "sabot"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0006": "ora_echoes",
+                "WS0007": "ora_echoes"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0013": "ora_choir",
+                "WS0014": "ora_choir",
+                "WS0021": "ora_choir",
+                "WS0022": "ora_choir"
+            }
+        }
+    ],
+    "wings": []
 }

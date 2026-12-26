@@ -1,14 +1,15 @@
 {
     "displayName": "Artillery",
-    "fluxCapacitors": 24,
+    "fluxCapacitors": 25,
     "fluxVents": 30,
     "goalVariant": true,
     "hullId": "ora_revelation",
     "hullMods": [
-        "targetingunit"
+        "targetingunit",
+        "stabilizedshieldemitter"
     ],
     "permaMods": [],
-    "sMods": [],
+    "quality": 0.5,
     "variantId": "ora_revelation_artillery",
     "weaponGroups": [
         {
@@ -38,14 +39,8 @@
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0007": "heatseeker",
-                "WS0009": "heatseeker"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "ALTERNATING",
-            "weapons": {
                 "WS0008": "heatseeker",
+                "WS0009": "heatseeker",
                 "WS0010": "heatseeker"
             }
         },
@@ -59,5 +54,6 @@
                 "WS0012": "ora_choir"
             }
         }
-    ]
+    ],
+    "wings": []
 }

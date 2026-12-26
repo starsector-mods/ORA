@@ -1,12 +1,16 @@
 {
     "displayName": "Support",
-    "fluxCapacitors": 2,
+    "fluxCapacitors": 1,
     "fluxVents": 10,
     "goalVariant": true,
     "hullId": "ora_mirth",
-    "hullMods": [],
+    "hullMods": [
+        "targetingunit",
+        "fluxdistributor",
+        "stabilizedshieldemitter"
+    ],
     "permaMods": [],
-    "sMods": [],
+    "quality": 0.5,
     "variantId": "ora_mirth_support",
     "weaponGroups": [
         {
@@ -20,13 +24,7 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0003": "ora_litany"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
+                "WS0003": "ora_litany",
                 "WS0004": "ora_litany"
             }
         },
@@ -34,16 +32,11 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0002": "ora_recital"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0005": "ora_choir",
-                "WS0006": "ora_choir"
+                "WS0002": "pdlaser",
+                "WS0005": "pdlaser",
+                "WS0006": "pdlaser"
             }
         }
-    ]
+    ],
+    "wings": []
 }

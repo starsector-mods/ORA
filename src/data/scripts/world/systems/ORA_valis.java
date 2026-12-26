@@ -10,7 +10,6 @@ import com.fs.starfarer.api.campaign.SectorGeneratorPlugin;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.impl.MusicPlayerPluginImpl;
 import com.fs.starfarer.api.impl.campaign.DerelictShipEntityPlugin;
-import com.fs.starfarer.api.impl.campaign.ids.Conditions;
 import com.fs.starfarer.api.impl.campaign.ids.Entities;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.StarTypes;
@@ -93,8 +92,6 @@ public class ORA_valis implements SectorGeneratorPlugin {
         Misc.setAbandonedStationMarket("ora_relay_market", vls_station1);
         if (vls_station1.getMarket() != null) {
             vls_station1.getMarket().setName(txt("vls_stationDm"));
-            vls_station1.getMarket().addCondition(Conditions.THIN_ATMOSPHERE);
-            vls_station1.getMarket().addCondition(Conditions.IRRADIATED);
         }
 
         //RELAY
@@ -181,9 +178,14 @@ public class ORA_valis implements SectorGeneratorPlugin {
                 Factions.NEUTRAL);
         vls_station3.setCircularOrbitWithSpin(star, 140 + 60, 21000, 12000, 45, 45);
 
-        addDerelict(system, asteroidField2, "mule_d_Standard", ShipRecoverySpecial.ShipCondition.BATTERED, 250f, (Math.random() < 0.3f));
-        addDerelict(system, asteroidField2, "kite_Standard", ShipRecoverySpecial.ShipCondition.BATTERED, 350f, (Math.random() < 0.4f));
-        addDerelict(system, asteroidField2, "tarsus_d_Standard", ShipRecoverySpecial.ShipCondition.BATTERED, 450f, (Math.random() < 0.3f));
+        JumpPointAPI jumpPoint3 = Global.getFactory().createJumpPoint("vls_jumpPointC", "Lum'en Jump-Point");
+        jumpPoint3.setOrbit(Global.getFactory().createCircularOrbit(star, 140 + 67, 21000, 12000));
+        jumpPoint3.setStandardWormholeToHyperspaceVisual();
+        system.addEntity(jumpPoint3);
+
+        addDerelict(system, asteroidField2, "mule_d_Standard", ShipRecoverySpecial.ShipCondition.BATTERED, 250f, (StarSystemGenerator.random.nextFloat() < 0.3f));
+        addDerelict(system, asteroidField2, "kite_Standard", ShipRecoverySpecial.ShipCondition.BATTERED, 350f, (StarSystemGenerator.random.nextFloat() < 0.4f));
+        addDerelict(system, asteroidField2, "tarsus_d_Standard", ShipRecoverySpecial.ShipCondition.BATTERED, 450f, (StarSystemGenerator.random.nextFloat() < 0.3f));
 
         MagicCampaign.createDebrisField(
                 "valis_debrisL4", 500, 0.5f, 1000000, 0, 0,
@@ -210,8 +212,8 @@ public class ORA_valis implements SectorGeneratorPlugin {
         SectorEntityToken ship = BaseThemeGenerator.addSalvageEntity(system, Entities.WRECK, Factions.NEUTRAL, params);
         ship.setDiscoverable(true);
 
-        float orbitDays = 180f + (float) Math.random() * 180f;
-        ship.setCircularOrbit(focus, (float) Math.random() * 360f, orbitRadius, orbitDays);
+        float orbitDays = 180f + StarSystemGenerator.random.nextFloat() * 180f;
+        ship.setCircularOrbit(focus, StarSystemGenerator.random.nextFloat() * 360f, orbitRadius, orbitDays);
 
         if (recoverable) {
             boolean badCondition = Misc.isExtended() && Global.getSettings().getBoolean("ext_reduceDerelictQuality");

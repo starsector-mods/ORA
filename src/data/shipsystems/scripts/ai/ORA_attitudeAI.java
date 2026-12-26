@@ -1,56 +1,34 @@
 package data.shipsystems.scripts.ai;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.combat.CombatEngineAPI;
-import com.fs.starfarer.api.combat.ShipAPI;
-import com.fs.starfarer.api.combat.ShipEngineControllerAPI;
-import com.fs.starfarer.api.combat.ShipSystemAIScript;
-import com.fs.starfarer.api.combat.ShipSystemAPI;
+import com.fs.starfarer.api.combat.*;
 import com.fs.starfarer.api.combat.ShipSystemAPI.SystemState;
-import com.fs.starfarer.api.combat.ShipwideAIFlags;
 import com.fs.starfarer.api.combat.ShipwideAIFlags.AIFlags;
 import com.fs.starfarer.api.util.IntervalUtil;
 import data.scripts.ai.ORA_broadsideShipAI;
 import org.apache.log4j.Logger;
-import org.lazywizard.lazylib.FastTrig;
-import org.lazywizard.lazylib.MathUtils;
-import org.lazywizard.lazylib.VectorUtils;
+import org.lazywizard.lazylib.*;
 import org.lazywizard.lazylib.combat.AIUtils;
 import org.lwjgl.util.vector.Vector2f;
 
 /**
- * Custom AI for ORA Attitude Thrusters (ora_attitude — 0 flux, 3 charges, 20s regen,
- * +100 flat MaxSpeed, +100% accel/decel, +15/+100% turn rate, +30/+200% turn accel).
- *
- * Uses strict charge reservations and inter-use spacing so ships always hold emergency
- * charges for flank flips, breakaways, and lethal threats while still using lateral thrust:
- * - Priority 1 (ammo >= 1, may spend last charge, bypasses spacing cooldown):
- *   deliberate/survival flank flips, encirclement breakaways (RUN_QUICKLY), critical
- *   back-off, lethal missile dodge (shields off / high flux / low hull), extreme close yaw (>80°).
- * - Priority 2 (ammo >= 2, keeps 1 emergency charge in reserve, >=3.5s spacing):
- *   mine/border hazards, threatened collision avoidance, heavy lateral strafe evasion under fire,
- *   true lateral inertia reversals (drifting opposite the commanded strafe direction),
- *   broadside yaw realignment (>58°), pressured back-off.
- * - Priority 3 (ammo >= 3, full rack only, >=3.5s spacing):
- *   proactive lateral strafe burst under fire, yaw snaps (>42°), distant pursuit, out-of-duel transit.
+ * AI for ORA Attitude Thrusters (ora_attitude — 0 flux, 3 charges).
+ * Keeps ammo == 1 strictly for FLANK_FLIP, RUN_QUICKLY, EMERG_BACKOFF, MISSILE_DODGE, HAZARD_DODGE
+ * and enforces a 2.5s..3.5s non-emergency cooldown to prevent gap-close charge burn.
  */
 public class ORA_attitudeAI implements ShipSystemAIScript {
 
     private static final Logger LOG = Global.getLogger(ORA_attitudeAI.class);
-    private static final float NON_EMERG_COOLDOWN = 1.0f;
+    private static final float NON_EMERG_COOLDOWN = 3.5f;
+    private static final float MIN_NON_EMERG_COOLDOWN = 2.5f;
 
     private ShipAPI ship;
     private ShipSystemAPI system;
     private ShipwideAIFlags flags;
     private CombatEngineAPI engine;
     private final IntervalUtil timer = new IntervalUtil(0.15f, 0.25f);
-    private float nextLogAllowedTime = 0f;
-    private float nextNonEmergAllowedTime = 0f;
-    private boolean wasActiveOrDown = false;
-    private boolean pendingConfirm = false;
-    private int ammoBeforeUse = -1;
-    private float confirmAtTime = 0f;
-    private String lastReason = "";
+    private float nextLogAllowedTime, nextNonEmergAllowedTime;
+    private boolean wasActiveOrDown;
 
     @Override
     public void init(ShipAPI ship, ShipSystemAPI system, ShipwideAIFlags flags, CombatEngineAPI engine) {
@@ -62,238 +40,154 @@ public class ORA_attitudeAI implements ShipSystemAIScript {
 
     @Override
     public void advance(float amount, Vector2f missileDangerDir, Vector2f collisionDangerDir, ShipAPI target) {
-        if (ship == null || system == null || flags == null || engine == null || engine.isPaused()) {
-            return;
-        }
-        if (!ship.isAlive() || ship.isHulk()) {
-            return;
-        }
+        if (ship == null || system == null || flags == null || engine == null || engine.isPaused()) return;
+        if (!ship.isAlive() || ship.isHulk()) return;
 
-        // Stamp non-emergency cooldown when the system finishes its active/down/cooldown cycle and returns to IDLE
         SystemState sysState = system.getState();
-        float nowFrame = engine.getTotalElapsedTime(false);
+        float now = engine.getTotalElapsedTime(false);
         if (sysState == SystemState.IN || sysState == SystemState.ACTIVE
                 || sysState == SystemState.OUT || sysState == SystemState.COOLDOWN) {
             wasActiveOrDown = true;
         } else if (sysState == SystemState.IDLE && wasActiveOrDown) {
             wasActiveOrDown = false;
-            nextNonEmergAllowedTime = nowFrame + NON_EMERG_COOLDOWN;
+            float regenMult = (ship.getMutableStats() != null && ship.getMutableStats().getSystemRegenBonus() != null)
+                    ? Math.max(1f, ship.getMutableStats().getSystemRegenBonus().getBonusMult()) : 1f;
+            nextNonEmergAllowedTime = now + Math.max(MIN_NON_EMERG_COOLDOWN, NON_EMERG_COOLDOWN / regenMult);
         }
 
         timer.advance(amount);
-        if (!timer.intervalElapsed()) {
-            return;
+        if (!timer.intervalElapsed()) return;
+        if (sysState != SystemState.IDLE || system.isOutOfAmmo() || system.getAmmo() <= 0
+                || !system.canBeActivated() || ship.isShipSystemDisabled() || ship.controlsLocked()
+                || (ship.getTravelDrive() != null && ship.getTravelDrive().isActive())
+                || !AIUtils.canUseSystemThisFrame(ship)) return;
+
+        ShipEngineControllerAPI engines = ship.getEngineController();
+        if (engines != null && (engines.isFlamedOut() || engines.isDisabled())) return;
+        if (ship.getFluxTracker() != null && ship.getFluxTracker().isOverloadedOrVenting()) return;
+
+        int ammo = system.getAmmo();
+        int maxAmmo = Math.max(1, system.getMaxAmmo());
+        int reserveMin = Math.max(2, maxAmmo - 1);
+        float flux = (ship.getFluxTracker() != null) ? ship.getFluxTracker().getFluxLevel() : 0f;
+        boolean shieldsOff = ship.getShield() == null || ship.getShield().isOff();
+        boolean backingOff = flags.hasFlag(AIFlags.BACKING_OFF) || flags.hasFlag(AIFlags.BACK_OFF);
+        boolean incoming = flags.hasFlag(AIFlags.HAS_INCOMING_DAMAGE);
+
+        // Priority 1 (ammo >= 1, bypasses non-emergency cooldown): survival/emergency only
+        Object flipUntil = ship.getCustomData().get(ORA_broadsideShipAI.FLANK_FLIP_KEY);
+        if (!ship.isRetreating() && flipUntil instanceof Float && now <= (Float) flipUntil) {
+            activate("FLANK_FLIP", ammo, flux, 0f, now); return;
+        }
+        if (flags.hasFlag(AIFlags.RUN_QUICKLY)) { activate("RUN_QUICKLY", ammo, flux, 0f, now); return; }
+        if (backingOff && (flux > 0.72f || ship.getHullLevel() < 0.40f)) {
+            activate("EMERG_BACKOFF", ammo, flux, 0f, now); return;
+        }
+        if (missileDangerDir != null && ((shieldsOff && (flux >= 0.25f || ship.getHullLevel() < 0.80f))
+                || flux > 0.65f || ship.getHullLevel() < 0.50f)) {
+            activate("MISSILE_DODGE", ammo, flux, 0f, now); return;
+        }
+        if ((flags.hasFlag(AIFlags.HAS_POTENTIAL_MINE_TRIGGER_NEARBY)
+                && (incoming || flux > 0.35f || ship.getHullLevel() < 0.75f))
+                || (flags.hasFlag(AIFlags.AVOIDING_BORDER) && (incoming || flux > 0.50f))) {
+            activate("HAZARD_DODGE", ammo, flux, 0f, now); return;
         }
 
-        if (pendingConfirm) {
-            float now = engine.getTotalElapsedTime(false);
-            if (now >= confirmAtTime) {
-                pendingConfirm = false;
-                if (ORA_broadsideShipAI.TELEMETRY_ENABLED
-                        && system.getState() == SystemState.IDLE
-                        && system.getAmmo() >= ammoBeforeUse) {
-                    String hullId = (ship.getHullSpec() != null) ? ship.getHullSpec().getHullId() : "unknown";
-                    String name = (ship.getName() != null && !ship.getName().isEmpty()) ? ship.getName() : ship.getId();
-                    float t = Math.round(now * 10f) / 10f;
-                    boolean flamedOut = ship.getEngineController() != null
-                            && (ship.getEngineController().isFlamedOut() || ship.getEngineController().isDisabled());
-                    boolean ov = ship.getFluxTracker() != null && ship.getFluxTracker().isOverloadedOrVenting();
-                    boolean td = ship.getTravelDrive() != null && ship.getTravelDrive().isActive();
-                    LOG.info("[ORA_AI] t=" + t + "s [ATTITUDE_JETS_REJECTED] " + name + " (" + hullId + ") reason=" + lastReason
-                            + " ammo=" + system.getAmmo() + " state=" + system.getState()
-                            + " sysDis=" + ship.isShipSystemDisabled() + " ctrlLock=" + ship.controlsLocked()
-                            + " flamedOut=" + flamedOut + " ov=" + ov + " td=" + td
-                            + " canAct=" + system.canBeActivated());
-                }
+        ShipAPI effTarget = (target != null && target.isAlive() && !target.isHulk()) ? target : ship.getShipTarget();
+        if (incoming && effTarget != null && effTarget.isAlive() && !effTarget.isHulk() && (shieldsOff || flux > 0.45f)) {
+            float emergDist = MathUtils.getDistance(ship, effTarget);
+            if (emergDist < 1000f) {
+                float rb = MathUtils.getShortestRotation(ship.getFacing(),
+                        VectorUtils.getAngle(ship.getLocation(), effTarget.getLocation()));
+                float pref = flags.hasFlag(AIFlags.PREFER_LEFT_BROADSIDE) ? 90f
+                        : (flags.hasFlag(AIFlags.PREFER_RIGHT_BROADSIDE) ? -90f : (rb >= 0f ? 90f : -90f));
+                float emergYaw = Math.abs(MathUtils.getShortestRotation(pref, rb));
+                if (emergYaw > 100f) { activate("URGENT_YAW", ammo, flux, emergYaw, now); return; }
             }
         }
 
-        if (system.getState() != SystemState.IDLE
-                || system.isOutOfAmmo() || system.getAmmo() <= 0 || !system.canBeActivated()
-                || ship.isShipSystemDisabled() || ship.controlsLocked()
-                || (ship.getTravelDrive() != null && ship.getTravelDrive().isActive())
-                || !AIUtils.canUseSystemThisFrame(ship)) {
-            return;
+        // Everything below preserves ammo == 1 reserve and enforces non-emergency cooldown
+        if (ammo < reserveMin || now < nextNonEmergAllowedTime) return;
+
+        float moveDestDist = Float.NaN;
+        if (flags.hasFlag(AIFlags.MOVEMENT_DEST)) {
+            Object dest = flags.getCustom(AIFlags.MOVEMENT_DEST);
+            if (dest instanceof Vector2f && ship.getLocation() != null) {
+                moveDestDist = MathUtils.getDistance(ship.getLocation(), (Vector2f) dest);
+            }
         }
-        // Starsector does not block ENGINE_MOD activation during flameout (only travelDrive is blocked);
-        // skip voluntarily like vanilla maneuvering jets AI so charges are not wasted on dead engines.
-        ShipEngineControllerAPI engines = ship.getEngineController();
-        if (engines != null && (engines.isFlamedOut() || engines.isDisabled())) {
-            return;
-        }
-        // ora_attitude costs 0 flux: never block at high flux, only while overloaded or venting
-        if (ship.getFluxTracker() != null && ship.getFluxTracker().isOverloadedOrVenting()) {
+        boolean hasTransit = !Float.isNaN(moveDestDist) && moveDestDist > ORA_broadsideShipAI.WAYPOINT_TRANSIT_MIN_DIST;
+        boolean hasDest = !Float.isNaN(moveDestDist) && moveDestDist > ORA_broadsideShipAI.WAYPOINT_HOLD_RADIUS;
+
+        if (effTarget == null || !effTarget.isAlive() || effTarget.isHulk()) {
+            if (ammo >= maxAmmo && hasTransit && flux < 0.45f) activate("TRANSIT", ammo, flux, 0f, now);
             return;
         }
 
-        int ammo = system.getAmmo();
-        float fluxLevel = ship.getFluxTracker() != null ? ship.getFluxTracker().getFluxLevel() : 0f;
-        boolean shieldsOff = ship.getShield() == null || ship.getShield().isOff();
-        boolean backingOff = flags.hasFlag(AIFlags.BACKING_OFF) || flags.hasFlag(AIFlags.BACK_OFF);
-        boolean incomingDamage = flags.hasFlag(AIFlags.HAS_INCOMING_DAMAGE);
+        float dist = MathUtils.getDistance(ship, effTarget);
+        float gunRange = ORA_broadsideShipAI.getBroadsideGunRange(engine, ship);
+        float relBearing = MathUtils.getShortestRotation(ship.getFacing(),
+                VectorUtils.getAngle(ship.getLocation(), effTarget.getLocation()));
+        float desiredOffset = flags.hasFlag(AIFlags.PREFER_LEFT_BROADSIDE) ? 90f
+                : (flags.hasFlag(AIFlags.PREFER_RIGHT_BROADSIDE) ? -90f : (relBearing >= 0f ? 90f : -90f));
+        float yawErr = Math.abs(MathUtils.getShortestRotation(desiredOffset, relBearing));
 
-        boolean strafingLeft = engines != null && engines.isStrafingLeft();
-        boolean strafingRight = engines != null && engines.isStrafingRight();
-        boolean isStrafing = strafingLeft ^ strafingRight;
-        boolean isAccelerating = engines != null && engines.isAccelerating();
-        boolean isReversing = engines != null && engines.isAcceleratingBackwards();
+        boolean pursuing = flags.hasFlag(AIFlags.PURSUING) || flags.hasFlag(AIFlags.HARASS_MOVE_IN);
+        boolean anchored = !Float.isNaN(moveDestDist) && moveDestDist <= ORA_broadsideShipAI.WAYPOINT_HOLD_RADIUS && !pursuing;
+        boolean heavyThreat = ORA_broadsideShipAI.isUnderHeavyThreat(engine, ship)
+                || ORA_broadsideShipAI.isInCrossfire(engine, ship);
+        boolean capVsFrig = ship.isCapital() && effTarget.isFrigate() && !hasTransit;
+        boolean cautiousHold = ORA_broadsideShipAI.getCaptainAggression(ship) < -0.2f && !pursuing && !hasDest;
+        boolean allowGap = !heavyThreat && !capVsFrig && !cautiousHold
+                && !backingOff && !anchored && ship.getHullLevel() > 0.55f && gunRange > 0f && flux < 0.50f;
 
-        // Signed lateral velocity along the ship's current strafe direction (negative = reversing lateral drift)
+        // Gap-closing gated to full rack (>1.35x range) or reserve-safe pursuit (>1.55x range); never ammo==1
+        if (allowGap && ammo >= maxAmmo && dist > gunRange * 1.35f) {
+            activate("CLOSE_GAP", ammo, flux, yawErr, now); return;
+        }
+        if (allowGap && pursuing && dist > gunRange * 1.55f) {
+            activate("LONG_GAP_SPRINT", ammo, flux, yawErr, now); return;
+        }
+
+        boolean strafeL = engines != null && engines.isStrafingLeft();
+        boolean strafeR = engines != null && engines.isStrafingRight();
+        boolean isStrafing = strafeL ^ strafeR;
         float alignedLatVel = 0f;
         if (isStrafing && ship.getVelocity() != null) {
             double rad = Math.toRadians(ship.getFacing());
-            float leftX = -(float) FastTrig.sin(rad);
-            float leftY = (float) FastTrig.cos(rad);
-            float latVel = ship.getVelocity().x * leftX + ship.getVelocity().y * leftY;
-            alignedLatVel = strafingLeft ? latVel : -latVel;
-        }
-        float maxSpeed = Math.max(1f, ship.getMaxSpeed());
-
-        float now = engine.getTotalElapsedTime(false);
-        boolean nonEmergReady = now >= nextNonEmergAllowedTime;
-
-        // Priority 1 (may spend last charge, bypasses spacing cooldown): true emergencies only
-        Object flipUntilObj = ship.getCustomData().get(ORA_broadsideShipAI.FLANK_FLIP_KEY);
-        if (!ship.isRetreating() && flipUntilObj instanceof Float
-                && now <= (Float) flipUntilObj) {
-            activate("FLANK_FLIP", ammo, fluxLevel, 0f, true);
-            return;
+            float lat = ship.getVelocity().x * (-(float) FastTrig.sin(rad)) + ship.getVelocity().y * (float) FastTrig.cos(rad);
+            alignedLatVel = strafeL ? lat : -lat;
         }
 
-        if (flags.hasFlag(AIFlags.RUN_QUICKLY)) {
-            activate("RUN_QUICKLY", ammo, fluxLevel, 0f, true);
-            return;
-        }
-        if (backingOff && (fluxLevel > 0.72f || ship.getHullLevel() < 0.40f)) {
-            activate("EMERG_BACKOFF", ammo, fluxLevel, 0f, true);
-            return;
-        }
-        if (missileDangerDir != null
-                && ((shieldsOff && (fluxLevel >= 0.25f || ship.getHullLevel() < 0.80f))
-                || fluxLevel > 0.65f || ship.getHullLevel() < 0.50f)) {
-            activate("MISSILE_DODGE", ammo, fluxLevel, 0f, true);
-            return;
-        }
-
-        ShipAPI effectiveTarget = (target != null && target.isAlive() && !target.isHulk()) ? target : ship.getShipTarget();
-        if (effectiveTarget == null || !effectiveTarget.isAlive() || effectiveTarget.isHulk()) {
-            // Out-of-duel waypoint transit: willing to spend down to 2 charges (or last charge if safe)
-            if (nonEmergReady && ammo >= 2
-                    && flags.hasFlag(AIFlags.MOVEMENT_DEST) && fluxLevel < 0.45f) {
-                activate("TRANSIT", ammo, fluxLevel, 0f, false);
-            }
-            return;
-        }
-
-        float dist = MathUtils.getDistance(ship, effectiveTarget);
-        float gunRange = ORA_broadsideShipAI.getBroadsideGunRange(engine, ship);
-        float angleToTarget = VectorUtils.getAngle(ship.getLocation(), effectiveTarget.getLocation());
-        float relBearing = MathUtils.getShortestRotation(ship.getFacing(), angleToTarget);
-
-        // Determine desired broadside angle (+90 for port, -90 for starboard)
-        float desiredBroadsideOffset;
-        if (flags.hasFlag(AIFlags.PREFER_LEFT_BROADSIDE)) {
-            desiredBroadsideOffset = 90f;
-        } else if (flags.hasFlag(AIFlags.PREFER_RIGHT_BROADSIDE)) {
-            desiredBroadsideOffset = -90f;
-        } else {
-            desiredBroadsideOffset = relBearing >= 0f ? 90f : -90f;
-        }
-        float yawError = Math.abs(MathUtils.getShortestRotation(desiredBroadsideOffset, relBearing));
-
-        // Priority 1 (extreme close-range yaw emergency): broadside nearly inverted at close quarters
-        if (dist < 1100f && yawError > 80f) {
-            activate("URGENT_YAW", ammo, fluxLevel, yawError, true);
-            return;
-        }
-
-        if (!nonEmergReady) {
-            return;
-        }
-
-        // Priority 2 (ammo >= 2, keeps 1 emergency charge in reserve):
-        // prioritize closing gaps & real hazards so slow broadsiders sprint -> maneuver -> fire
-        if (ammo >= 2) {
-            if (!backingOff && ship.getHullLevel() > 0.55f && gunRange > 0f
-                    && ((dist > gunRange * 0.85f && fluxLevel < 0.50f)
-                    || (dist > gunRange * 1.15f && fluxLevel < 0.60f))) {
-                activate("CLOSE_GAP", ammo, fluxLevel, yawError, false);
-                return;
-            }
-            if ((flags.hasFlag(AIFlags.HAS_POTENTIAL_MINE_TRIGGER_NEARBY)
-                    && (incomingDamage || fluxLevel > 0.35f || ship.getHullLevel() < 0.75f))
-                    || (flags.hasFlag(AIFlags.AVOIDING_BORDER) && (incomingDamage || fluxLevel > 0.50f))) {
-                activate("HAZARD_DODGE", ammo, fluxLevel, yawError, false);
-                return;
-            }
-            if (collisionDangerDir != null && (backingOff || shieldsOff || fluxLevel > 0.55f)) {
-                activate("COLLISION", ammo, fluxLevel, yawError, false);
-                return;
-            }
-            if (missileDangerDir != null && (fluxLevel > 0.42f || isReversing || backingOff)) {
-                activate("MISSILE_EVADE", ammo, fluxLevel, yawError, false);
-                return;
-            }
-            if (isStrafing && incomingDamage
-                    && (fluxLevel > 0.45f
-                    || (shieldsOff && (fluxLevel >= 0.15f || ship.getHullLevel() <= 0.85f))
-                    || (dist < 850f && fluxLevel > 0.25f))) {
-                activate("STRAFE_EVADE", ammo, fluxLevel, yawError, false);
-                return;
-            }
-            // True lateral reversal: actually drifting opposite the commanded strafe direction
-            if (isStrafing && dist < 1500f && alignedLatVel < -maxSpeed * 0.15f) {
-                activate("STRAFE_REVERSAL", ammo, fluxLevel, yawError, false);
-                return;
-            }
-            if (dist < 1300f && yawError > 58f) {
-                activate("REALIGN_YAW", ammo, fluxLevel, yawError, false);
-                return;
-            }
-            if (backingOff && fluxLevel > 0.58f) {
-                activate("PRESSURED_BACKOFF", ammo, fluxLevel, yawError, false);
-                return;
-            }
-        }
-
-        // Far-out closing sprint: allow spending even the last charge when stranded safely outside fight
-        if (ammo == 1 && !backingOff && !incomingDamage && fluxLevel < 0.30f && ship.getHullLevel() > 0.70f
-                && dist > Math.max(1800f, gunRange * 1.25f)) {
-            activate("LONG_GAP_SPRINT", ammo, fluxLevel, yawError, false);
-            return;
-        }
-
-        // Priority 3 (full rack — 3/3 charges): proactive lateral strafe under fire, yaw snap, or closing
-        if (ammo >= 3) {
-            if (isStrafing && incomingDamage && dist < 1600f && fluxLevel < 0.60f) {
-                activate("STRAFE_BURST", ammo, fluxLevel, yawError, false);
-                return;
-            }
-            if (dist < 1400f && yawError > 42f) {
-                activate("SNAP_YAW", ammo, fluxLevel, yawError, false);
-                return;
-            }
-            if ((flags.hasFlag(AIFlags.PURSUING) || flags.hasFlag(AIFlags.HARASS_MOVE_IN))
-                    && dist > 1100f && fluxLevel < 0.45f) {
-                activate("PURSUIT", ammo, fluxLevel, yawError, false);
-            }
+        if (collisionDangerDir != null && (backingOff || shieldsOff || flux > 0.55f)) {
+            activate("COLLISION", ammo, flux, yawErr, now);
+        } else if (missileDangerDir != null && (flux > 0.42f || backingOff || (engines != null && engines.isAcceleratingBackwards()))) {
+            activate("MISSILE_EVADE", ammo, flux, yawErr, now);
+        } else if (isStrafing && incoming && (flux > 0.45f
+                || (shieldsOff && (flux >= 0.15f || ship.getHullLevel() <= 0.85f)) || (dist < 850f && flux > 0.25f))) {
+            activate("STRAFE_EVADE", ammo, flux, yawErr, now);
+        } else if (isStrafing && dist < 1500f && alignedLatVel < -Math.max(1f, ship.getMaxSpeed()) * 0.15f) {
+            activate("STRAFE_REVERSAL", ammo, flux, yawErr, now);
+        } else if (dist < 1200f && yawErr > 60f) {
+            activate("REALIGN_YAW", ammo, flux, yawErr, now);
+        } else if (backingOff && flux > 0.58f) {
+            activate("PRESSURED_BACKOFF", ammo, flux, yawErr, now);
+        } else if (ammo >= maxAmmo && isStrafing && incoming && dist < 1600f && flux < 0.60f) {
+            activate("STRAFE_BURST", ammo, flux, yawErr, now);
+        } else if (ammo >= maxAmmo && dist < 1300f && yawErr > 45f) {
+            activate("SNAP_YAW", ammo, flux, yawErr, now);
         }
     }
 
-    private void activate(String reason, int ammo, float fluxLevel, float yawError, boolean emergency) {
+    private void activate(String reason, int ammo, float flux, float yawErr, float now) {
         ship.useSystem();
-        float now = engine.getTotalElapsedTime(false);
-        pendingConfirm = true;
-        ammoBeforeUse = ammo;
-        confirmAtTime = now + 0.12f;
-        lastReason = reason;
         if (ORA_broadsideShipAI.TELEMETRY_ENABLED && now >= nextLogAllowedTime) {
             nextLogAllowedTime = now + 1.0f;
-            String hullId = (ship.getHullSpec() != null) ? ship.getHullSpec().getHullId() : "unknown";
+            String hull = (ship.getHullSpec() != null) ? ship.getHullSpec().getHullId() : "unknown";
             String name = (ship.getName() != null && !ship.getName().isEmpty()) ? ship.getName() : ship.getId();
-            float t = Math.round(now * 10f) / 10f;
-            LOG.info("[ORA_AI] t=" + t + "s [ATTITUDE_JETS] " + name + " (" + hullId + ") reason=" + reason
-                    + " ammo=" + ammo + " flux=" + Math.round(fluxLevel * 100f) + "% yawErr=" + Math.round(yawError) + "deg");
+            LOG.info("[ORA_AI] t=" + (Math.round(now * 10f) / 10f) + "s [ATTITUDE_JETS] " + name + " (" + hull
+                    + ") reason=" + reason + " ammo=" + ammo + " flux=" + Math.round(flux * 100f)
+                    + "% yawErr=" + Math.round(yawErr) + "deg");
         }
     }
 }

@@ -124,6 +124,9 @@ public class ORA_malachite implements SectorGeneratorPlugin {
         Misc.setAbandonedStationMarket("mlcht_ast1_market", ast1);
         if (ast1.getMarket() != null) {
             ast1.getMarket().setName(txt("mlct_POI1m"));
+            if (!Misc.isExtended()) {
+                ast1.getMarket().getSubmarket(Submarkets.SUBMARKET_STORAGE).getCargo().addMothballedShip(FleetMemberType.SHIP, "cerberus_d_pirates_Standard", "ISS Pale Reaver");
+            }
             if (Misc.isExtended() && Misc.usePartsBasedDModRepairs()) {
                 ast1.getMarket().getSubmarket(Submarkets.SUBMARKET_STORAGE).getCargo().addCommodity(Commodities.PARTS, 1);
             }
@@ -201,7 +204,7 @@ public class ORA_malachite implements SectorGeneratorPlugin {
             DebrisFieldTerrainPlugin.DebrisFieldParams debrisParams = new DebrisFieldTerrainPlugin.DebrisFieldParams(
                     100f, // field radius - should not go above 1000 for performance reasons
                     1f, // density, visual - affects number of debris pieces
-                    360f + (float) Math.random() * 1500, // duration in days
+                    360f + StarSystemGenerator.random.nextFloat() * 1500f, // duration in days
                     0f); // days the field will keep generating glowing pieces
             debrisParams.source = DebrisFieldTerrainPlugin.DebrisFieldSource.SALVAGE;
             debrisParams.baseDensity = 1;
@@ -212,13 +215,13 @@ public class ORA_malachite implements SectorGeneratorPlugin {
             debrisWreckage.setDiscoveryXP(200f);
             debrisWreckage.setCircularOrbit(
                     star,
-                    360 * (float) Math.random(),
+                    360f * StarSystemGenerator.random.nextFloat(),
                     9000,
                     2000
             );
 
-            debrisWreckage.addDropRandom("supply", 20, 500);
-            debrisWreckage.addDropRandom("weapons1", 10, 150);
+            debrisWreckage.addDropRandom("supply", Math.max(1, Math.round(20 * extLootMult)), Math.max(1, Math.round(500 * extLootMult)));
+            debrisWreckage.addDropRandom("weapons1", Math.max(1, Math.round(10 * extLootMult)), Math.max(1, Math.round(150 * extLootMult)));
 
             debrisWreckage.setId("ora_malachite_debris" + i);
         }
@@ -237,10 +240,15 @@ public class ORA_malachite implements SectorGeneratorPlugin {
         SectorEntityToken mlcht_station3 = system.addCustomEntity("ora_collector",
                 txt("mlct_stationD"),
                 "station_pirate_type",
-                "ORA");
+                Factions.NEUTRAL);
         mlcht_station3.setCircularOrbitPointingDown(mlcht3, 62, 600, 4f);
         mlcht_station3.setCustomDescriptionId("ora_iceCollector");
         mlcht_station3.setInteractionImage("illustrations", "cargo_loading");
+
+        Misc.setAbandonedStationMarket("ora_collector_market", mlcht_station3);
+        if (mlcht_station3.getMarket() != null) {
+            mlcht_station3.getMarket().setName(txt("mlct_stationD"));
+        }
 
         StarSystemGenerator.addOrbitingEntities(system, star, StarAge.OLD,
                 2, 4, // min/max entities to add

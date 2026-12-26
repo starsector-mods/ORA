@@ -1,16 +1,17 @@
 {
     "displayName": "Assault",
-    "fluxCapacitors": 24,
-    "fluxVents": 50,
+    "fluxCapacitors": 0,
+    "fluxVents": 41,
     "goalVariant": true,
     "hullId": "ora_enlightenment",
     "hullMods": [
-        "fluxbreakers",
         "targetingunit",
+        "stabilizedshieldemitter",
+        "fluxdistributor",
         "missleracks"
     ],
     "permaMods": [],
-    "sMods": [],
+    "quality": 0.5,
     "variantId": "ora_enlightenment_assault",
     "weaponGroups": [
         {
@@ -18,15 +19,7 @@
             "mode": "LINKED",
             "weapons": {
                 "WS0001": "ora_incantation",
-                "WS0006": "ora_eschewal"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0002": "ora_incantation",
-                "WS0007": "ora_eschewal"
+                "WS0002": "ora_incantation"
             }
         },
         {
@@ -47,23 +40,31 @@
             "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
-                "WS0005": "pilum",
-                "WS0008": "pilum",
-                "WS0009": "pilum",
-                "WS0010": "pilum",
-                "WS0011": "pilum"
+                "WS0005": "ora_prayer",
+                "WS0008": "ora_prayer",
+                "WS0009": "ora_prayer",
+                "WS0010": "ora_prayer",
+                "WS0011": "ora_prayer"
             }
         },
         {
             "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
-                "WS0015": "heatseeker",
-                "WS0016": "heatseeker",
-                "WS0017": "heatseeker",
-                "WS0018": "heatseeker",
-                "WS0019": "heatseeker",
-                "WS0020": "heatseeker"
+                "WS0015": "breach",
+                "WS0016": "breach",
+                "WS0017": "breach",
+                "WS0018": "breach",
+                "WS0019": "breach",
+                "WS0020": "breach"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0006": "ora_echoes",
+                "WS0007": "ora_echoes"
             }
         },
         {
@@ -76,5 +77,6 @@
                 "WS0022": "ora_choir"
             }
         }
-    ]
+    ],
+    "wings": []
 }

@@ -1,54 +1,55 @@
 {
-  "displayName": "Beamer",
-  "fluxCapacitors": 6,
-  "fluxVents": 20,
-  "goalVariant": true,
-  "hullId": "ora_grace",
-  "hullMods": [
-    "targetingunit",
-    "advancedoptics"
-  ],
-  "permaMods": [],
-  "sMods": [],
-  "variantId": "ora_grace_beamer",
-  "weaponGroups": [
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0001": "ionbeam"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0003": "gravitonbeam",
-        "WS0004": "gravitonbeam"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0005": "taclaser",
-        "WS0006": "taclaser"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0002": "heavyburst"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0007": "lrpdlaser",
-        "WS0008": "lrpdlaser"
-      }
-    }
-  ]
+    "displayName": "Standoff",
+    "fluxCapacitors": 6,
+    "fluxVents": 20,
+    "goalVariant": true,
+    "hullId": "ora_grace",
+    "hullMods": [
+        "targetingunit",
+        "stabilizedshieldemitter"
+    ],
+    "permaMods": [],
+    "quality": 0.5,
+    "variantId": "ora_grace_beamer",
+    "weaponGroups": [
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "ora_eschewal",
+                "WS0002": "ora_eschewal"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0003": "breachpod",
+                "WS0004": "breachpod"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0005": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0006": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0007": "ora_choir",
+                "WS0008": "ora_choir"
+            }
+        }
+    ],
+    "wings": []
 }

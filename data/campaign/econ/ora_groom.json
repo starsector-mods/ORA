@@ -4,14 +4,14 @@
         {
             "entities": ["ora_camillia", "ora_dock"],
             "faction": "ORA",
-            "size": 4,
+            "size": 3,
             "startingConditions": [
                 "water_surface",
                 "habitable",
                 "ore_sparse",
                 "rare_ore_sparse",
                 "high_gravity",
-                "population_4"
+                "population_3"
             ],
             "industries": [
                 "population",
@@ -25,9 +25,7 @@
             "faction": "tritachyon",
             "size": 4,
             "startingConditions": [
-                "population_4",
-                "irradiated",
-                "ruins_extensive"
+                "population_4"
             ],
             "industries": [
                 "population",
@@ -35,22 +33,7 @@
                 "orbitalstation_high",
                 "grounddefenses",
                 "patrolhq",
-                "techmining"
-            ]
-        },
-        {
-            "entities": ["ora_portia"],
-            "faction": "pirates",
-            "size": 4,
-            "startingConditions": [
-                "population_4"
-            ],
-            "industries": [
-                "population",
-                "spaceport",
-                "orbitalstation",
-                "patrolhq",
-                "grounddefenses"
+                "lightindustry"
             ]
         }
     ]

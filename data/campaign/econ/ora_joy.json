@@ -4,14 +4,14 @@
         {
             "entities": ["joy_satiate", "ora_famine"],
             "faction": "independent",
-            "size": 6,
+            "size": 5,
             "freePort": true,
             "startingConditions": [
                 "habitable",
                 "farmland_poor",
                 "volatiles_diffuse",
                 "inimical_biosphere",
-                "population_6"
+                "population_5"
             ],
             "industries": [
                 "population",
@@ -31,8 +31,7 @@
             "startingConditions": [
                 "population_5",
                 "ore_ultrarich",
-                "rare_ore_rich",
-                "meteor_impacts"
+                "rare_ore_rich"
             ],
             "industries": [
                 "population",
@@ -42,29 +41,7 @@
                 "battlestation",
                 "heavybatteries",
                 "patrolhq",
-                "heavyindustry",
                 "waystation"
-            ]
-        },
-        {
-            "entities": ["ora_suffering"],
-            "faction": "pirates",
-            "freePort": true,
-            "size": 4,
-            "startingConditions": [
-                "population_4",
-                "dense_atmosphere",
-                "toxic_atmosphere",
-                "irradiated",
-                "pollution",
-                "extreme_weather",
-                "ruins_extensive",
-                "volatiles_diffuse"
-            ],
-            "industries": [
-                "population",
-                "spaceport",
-                "mining"
             ]
         },
         {

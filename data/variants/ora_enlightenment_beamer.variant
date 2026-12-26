@@ -1,80 +1,81 @@
 {
-  "displayName": "Beamer",
-  "fluxCapacitors": 15,
-  "fluxVents": 50,
-  "goalVariant": true,
-  "hullId": "ora_enlightenment",
-  "hullMods": [
-    "targetingunit",
-    "advancedoptics",
-    "fluxdistributor"
-  ],
-  "permaMods": [],
-  "sMods": [],
-  "variantId": "ora_enlightenment_beamer",
-  "weaponGroups": [
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0001": "hil",
-        "WS0005": "ionbeam",
-        "WS0006": "gravitonbeam"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0002": "hil",
-        "WS0007": "gravitonbeam"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0003": "tachyonlance",
-        "WS0008": "gravitonbeam",
-        "WS0010": "gravitonbeam"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0004": "tachyonlance",
-        "WS0009": "gravitonbeam",
-        "WS0011": "gravitonbeam"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0015": "taclaser",
-        "WS0017": "taclaser"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0016": "taclaser",
-        "WS0018": "taclaser"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0013": "lrpdlaser",
-        "WS0014": "lrpdlaser",
-        "WS0019": "lrpdlaser",
-        "WS0020": "lrpdlaser",
-        "WS0021": "lrpdlaser",
-        "WS0022": "lrpdlaser"
-      }
-    }
-  ]
+    "displayName": "Siege",
+    "fluxCapacitors": 0,
+    "fluxVents": 49,
+    "goalVariant": true,
+    "hullId": "ora_enlightenment",
+    "hullMods": [
+        "targetingunit",
+        "fluxdistributor",
+        "stabilizedshieldemitter"
+    ],
+    "permaMods": [],
+    "quality": 0.5,
+    "variantId": "ora_enlightenment_beamer",
+    "weaponGroups": [
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "ora_incantation",
+                "WS0002": "ora_incantation"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0003": "ora_invocation",
+                "WS0004": "ora_invocation"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0006": "ora_eschewal",
+                "WS0007": "ora_eschewal",
+                "WS0008": "ora_eschewal",
+                "WS0009": "ora_eschewal"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0010": "sabotpod",
+                "WS0011": "sabotpod"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0015": "harpoon",
+                "WS0016": "harpoon",
+                "WS0017": "harpoon",
+                "WS0018": "harpoon"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0005": "ora_echoes"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0013": "ora_choir",
+                "WS0014": "ora_choir",
+                "WS0019": "ora_choir",
+                "WS0020": "ora_choir",
+                "WS0021": "ora_choir",
+                "WS0022": "ora_choir"
+            }
+        }
+    ],
+    "wings": []
 }

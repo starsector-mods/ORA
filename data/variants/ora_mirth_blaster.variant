@@ -1,45 +1,41 @@
 {
-  "displayName": "Blaster",
-  "fluxCapacitors": 5,
-  "fluxVents": 10,
-  "goalVariant": true,
-  "hullId": "ora_mirth",
-  "hullMods": [
-    "fluxbreakers"
-  ],
-  "permaMods": [],
-  "sMods": [],
-  "variantId": "ora_mirth_blaster",
-  "weaponGroups": [
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0001": "pulselaser"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0003": "ora_recital"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0004": "ora_recital"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0002": "ora_choir",
-        "WS0005": "ora_choir",
-        "WS0006": "ora_choir"
-      }
-    }
-  ]
+    "displayName": "Blaster",
+    "fluxCapacitors": 4,
+    "fluxVents": 10,
+    "goalVariant": true,
+    "hullId": "ora_mirth",
+    "hullMods": [
+        "fluxdistributor",
+        "stabilizedshieldemitter"
+    ],
+    "permaMods": [],
+    "quality": 0.5,
+    "variantId": "ora_mirth_blaster",
+    "weaponGroups": [
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "pulselaser"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0003": "ora_recital",
+                "WS0004": "ora_recital"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0002": "pdlaser",
+                "WS0005": "ora_choir",
+                "WS0006": "ora_choir"
+            }
+        }
+    ],
+    "wings": []
 }

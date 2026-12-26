@@ -1,14 +1,15 @@
 {
     "displayName": "Brawler",
-    "fluxCapacitors": 12,
+    "fluxCapacitors": 3,
     "fluxVents": 30,
     "goalVariant": true,
     "hullId": "ora_elevation",
     "hullMods": [
-        "unstable_injector"
+        "unstable_injector",
+        "stabilizedshieldemitter"
     ],
     "permaMods": [],
-    "sMods": [],
+    "quality": 0.5,
     "variantId": "ora_elevation_brawler",
     "weaponGroups": [
         {
@@ -22,13 +23,7 @@
             "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
-                "WS0002": "typhoon"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "ALTERNATING",
-            "weapons": {
+                "WS0002": "typhoon",
                 "WS0003": "typhoon"
             }
         },

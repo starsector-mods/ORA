@@ -1,15 +1,15 @@
 {
     "displayName": "Blaster",
     "fluxCapacitors": 0,
-    "fluxVents": 24,
+    "fluxVents": 27,
     "goalVariant": true,
     "hullId": "ora_beatitude",
     "hullMods": [
-        "fluxbreakers",
-        "stabilizedshieldemitter"
+        "stabilizedshieldemitter",
+        "fluxdistributor"
     ],
     "permaMods": [],
-    "sMods": [],
+    "quality": 0.5,
     "variantId": "ora_beatitude_blaster",
     "weaponGroups": [
         {
@@ -64,11 +64,12 @@
             "weapons": {
                 "WS0003": "ora_choir",
                 "WS0004": "ora_choir",
-                "WS0011": "ora_choir",
-                "WS0012": "ora_choir",
+                "WS0011": "pdlaser",
+                "WS0012": "pdlaser",
                 "WS0015": "ora_choir",
                 "WS0016": "ora_choir"
             }
         }
-    ]
+    ],
+    "wings": []
 }

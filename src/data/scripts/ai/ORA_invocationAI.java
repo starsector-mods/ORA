@@ -1,6 +1,7 @@
 package data.scripts.ai;
 
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.combat.AutofireAIPlugin;
 import com.fs.starfarer.api.combat.CollisionClass;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
@@ -9,6 +10,7 @@ import com.fs.starfarer.api.combat.MissileAIPlugin;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipCommand;
+import com.fs.starfarer.api.combat.WeaponGroupAPI;
 import java.awt.Color;
 import org.lazywizard.lazylib.FastTrig;
 import org.lazywizard.lazylib.MathUtils;
@@ -22,31 +24,55 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
 
     private static final Vector2f ZERO = new Vector2f(0f, 0f);
     private static final Color EXPLOSION_COLOR = new Color(100, 25, 200, 255);
-    private static final int SHARD_COUNT = 6;
-    private static final float SHARD_CONE = 24f;
+    private static final int SHARD_COUNT = 3;
+    private static final float SHARD_CONE = 18f;
+    private static final float DETONATION_RANGE = 300f;
+    private static final float DAMPING = 0.1f;
+    private static final float CHECK_INTERVAL = 0.10f;
 
-    //////////////////////
-    //     SETTINGS     //
-    //////////////////////
-
-    // Damping of the turn speed when closing on the desired aim. The smaller the snappier.
-    private final float DAMPING = 0.1f;
-
-    // Max speed of the missile after modifiers.
     private final float MAX_SPEED;
-    private final float DETONATION_RANGE = 300f;
+    private final int searchRange;
     private CombatEngineAPI engine;
     private final MissileAPI missile;
     private CombatEntityAPI target;
     private Vector2f lead;
-    private boolean launch = true;
-    private float timer = 0f;
-    private final float check = 0.10f;
+    private float timer = CHECK_INTERVAL;
 
     public ORA_invocationAI(MissileAPI missile, ShipAPI launchingShip) {
         this.engine = Global.getCombatEngine();
         this.missile = missile;
         this.MAX_SPEED = missile.getMaxSpeed();
+        this.searchRange = (missile.getWeapon() != null ? (int) missile.getWeapon().getRange() : 1150) + 300;
+        missile.setCollisionClass(CollisionClass.NONE);
+
+        ShipAPI source = missile.getSource() != null ? missile.getSource() : launchingShip;
+        CombatEntityAPI picked = null;
+
+        // Capture intended autofire target immediately in constructor before shipTarget changes
+        if (source != null && missile.getWeapon() != null) {
+            WeaponGroupAPI group = source.getWeaponGroupFor(missile.getWeapon());
+            if (group != null && group.isAutofiring() && group.getAutofirePlugin(missile.getWeapon()) != null) {
+                AutofireAIPlugin auto = group.getAutofirePlugin(missile.getWeapon());
+                ShipAPI autoTarget = auto.getTargetShip();
+                if (isValidTarget(autoTarget)) {
+                    picked = autoTarget;
+                }
+            }
+        }
+        if (picked == null && source != null) {
+            ShipAPI st = source.getShipTarget();
+            if (isValidTarget(st) && MathUtils.getDistance(missile, st) <= searchRange + st.getCollisionRadius()) {
+                picked = st;
+            }
+        }
+        if (picked == null) {
+            picked = acquireFallbackTarget();
+        }
+
+        setTarget(picked);
+        if (this.target != null && this.target.getLocation() != null) {
+            updateLead();
+        }
     }
 
     @Override
@@ -68,42 +94,40 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
             return;
         }
 
-        // Target acquisition on launch (prefer 180-degree forward cone, fall back to 360-degree omni so off-bore shots never dud)
-        if (launch) {
-            launch = false;
-            int range = missile.getWeapon() != null ? (int) missile.getWeapon().getRange() : 1150;
-            CombatEntityAPI picked = MagicTargeting.pickTarget(
-                    missile, MagicTargeting.targetSeeking.NO_RANDOM, range, 180, 0, 1, 1, 1, 1, true);
-            if (picked == null) {
-                picked = MagicTargeting.pickTarget(
-                        missile, MagicTargeting.targetSeeking.NO_RANDOM, range, 360, 0, 1, 1, 1, 1, true);
-            }
-            setTarget(picked);
-            missile.setCollisionClass(CollisionClass.NONE);
-            timer = check;
-        }
-
         // Always accelerate even without a target so the missile doesn't stall unpowered
         missile.giveCommand(ShipCommand.ACCELERATE);
 
-        if (target == null || !engine.isEntityInPlay(target)) {
-            return;
-        }
-
         timer += amount;
-        if (timer >= check) {
-            timer -= check;
+        boolean targetInvalid = !isValidTarget(target);
+        if (targetInvalid) {
+            target = null;
+            lead = null;
+            if (timer >= CHECK_INTERVAL) {
+                timer -= CHECK_INTERVAL;
+                CombatEntityAPI reacquired = acquireFallbackTarget();
+                if (isValidTarget(reacquired)) {
+                    setTarget(reacquired);
+                    updateLead();
+                }
+            }
+            if (target == null) {
+                return;
+            }
+        } else if (timer >= CHECK_INTERVAL) {
+            timer -= CHECK_INTERVAL;
 
             // Detonation check
             if (MathUtils.isWithinRange(missile, target, DETONATION_RANGE)) {
-                float aim = missile.getVelocity().lengthSquared() > 1f
-                        ? VectorUtils.getFacing(missile.getVelocity())
-                        : missile.getFacing();
+                float aim = (target.getLocation() != null)
+                        ? angleBetween(missile.getLocation(), target.getLocation())
+                        : (missile.getVelocity().lengthSquared() > 1f
+                                ? VectorUtils.getFacing(missile.getVelocity())
+                                : missile.getFacing());
 
                 float step = SHARD_CONE / (SHARD_COUNT - 1);
                 float startAngle = aim - (SHARD_CONE * 0.5f);
                 for (int i = 0; i < SHARD_COUNT; i++) {
-                    float shardAngle = startAngle + step * i + ((float) Math.random() - 0.5f) * 2f;
+                    float shardAngle = MathUtils.clampAngle(startAngle + step * i);
                     engine.spawnProjectile(
                             missile.getSource(),
                             missile.getWeapon(),
@@ -176,16 +200,7 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
                 return;
             }
 
-            // Best intercepting point
-            lead = AIUtils.getBestInterceptPoint(
-                    missile.getLocation(),
-                    MAX_SPEED,
-                    target.getLocation(),
-                    target.getVelocity()
-            );
-            if (lead == null) {
-                lead = target.getLocation();
-            }
+            updateLead();
         }
 
         if (lead == null) {
@@ -205,6 +220,42 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
         // Damp angular velocity if the missile aim is getting close to the targeted angle
         if (Math.abs(aimAngle) < Math.abs(missile.getAngularVelocity()) * DAMPING) {
             missile.setAngularVelocity(aimAngle / DAMPING);
+        }
+    }
+
+    private CombatEntityAPI acquireFallbackTarget() {
+        CombatEntityAPI picked = MagicTargeting.pickTarget(
+                missile, MagicTargeting.targetSeeking.NO_RANDOM, searchRange, 180, 0, 1, 1, 1, 1, true);
+        if (!isValidTarget(picked)) {
+            picked = MagicTargeting.pickTarget(
+                    missile, MagicTargeting.targetSeeking.NO_RANDOM, searchRange, 360, 0, 1, 1, 1, 1, true);
+        }
+        return isValidTarget(picked) ? picked : null;
+    }
+
+    private boolean isValidTarget(CombatEntityAPI candidate) {
+        if (candidate == null || candidate.getOwner() == missile.getOwner()) {
+            return false;
+        }
+        if (engine != null && !engine.isEntityInPlay(candidate)) {
+            return false;
+        }
+        if (candidate instanceof ShipAPI) {
+            ShipAPI s = (ShipAPI) candidate;
+            return s.isAlive() && !s.isHulk();
+        }
+        return true;
+    }
+
+    private void updateLead() {
+        lead = AIUtils.getBestInterceptPoint(
+                missile.getLocation(),
+                MAX_SPEED,
+                target.getLocation(),
+                target.getVelocity()
+        );
+        if (lead == null) {
+            lead = target.getLocation();
         }
     }
 

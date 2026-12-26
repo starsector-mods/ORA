@@ -1,55 +1,73 @@
 {
-  "displayName": "Miner",
-  "fluxCapacitors": 30,
-  "fluxVents": 30,
-  "goalVariant": true,
-  "hullId": "ora_revelation",
-  "hullMods": [
-    "reinforcedhull",
-    "surveying_equipment",
-    "efficiency_overhaul",
-    "autorepair",
-    "insulatedengine"
-  ],
-  "permaMods": [],
-  "sMods": [],
-  "variantId": "ora_revelation_miner",
-  "weaponGroups": [
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0001": "hil"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0002": "miningblaster",
-        "WS0003": "miningblaster",
-        "WS0004": "miningblaster"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0005": "mininglaser",
-        "WS0007": "mininglaser",
-        "WS0009": "mininglaser",
-        "WS0011": "mininglaser"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0006": "mininglaser",
-        "WS0008": "mininglaser",
-        "WS0010": "mininglaser",
-        "WS0012": "mininglaser"
-      }
-    }
-  ]
+    "displayName": "Frontier",
+    "fluxCapacitors": 0,
+    "fluxVents": 15,
+    "goalVariant": true,
+    "hullId": "ora_revelation",
+    "hullMods": [
+        "targetingunit",
+        "reinforcedhull",
+        "surveying_equipment",
+        "efficiency_overhaul"
+    ],
+    "permaMods": [],
+    "quality": 0.5,
+    "variantId": "ora_revelation_miner",
+    "weaponGroups": [
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "ora_calling"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0002": "ora_prayer"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0003": "ora_eschewal"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0007": "ora_litany",
+                "WS0009": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0008": "ora_litany",
+                "WS0010": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0004": "ora_echoes"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0005": "ora_choir",
+                "WS0006": "ora_choir",
+                "WS0011": "ora_choir",
+                "WS0012": "ora_choir"
+            }
+        }
+    ],
+    "wings": []
 }

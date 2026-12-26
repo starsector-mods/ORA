@@ -1,47 +1,54 @@
 {
-  "displayName": "Beamer",
-  "fluxCapacitors": 4,
-  "fluxVents": 10,
-  "goalVariant": true,
-  "hullId": "ora_bliss",
-  "hullMods": [
-    "advancedoptics"
-  ],
-  "permaMods": [],
-  "sMods": [],
-  "variantId": "ora_bliss_beamer",
-  "weaponGroups": [
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0002": "taclaser",
-        "WS0003": "taclaser"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0005": "taclaser",
-        "WS0007": "taclaser"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0006": "taclaser",
-        "WS0008": "taclaser"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0001": "lrpdlaser",
-        "WS0004": "lrpdlaser"
-      }
-    }
-  ]
+    "displayName": "Escort",
+    "fluxCapacitors": 0,
+    "fluxVents": 9,
+    "goalVariant": true,
+    "hullId": "ora_bliss",
+    "hullMods": [
+        "targetingunit"
+    ],
+    "permaMods": [],
+    "quality": 0.5,
+    "variantId": "ora_bliss_beamer",
+    "weaponGroups": [
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0002": "ora_litany",
+                "WS0003": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0005": "ioncannon"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0006": "ioncannon"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0007": "breach",
+                "WS0008": "breach"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "ora_choir",
+                "WS0004": "ora_choir"
+            }
+        }
+    ],
+    "wings": []
 }

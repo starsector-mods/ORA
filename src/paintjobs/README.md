@@ -54,6 +54,7 @@ python3 src/paintjobs/build_ora_paintjobs.py --packages DiableVanguard ScyAegis 
 python3 src/paintjobs/build_ora_paintjobs.py \
   --custom-id CobaltShard \
   --custom-name "Cobalt Shard" \
+  --description "Cobalt steel splinter livery." \
   --base-template blue \
   --pattern scy_aerospace \
   --colors 84,106,122 152,160,166 204,150,56 \
@@ -77,5 +78,5 @@ python3 src/paintjobs/build_ora_paintjobs.py --preset-file src/paintjobs/presets
 ## Installed Outputs (`--install`)
 - `graphics/ORA/paintjobs/<Id>/ships/` — 17 sprites aligned to `GreenFractal/ships/` (`IoU ≈ 0.9988`)
 - `graphics/ORA/paintjobs/<Id>/weapons/` — 25 matching weapon sprites
-- `data/config/paintjobs/ORA_<Id>_<Ship>.paintjob` — 17 strict JSON engine/shield/vent configs
-- `data/config/paintjobs/magic_paintjobs.csv` & `magic_weapon_paintjobs.csv` — idempotently appended rows
+- `data/config/paintjobs/ORA_<Id>_<Ship>.paintjob` — 17 strict JSON engine/shield/vent configs (fallback derived from `palette.accent` when `paintjob_json` is omitted)
+- `data/config/paintjobs/magic_paintjobs.csv` & `magic_weapon_paintjobs.csv` — idempotently appended rows with concise (`< 5` words) theme descriptions (existing non-empty descriptions are always preserved; `Imperial` and `CrimsonObsidian` use progression unlocks via `unlockedAutomatically=FALSE`)

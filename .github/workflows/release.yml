@@ -1,0 +1,133 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - '*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release (e.g. v1.0 or 1.0)'
+        required: true
+
+jobs:
+  package-and-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set Release Version
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG_VERSION="${{ github.event.inputs.version }}"
+          else
+            TAG_VERSION="${GITHUB_REF_NAME}"
+          fi
+          CLEAN_VERSION="${TAG_VERSION#v}"
+          echo "TAG_VERSION=${TAG_VERSION}" >> "$GITHUB_ENV"
+          echo "CLEAN_VERSION=${CLEAN_VERSION}" >> "$GITHUB_ENV"
+
+      - name: Validate Mod Assets & JAR Bytecode
+        run: |
+          python3 - <<'PY'
+          import csv, json, os, struct, zipfile
+
+          jar_path = "jars/ORA.jar"
+          assert os.path.isfile(jar_path), "jars/ORA.jar not found!"
+          with zipfile.ZipFile(jar_path) as z:
+              majors = set()
+              cls_count = 0
+              for name in z.namelist():
+                  if name.endswith(".class"):
+                      majors.add(struct.unpack(">H", z.read(name)[6:8])[0])
+                      cls_count += 1
+          assert cls_count > 0, "jars/ORA.jar contains no .class files!"
+          assert majors == {61}, f"Expected Java 17 bytecode (61), got {sorted(majors)}"
+
+          for rel in ("mod_info.json", "ORA.version", "data/config/settings.json"):
+              with open(rel, encoding="utf-8") as f:
+                  json.load(f)
+
+          csv_specs = {
+              "data/hulls/ship_data.csv": 59,
+              "data/weapons/weapon_data.csv": 49,
+              "data/hulls/wing_data.csv": 29,
+              "data/hullmods/hull_mods.csv": 20,
+              "data/shipsystems/ship_systems.csv": 28,
+              "data/strings/descriptions.csv": 8,
+          }
+          for rel, exp in csv_specs.items():
+              with open(rel, encoding="utf-8") as f:
+                  r = csv.reader(f)
+                  hdr = next(r)
+                  assert len(hdr) == exp, f"{rel}: header has {len(hdr)} cols, expected {exp}"
+                  for i, row in enumerate(r, 2):
+                      if not row or all(not c.strip() for c in row) or row[0].strip().startswith("#"):
+                          continue
+                      assert len(row) == exp, f"{rel}:{i} has {len(row)} cols, expected {exp}"
+
+          print(f"Validation OK: {cls_count} Java 17 classes, strict JSONs & 0.98.5a CSVs verified.")
+          PY
+
+      - name: Extract Release Notes
+        run: |
+          mkdir -p releases
+          python3 - <<'PY'
+          import os, re
+
+          ver = os.environ["CLEAN_VERSION"]
+          lines = open("CHANGELOGS.txt", encoding="utf-8", errors="replace").read().splitlines()
+          out = []
+          capturing = False
+          ver_header = re.compile(r"^[0-9]+(?:\.[0-9]+)+(?:[A-Za-z0-9._-]*)?$")
+          for line in lines:
+              stripped = line.strip()
+              if not capturing:
+                  if stripped == ver:
+                      capturing = True
+                  continue
+              if ver_header.match(stripped):
+                  break
+              out.append(line)
+          text = "\n".join(out).strip()
+          if not text:
+              text = f"Outer Rim Alliance (ORA) {ver} release."
+          with open("releases/release_notes.md", "w", encoding="utf-8") as f:
+              f.write(text + "\n")
+          PY
+
+      - name: Package Release Zip
+        run: |
+          set -euo pipefail
+
+          STAGE="releases/ORA"
+          rm -rf "${STAGE}"
+          mkdir -p "${STAGE}/jars"
+
+          cp mod_info.json "${STAGE}/"
+          cp ORA.version "${STAGE}/"
+          cp CHANGELOGS.txt "${STAGE}/"
+          cp icon.ico "${STAGE}/"
+          cp jars/ORA.jar "${STAGE}/jars/"
+          cp -r data "${STAGE}/"
+          cp -r sounds "${STAGE}/"
+          cp -r graphics "${STAGE}/"
+
+          # Exclude dev-only artist template sheets (~7.2 MB) from player release zip
+          rm -rf "${STAGE}/graphics/ORA/paintjobs/templates"
+
+          ZIP_NAME="ORA-${CLEAN_VERSION}.zip"
+          (cd releases && zip -r -9 "${ZIP_NAME}" ORA)
+          ls -lh "releases/${ZIP_NAME}"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG_VERSION }}
+          name: ORA ${{ env.CLEAN_VERSION }}
+          body_path: releases/release_notes.md
+          files: releases/ORA-${{ env.CLEAN_VERSION }}.zip

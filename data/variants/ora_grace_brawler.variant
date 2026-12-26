@@ -1,53 +1,48 @@
 {
-  "displayName": "Brawler",
-  "fluxCapacitors": 6,
-  "fluxVents": 20,
-  "goalVariant": true,
-  "hullId": "ora_grace",
-  "hullMods": [
-    "missleracks"
-  ],
-  "permaMods": [],
-  "sMods": [],
-  "variantId": "ora_grace_brawler",
-  "weaponGroups": [
-    {
-      "autofire": false,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0001": "ora_animus"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0003": "sabotpod",
-        "WS0004": "sabotpod"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0005": "ora_recital"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0006": "ora_recital"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0002": "heavyburst",
-        "WS0007": "ora_choir",
-        "WS0008": "ora_choir"
-      }
-    }
-  ]
+    "displayName": "Brawler",
+    "fluxCapacitors": 11,
+    "fluxVents": 20,
+    "goalVariant": true,
+    "hullId": "ora_grace",
+    "hullMods": [
+        "missleracks"
+    ],
+    "permaMods": [],
+    "quality": 0.5,
+    "variantId": "ora_grace_brawler",
+    "weaponGroups": [
+        {
+            "autofire": false,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "ora_animus"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0003": "sabotpod",
+                "WS0004": "sabotpod"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0005": "ora_recital",
+                "WS0006": "ora_recital"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0002": "heavyburst",
+                "WS0007": "ora_choir",
+                "WS0008": "ora_choir"
+            }
+        }
+    ],
+    "wings": []
 }

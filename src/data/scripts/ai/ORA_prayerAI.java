@@ -2,12 +2,14 @@
 package data.scripts.ai;
 
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.combat.AutofireAIPlugin;
 import com.fs.starfarer.api.combat.CollisionClass;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.MissileAIPlugin;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipCommand;
+import com.fs.starfarer.api.combat.WeaponGroupAPI;
 import com.fs.starfarer.api.util.IntervalUtil;
 import java.awt.Color;
 import org.lazywizard.lazylib.FastTrig;
@@ -20,13 +22,15 @@ import org.magiclib.util.MagicTargeting;
 public class ORA_prayerAI implements MissileAIPlugin {
 
     private static final float DAMPING = 0.05f;
+    // Forward search cone: 150-degree full cone (75-degree half-angle), capped at 85 deg max off-bore
+    private static final int FALLBACK_FULL_CONE_DEG = 150;
+    private static final float MAX_HALF_ANGLE_DEG = 85f;
 
     private CombatEngineAPI engine;
     private final MissileAPI missile;
     private ShipAPI target;
     private Vector2f lead;
     private final Vector2f spreadOffset = new Vector2f();
-    private boolean launch = false;
     private final float MAX_SPEED;
     private final float offset;
     private final IntervalUtil reLeadTimer = new IntervalUtil(0.12f, 0.18f);
@@ -41,6 +45,57 @@ public class ORA_prayerAI implements MissileAIPlugin {
         this.MAX_SPEED = missile.getMaxSpeed();
         this.offset = MathUtils.getRandomNumberInRange(2.0f, 4.0f);
         this.engine = Global.getCombatEngine();
+
+        ShipAPI source = missile.getSource() != null ? missile.getSource() : launchingShip;
+        int searchRange = Math.max(1700,
+                (missile.getWeapon() != null ? (int) missile.getWeapon().getRange() : 1400) + 300);
+
+        // Capture intended autofire target immediately in constructor before shipTarget changes
+        ShipAPI picked = null;
+        if (source != null && missile.getWeapon() != null) {
+            WeaponGroupAPI group = source.getWeaponGroupFor(missile.getWeapon());
+            if (group != null && group.isAutofiring() && group.getAutofirePlugin(missile.getWeapon()) != null) {
+                AutofireAIPlugin auto = group.getAutofirePlugin(missile.getWeapon());
+                ShipAPI autoTarget = auto.getTargetShip();
+                if (isValidForwardTarget(autoTarget)) {
+                    picked = autoTarget;
+                }
+            }
+        }
+        if (picked == null && source != null) {
+            ShipAPI st = source.getShipTarget();
+            if (isValidForwardTarget(st)
+                    && MathUtils.getDistance(missile, st) <= searchRange + st.getCollisionRadius()) {
+                picked = st;
+            }
+        }
+        if (picked == null) {
+            ShipAPI fallback = MagicTargeting.pickMissileTarget(
+                    missile,
+                    MagicTargeting.targetSeeking.NO_RANDOM,
+                    searchRange,
+                    FALLBACK_FULL_CONE_DEG,
+                    0,
+                    2,
+                    4,
+                    8,
+                    16
+            );
+            if (isValidForwardTarget(fallback)) {
+                picked = fallback;
+            }
+        }
+
+        this.target = picked;
+        if (this.target != null) {
+            // Per-rocket spread within target collision radius so volleys saturate shields cleanly
+            Vector2f rand = MathUtils.getRandomPointInCircle(new Vector2f(), target.getCollisionRadius() * 0.55f);
+            spreadOffset.set(rand.x, rand.y);
+            updateLead();
+        } else {
+            lead = MathUtils.getPoint(missile.getLocation(), 2000f,
+                    missile.getFacing() + MathUtils.getRandomNumberInRange(-15f, 15f));
+        }
     }
 
     //////////////////////
@@ -67,34 +122,6 @@ public class ORA_prayerAI implements MissileAIPlugin {
 
         // Forced acceleration by default
         missile.giveCommand(ShipCommand.ACCELERATE);
-
-        if (!launch) {
-            // Find proper target within 180-degree cone (matching ORA_missileDiscipline)
-            target = (ShipAPI) MagicTargeting.pickMissileTarget(
-                    missile,
-                    MagicTargeting.targetSeeking.NO_RANDOM,
-                    2000,
-                    180,
-                    1,
-                    2,
-                    4,
-                    8,
-                    16
-            );
-
-            if (target == null) {
-                lead = MathUtils.getPoint(missile.getLocation(), 2000f,
-                        missile.getFacing() + MathUtils.getRandomNumberInRange(-15f, 15f));
-            } else {
-                // Per-rocket spread within target collision radius so volleys saturate shields cleanly
-                Vector2f rand = MathUtils.getRandomPointInCircle(new Vector2f(), target.getCollisionRadius() * 0.55f);
-                spreadOffset.set(rand.x, rand.y);
-                updateLead();
-            }
-
-            launch = (lead != null);
-            return;
-        }
 
         reLeadTimer.advance(amount);
         if (reLeadTimer.intervalElapsed()) {
@@ -127,6 +154,21 @@ public class ORA_prayerAI implements MissileAIPlugin {
         if (Math.abs(aimAngle) < Math.abs(missile.getAngularVelocity()) * DAMPING) {
             missile.setAngularVelocity(aimAngle / DAMPING);
         }
+    }
+
+    private boolean isValidForwardTarget(ShipAPI candidate) {
+        if (candidate == null || candidate.getOwner() == missile.getOwner()
+                || !candidate.isAlive() || candidate.isHulk() || candidate.isFighter() || candidate.isDrone()) {
+            return false;
+        }
+        if (engine != null && !engine.isEntityInPlay(candidate)) {
+            return false;
+        }
+        float angOff = Math.abs(MathUtils.getShortestRotation(
+                missile.getFacing(),
+                angleBetween(missile.getLocation(), candidate.getLocation())
+        ));
+        return angOff <= MAX_HALF_ANGLE_DEG;
     }
 
     private void updateLead() {

@@ -1,79 +1,82 @@
 {
-  "displayName": "EMP",
-  "fluxCapacitors": 15,
-  "fluxVents": 50,
-  "goalVariant": true,
-  "hullId": "ora_enlightenment",
-  "hullMods": [
-    "targetingunit",
-    "hardenedshieldemitter"
-  ],
-  "permaMods": [],
-  "sMods": [],
-  "variantId": "ora_enlightenment_emp",
-  "weaponGroups": [
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0001": "ora_calling",
-        "WS0002": "ora_calling"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0003": "tachyonlance",
-        "WS0004": "tachyonlance",
-        "WS0005": "ionbeam"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0015": "ioncannon",
-        "WS0016": "ioncannon",
-        "WS0017": "ioncannon",
-        "WS0018": "ioncannon"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0008": "sabotpod",
-        "WS0009": "sabotpod",
-        "WS0010": "sabotpod",
-        "WS0011": "sabotpod"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0019": "heatseeker",
-        "WS0020": "heatseeker"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0006": "ora_echoes",
-        "WS0007": "ora_echoes"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0013": "ora_choir",
-        "WS0014": "ora_choir",
-        "WS0021": "ora_choir",
-        "WS0022": "ora_choir"
-      }
-    }
-  ]
+    "displayName": "EMP",
+    "fluxCapacitors": 0,
+    "fluxVents": 43,
+    "goalVariant": true,
+    "hullId": "ora_enlightenment",
+    "hullMods": [
+        "targetingunit",
+        "hardenedshieldemitter",
+        "stabilizedshieldemitter",
+        "magazines"
+    ],
+    "permaMods": [],
+    "quality": 0.5,
+    "variantId": "ora_enlightenment_emp",
+    "weaponGroups": [
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "ora_calling",
+                "WS0002": "ora_calling"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0003": "ora_calling",
+                "WS0004": "ora_calling",
+                "WS0005": "ionpulser"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0015": "ioncannon",
+                "WS0016": "ioncannon",
+                "WS0017": "ioncannon",
+                "WS0018": "ioncannon"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0008": "sabotpod",
+                "WS0009": "sabotpod",
+                "WS0010": "sabotpod",
+                "WS0011": "sabotpod"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0019": "heatseeker",
+                "WS0020": "heatseeker"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0006": "ora_echoes",
+                "WS0007": "ora_echoes"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0013": "ora_choir",
+                "WS0014": "ora_choir",
+                "WS0021": "ora_choir",
+                "WS0022": "ora_choir"
+            }
+        }
+    ],
+    "wings": []
 }

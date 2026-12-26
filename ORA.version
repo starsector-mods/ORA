@@ -1,0 +1,13 @@
+{
+    "masterVersionFile": "https://raw.githubusercontent.com/starsector-mods/ORA/main/ORA.version",
+    "modName": "Outer Rim Alliance",
+    "modThreadId": 11646,
+    "changelogURL": "https://raw.githubusercontent.com/starsector-mods/ORA/main/CHANGELOGS.txt",
+    "directDownloadURL": "https://github.com/starsector-mods/ORA/releases/download/v1.0/ORA-1.0.zip",
+    "modVersion": {
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+    },
+    "starsectorVersion": "0.98.5a-RC10"
+}

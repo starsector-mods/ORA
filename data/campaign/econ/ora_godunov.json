@@ -4,10 +4,11 @@
         {
             "entities": ["ora_poincare", "ora_devaney"],
             "faction": "ORA",
-            "size": 7,
+            "size": 6,
             "startingConditions": [
-                "population_7",
+                "population_6",
                 "hot",
+                "solar_array",
                 "ruins_widespread",
                 "farmland_rich",
                 "habitable",
@@ -18,7 +19,8 @@
                 "highcommand",
                 "heavybatteries",
                 "farming",
-                ["orbitalworks", "corrupted_nanoforge"],
+                "lightindustry",
+                "commerce",
                 "starfortress_high",
                 "megaport"
             ]
@@ -36,10 +38,10 @@
                 "spaceport",
                 "mining",
                 "fuelprod",
+                ["orbitalworks", "corrupted_nanoforge"],
                 "patrolhq",
                 "heavybatteries",
-                "battlestation_high",
-                "commerce"
+                "battlestation_high"
             ]
         },
         {

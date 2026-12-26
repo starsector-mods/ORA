@@ -1,239 +1,239 @@
 id,hullIds,name,paintjobFamily,spriteId,unlockedAutomatically,tags,unlockConditions,description
-ORA_Aquamarine_Allure,ora_allure,Aquamarine,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_allure.png,TRUE,,,
-ORA_Aquamarine_Ascension,ora_ascension,Aquamarine,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_ascension.png,TRUE,,,
-ORA_Aquamarine_Awareness,ora_awareness,Aquamarine,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_awareness.png,TRUE,,,
-ORA_Aquamarine_Beatitude,ora_beatitude,Aquamarine,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_beatitude.png,TRUE,,,
-ORA_Aquamarine_Bliss,ora_bliss,Aquamarine,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_bliss.png,TRUE,,,
-ORA_Aquamarine_Communion,ora_communion,Aquamarine,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_communion.png,TRUE,,,
-ORA_Aquamarine_Discernment,ora_discernment,Aquamarine,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_discernment.png,TRUE,,,
-ORA_Aquamarine_Elevation,ora_elevation,Aquamarine,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_elevation.png,TRUE,,,
-ORA_Aquamarine_Enlightenment,ora_enlightenment,Aquamarine,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_enlightenment.png,TRUE,,,
-ORA_Aquamarine_Felicity,ora_felicity,Aquamarine,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_felicity.png,TRUE,,,
-ORA_Aquamarine_Fervor,ora_fervor,Aquamarine,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_fervor.png,TRUE,,,
-ORA_Aquamarine_Grace,ora_grace,Aquamarine,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_grace.png,TRUE,,,
-ORA_Aquamarine_Harmony,ora_harmony,Aquamarine,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_harmony.png,TRUE,,,
-ORA_Aquamarine_Mirth,ora_mirth,Aquamarine,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_mirth.png,TRUE,,,
-ORA_Aquamarine_Revelation,ora_revelation,Aquamarine,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_revelation.png,TRUE,,,
-ORA_Aquamarine_Sanctuary,ora_sanctuary,Aquamarine,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_sanctuary.png,TRUE,,,
-ORA_Aquamarine_Wisdom,ora_wisdom,Aquamarine,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_wisdom.png,TRUE,,,
-ORA_GreenFractal_Allure,ora_allure,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_allure.png,TRUE,,,
-ORA_GreenFractal_Ascension,ora_ascension,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_ascension.png,TRUE,,,
-ORA_GreenFractal_Awareness,ora_awareness,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_awareness.png,TRUE,,,
-ORA_GreenFractal_Beatitude,ora_beatitude,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_beatitude.png,TRUE,,,
-ORA_GreenFractal_Bliss,ora_bliss,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_bliss.png,TRUE,,,
-ORA_GreenFractal_Communion,ora_communion,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_communion.png,TRUE,,,
-ORA_GreenFractal_Discernment,ora_discernment,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_discernment.png,TRUE,,,
-ORA_GreenFractal_Elevation,ora_elevation,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_elevation.png,TRUE,,,
-ORA_GreenFractal_Enlightenment,ora_enlightenment,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_enlightenment.png,TRUE,,,
-ORA_GreenFractal_Felicity,ora_felicity,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_felicity.png,TRUE,,,
-ORA_GreenFractal_Fervor,ora_fervor,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_fervor.png,TRUE,,,
-ORA_GreenFractal_Grace,ora_grace,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_grace.png,TRUE,,,
-ORA_GreenFractal_Harmony,ora_harmony,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_harmony.png,TRUE,,,
-ORA_GreenFractal_Mirth,ora_mirth,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_mirth.png,TRUE,,,
-ORA_GreenFractal_Revelation,ora_revelation,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_revelation.png,TRUE,,,
-ORA_GreenFractal_Sanctuary,ora_sanctuary,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_sanctuary.png,TRUE,,,
-ORA_GreenFractal_Wisdom,ora_wisdom,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_wisdom.png,TRUE,,,
-ORA_Gunmetal_Allure,ora_allure,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_allure.png,TRUE,,,
-ORA_Gunmetal_Ascension,ora_ascension,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_ascension.png,TRUE,,,
-ORA_Gunmetal_Awareness,ora_awareness,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_awareness.png,TRUE,,,
-ORA_Gunmetal_Beatitude,ora_beatitude,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_beatitude.png,TRUE,,,
-ORA_Gunmetal_Bliss,ora_bliss,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_bliss.png,TRUE,,,
-ORA_Gunmetal_Communion,ora_communion,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_communion.png,TRUE,,,
-ORA_Gunmetal_Discernment,ora_discernment,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_discernment.png,TRUE,,,
-ORA_Gunmetal_Elevation,ora_elevation,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_elevation.png,TRUE,,,
-ORA_Gunmetal_Enlightenment,ora_enlightenment,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_enlightenment.png,TRUE,,,
-ORA_Gunmetal_Felicity,ora_felicity,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_felicity.png,TRUE,,,
-ORA_Gunmetal_Fervor,ora_fervor,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_fervor.png,TRUE,,,
-ORA_Gunmetal_Grace,ora_grace,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_grace.png,TRUE,,,
-ORA_Gunmetal_Harmony,ora_harmony,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_harmony.png,TRUE,,,
-ORA_Gunmetal_Mirth,ora_mirth,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_mirth.png,TRUE,,,
-ORA_Gunmetal_Revelation,ora_revelation,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_revelation.png,TRUE,,,
-ORA_Gunmetal_Sanctuary,ora_sanctuary,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_sanctuary.png,TRUE,,,
-ORA_Gunmetal_Wisdom,ora_wisdom,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_wisdom.png,TRUE,,,
-ORA_Imperial_Allure,ora_allure,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_allure.png,TRUE,,,
-ORA_Imperial_Ascension,ora_ascension,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_ascension.png,TRUE,,,
-ORA_Imperial_Awareness,ora_awareness,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_awareness.png,TRUE,,,
-ORA_Imperial_Beatitude,ora_beatitude,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_beatitude.png,TRUE,,,
-ORA_Imperial_Bliss,ora_bliss,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_bliss.png,TRUE,,,
-ORA_Imperial_Communion,ora_communion,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_communion.png,TRUE,,,
-ORA_Imperial_Discernment,ora_discernment,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_discernment.png,TRUE,,,
-ORA_Imperial_Elevation,ora_elevation,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_elevation.png,TRUE,,,
-ORA_Imperial_Enlightenment,ora_enlightenment,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_enlightenment.png,TRUE,,,
-ORA_Imperial_Felicity,ora_felicity,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_felicity.png,TRUE,,,
-ORA_Imperial_Fervor,ora_fervor,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_fervor.png,TRUE,,,
-ORA_Imperial_Grace,ora_grace,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_grace.png,TRUE,,,
-ORA_Imperial_Harmony,ora_harmony,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_harmony.png,TRUE,,,
-ORA_Imperial_Mirth,ora_mirth,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_mirth.png,TRUE,,,
-ORA_Imperial_Revelation,ora_revelation,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_revelation.png,TRUE,,,
-ORA_Imperial_Sanctuary,ora_sanctuary,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_sanctuary.png,TRUE,,,
-ORA_Imperial_Wisdom,ora_wisdom,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_wisdom.png,TRUE,,,
-ORA_Invader_Allure,ora_allure,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_allure.png,TRUE,,,
-ORA_Invader_Ascension,ora_ascension,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_ascension.png,TRUE,,,
-ORA_Invader_Awareness,ora_awareness,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_awareness.png,TRUE,,,
-ORA_Invader_Beatitude,ora_beatitude,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_beatitude.png,TRUE,,,
-ORA_Invader_Bliss,ora_bliss,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_bliss.png,TRUE,,,
-ORA_Invader_Communion,ora_communion,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_communion.png,TRUE,,,
-ORA_Invader_Discernment,ora_discernment,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_discernment.png,TRUE,,,
-ORA_Invader_Elevation,ora_elevation,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_elevation.png,TRUE,,,
-ORA_Invader_Enlightenment,ora_enlightenment,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_enlightenment.png,TRUE,,,
-ORA_Invader_Felicity,ora_felicity,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_felicity.png,TRUE,,,
-ORA_Invader_Fervor,ora_fervor,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_fervor.png,TRUE,,,
-ORA_Invader_Grace,ora_grace,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_grace.png,TRUE,,,
-ORA_Invader_Harmony,ora_harmony,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_harmony.png,TRUE,,,
-ORA_Invader_Mirth,ora_mirth,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_mirth.png,TRUE,,,
-ORA_Invader_Revelation,ora_revelation,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_revelation.png,TRUE,,,
-ORA_Invader_Sanctuary,ora_sanctuary,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_sanctuary.png,TRUE,,,
-ORA_Invader_Wisdom,ora_wisdom,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_wisdom.png,TRUE,,,
-ORA_Irradiated_Allure,ora_allure,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_allure.png,TRUE,,,
-ORA_Irradiated_Ascension,ora_ascension,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_ascension.png,TRUE,,,
-ORA_Irradiated_Awareness,ora_awareness,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_awareness.png,TRUE,,,
-ORA_Irradiated_Beatitude,ora_beatitude,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_beatitude.png,TRUE,,,
-ORA_Irradiated_Bliss,ora_bliss,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_bliss.png,TRUE,,,
-ORA_Irradiated_Communion,ora_communion,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_communion.png,TRUE,,,
-ORA_Irradiated_Discernment,ora_discernment,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_discernment.png,TRUE,,,
-ORA_Irradiated_Elevation,ora_elevation,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_elevation.png,TRUE,,,
-ORA_Irradiated_Enlightenment,ora_enlightenment,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_enlightenment.png,TRUE,,,
-ORA_Irradiated_Felicity,ora_felicity,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_felicity.png,TRUE,,,
-ORA_Irradiated_Fervor,ora_fervor,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_fervor.png,TRUE,,,
-ORA_Irradiated_Grace,ora_grace,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_grace.png,TRUE,,,
-ORA_Irradiated_Harmony,ora_harmony,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_harmony.png,TRUE,,,
-ORA_Irradiated_Mirth,ora_mirth,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_mirth.png,TRUE,,,
-ORA_Irradiated_Revelation,ora_revelation,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_revelation.png,TRUE,,,
-ORA_Irradiated_Sanctuary,ora_sanctuary,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_sanctuary.png,TRUE,,,
-ORA_Irradiated_Wisdom,ora_wisdom,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_wisdom.png,TRUE,,,
-ORA_RedFractal_Allure,ora_allure,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_allure.png,TRUE,,,
-ORA_RedFractal_Ascension,ora_ascension,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_ascension.png,TRUE,,,
-ORA_RedFractal_Awareness,ora_awareness,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_awareness.png,TRUE,,,
-ORA_RedFractal_Beatitude,ora_beatitude,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_beatitude.png,TRUE,,,
-ORA_RedFractal_Bliss,ora_bliss,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_bliss.png,TRUE,,,
-ORA_RedFractal_Communion,ora_communion,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_communion.png,TRUE,,,
-ORA_RedFractal_Discernment,ora_discernment,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_discernment.png,TRUE,,,
-ORA_RedFractal_Elevation,ora_elevation,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_elevation.png,TRUE,,,
-ORA_RedFractal_Enlightenment,ora_enlightenment,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_enlightenment.png,TRUE,,,
-ORA_RedFractal_Felicity,ora_felicity,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_felicity.png,TRUE,,,
-ORA_RedFractal_Fervor,ora_fervor,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_fervor.png,TRUE,,,
-ORA_RedFractal_Grace,ora_grace,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_grace.png,TRUE,,,
-ORA_RedFractal_Harmony,ora_harmony,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_harmony.png,TRUE,,,
-ORA_RedFractal_Mirth,ora_mirth,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_mirth.png,TRUE,,,
-ORA_RedFractal_Revelation,ora_revelation,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_revelation.png,TRUE,,,
-ORA_RedFractal_Sanctuary,ora_sanctuary,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_sanctuary.png,TRUE,,,
-ORA_RedFractal_Wisdom,ora_wisdom,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_wisdom.png,TRUE,,,
-ORA_CrimsonObsidian_Allure,ora_allure,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_allure.png,TRUE,,,
-ORA_CrimsonObsidian_Ascension,ora_ascension,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_ascension.png,TRUE,,,
-ORA_CrimsonObsidian_Awareness,ora_awareness,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_awareness.png,TRUE,,,
-ORA_CrimsonObsidian_Beatitude,ora_beatitude,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_beatitude.png,TRUE,,,
-ORA_CrimsonObsidian_Bliss,ora_bliss,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_bliss.png,TRUE,,,
-ORA_CrimsonObsidian_Communion,ora_communion,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_communion.png,TRUE,,,
-ORA_CrimsonObsidian_Discernment,ora_discernment,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_discernment.png,TRUE,,,
-ORA_CrimsonObsidian_Elevation,ora_elevation,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_elevation.png,TRUE,,,
-ORA_CrimsonObsidian_Enlightenment,ora_enlightenment,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_enlightenment.png,TRUE,,,
-ORA_CrimsonObsidian_Felicity,ora_felicity,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_felicity.png,TRUE,,,
-ORA_CrimsonObsidian_Fervor,ora_fervor,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_fervor.png,TRUE,,,
-ORA_CrimsonObsidian_Grace,ora_grace,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_grace.png,TRUE,,,
-ORA_CrimsonObsidian_Harmony,ora_harmony,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_harmony.png,TRUE,,,
-ORA_CrimsonObsidian_Mirth,ora_mirth,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_mirth.png,TRUE,,,
-ORA_CrimsonObsidian_Revelation,ora_revelation,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_revelation.png,TRUE,,,
-ORA_CrimsonObsidian_Sanctuary,ora_sanctuary,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_sanctuary.png,TRUE,,,
-ORA_CrimsonObsidian_Wisdom,ora_wisdom,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_wisdom.png,TRUE,,,
-ORA_VernalBloom_Allure,ora_allure,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_allure.png,TRUE,,,
-ORA_VernalBloom_Ascension,ora_ascension,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_ascension.png,TRUE,,,
-ORA_VernalBloom_Awareness,ora_awareness,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_awareness.png,TRUE,,,
-ORA_VernalBloom_Beatitude,ora_beatitude,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_beatitude.png,TRUE,,,
-ORA_VernalBloom_Bliss,ora_bliss,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_bliss.png,TRUE,,,
-ORA_VernalBloom_Communion,ora_communion,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_communion.png,TRUE,,,
-ORA_VernalBloom_Discernment,ora_discernment,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_discernment.png,TRUE,,,
-ORA_VernalBloom_Elevation,ora_elevation,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_elevation.png,TRUE,,,
-ORA_VernalBloom_Enlightenment,ora_enlightenment,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_enlightenment.png,TRUE,,,
-ORA_VernalBloom_Felicity,ora_felicity,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_felicity.png,TRUE,,,
-ORA_VernalBloom_Fervor,ora_fervor,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_fervor.png,TRUE,,,
-ORA_VernalBloom_Grace,ora_grace,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_grace.png,TRUE,,,
-ORA_VernalBloom_Harmony,ora_harmony,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_harmony.png,TRUE,,,
-ORA_VernalBloom_Mirth,ora_mirth,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_mirth.png,TRUE,,,
-ORA_VernalBloom_Revelation,ora_revelation,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_revelation.png,TRUE,,,
-ORA_VernalBloom_Sanctuary,ora_sanctuary,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_sanctuary.png,TRUE,,,
-ORA_VernalBloom_Wisdom,ora_wisdom,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_wisdom.png,TRUE,,,
-ORA_SolsticeAzure_Allure,ora_allure,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_allure.png,TRUE,,,
-ORA_SolsticeAzure_Ascension,ora_ascension,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_ascension.png,TRUE,,,
-ORA_SolsticeAzure_Awareness,ora_awareness,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_awareness.png,TRUE,,,
-ORA_SolsticeAzure_Beatitude,ora_beatitude,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_beatitude.png,TRUE,,,
-ORA_SolsticeAzure_Bliss,ora_bliss,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_bliss.png,TRUE,,,
-ORA_SolsticeAzure_Communion,ora_communion,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_communion.png,TRUE,,,
-ORA_SolsticeAzure_Discernment,ora_discernment,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_discernment.png,TRUE,,,
-ORA_SolsticeAzure_Elevation,ora_elevation,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_elevation.png,TRUE,,,
-ORA_SolsticeAzure_Enlightenment,ora_enlightenment,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_enlightenment.png,TRUE,,,
-ORA_SolsticeAzure_Felicity,ora_felicity,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_felicity.png,TRUE,,,
-ORA_SolsticeAzure_Fervor,ora_fervor,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_fervor.png,TRUE,,,
-ORA_SolsticeAzure_Grace,ora_grace,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_grace.png,TRUE,,,
-ORA_SolsticeAzure_Harmony,ora_harmony,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_harmony.png,TRUE,,,
-ORA_SolsticeAzure_Mirth,ora_mirth,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_mirth.png,TRUE,,,
-ORA_SolsticeAzure_Revelation,ora_revelation,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_revelation.png,TRUE,,,
-ORA_SolsticeAzure_Sanctuary,ora_sanctuary,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_sanctuary.png,TRUE,,,
-ORA_SolsticeAzure_Wisdom,ora_wisdom,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_wisdom.png,TRUE,,,
-ORA_EquinoxEmber_Allure,ora_allure,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_allure.png,TRUE,,,
-ORA_EquinoxEmber_Ascension,ora_ascension,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_ascension.png,TRUE,,,
-ORA_EquinoxEmber_Awareness,ora_awareness,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_awareness.png,TRUE,,,
-ORA_EquinoxEmber_Beatitude,ora_beatitude,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_beatitude.png,TRUE,,,
-ORA_EquinoxEmber_Bliss,ora_bliss,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_bliss.png,TRUE,,,
-ORA_EquinoxEmber_Communion,ora_communion,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_communion.png,TRUE,,,
-ORA_EquinoxEmber_Discernment,ora_discernment,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_discernment.png,TRUE,,,
-ORA_EquinoxEmber_Elevation,ora_elevation,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_elevation.png,TRUE,,,
-ORA_EquinoxEmber_Enlightenment,ora_enlightenment,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_enlightenment.png,TRUE,,,
-ORA_EquinoxEmber_Felicity,ora_felicity,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_felicity.png,TRUE,,,
-ORA_EquinoxEmber_Fervor,ora_fervor,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_fervor.png,TRUE,,,
-ORA_EquinoxEmber_Grace,ora_grace,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_grace.png,TRUE,,,
-ORA_EquinoxEmber_Harmony,ora_harmony,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_harmony.png,TRUE,,,
-ORA_EquinoxEmber_Mirth,ora_mirth,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_mirth.png,TRUE,,,
-ORA_EquinoxEmber_Revelation,ora_revelation,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_revelation.png,TRUE,,,
-ORA_EquinoxEmber_Sanctuary,ora_sanctuary,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_sanctuary.png,TRUE,,,
-ORA_EquinoxEmber_Wisdom,ora_wisdom,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_wisdom.png,TRUE,,,
-ORA_BorealFrost_Allure,ora_allure,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_allure.png,TRUE,,,
-ORA_BorealFrost_Ascension,ora_ascension,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_ascension.png,TRUE,,,
-ORA_BorealFrost_Awareness,ora_awareness,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_awareness.png,TRUE,,,
-ORA_BorealFrost_Beatitude,ora_beatitude,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_beatitude.png,TRUE,,,
-ORA_BorealFrost_Bliss,ora_bliss,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_bliss.png,TRUE,,,
-ORA_BorealFrost_Communion,ora_communion,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_communion.png,TRUE,,,
-ORA_BorealFrost_Discernment,ora_discernment,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_discernment.png,TRUE,,,
-ORA_BorealFrost_Elevation,ora_elevation,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_elevation.png,TRUE,,,
-ORA_BorealFrost_Enlightenment,ora_enlightenment,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_enlightenment.png,TRUE,,,
-ORA_BorealFrost_Felicity,ora_felicity,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_felicity.png,TRUE,,,
-ORA_BorealFrost_Fervor,ora_fervor,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_fervor.png,TRUE,,,
-ORA_BorealFrost_Grace,ora_grace,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_grace.png,TRUE,,,
-ORA_BorealFrost_Harmony,ora_harmony,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_harmony.png,TRUE,,,
-ORA_BorealFrost_Mirth,ora_mirth,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_mirth.png,TRUE,,,
-ORA_BorealFrost_Revelation,ora_revelation,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_revelation.png,TRUE,,,
-ORA_BorealFrost_Sanctuary,ora_sanctuary,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_sanctuary.png,TRUE,,,
-ORA_BorealFrost_Wisdom,ora_wisdom,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_wisdom.png,TRUE,,,
-ORA_DiableVanguard_Allure,ora_allure,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_allure.png,TRUE,,,
-ORA_DiableVanguard_Ascension,ora_ascension,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_ascension.png,TRUE,,,
-ORA_DiableVanguard_Awareness,ora_awareness,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_awareness.png,TRUE,,,
-ORA_DiableVanguard_Beatitude,ora_beatitude,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_beatitude.png,TRUE,,,
-ORA_DiableVanguard_Bliss,ora_bliss,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_bliss.png,TRUE,,,
-ORA_DiableVanguard_Communion,ora_communion,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_communion.png,TRUE,,,
-ORA_DiableVanguard_Discernment,ora_discernment,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_discernment.png,TRUE,,,
-ORA_DiableVanguard_Elevation,ora_elevation,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_elevation.png,TRUE,,,
-ORA_DiableVanguard_Enlightenment,ora_enlightenment,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_enlightenment.png,TRUE,,,
-ORA_DiableVanguard_Felicity,ora_felicity,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_felicity.png,TRUE,,,
-ORA_DiableVanguard_Fervor,ora_fervor,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_fervor.png,TRUE,,,
-ORA_DiableVanguard_Grace,ora_grace,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_grace.png,TRUE,,,
-ORA_DiableVanguard_Harmony,ora_harmony,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_harmony.png,TRUE,,,
-ORA_DiableVanguard_Mirth,ora_mirth,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_mirth.png,TRUE,,,
-ORA_DiableVanguard_Revelation,ora_revelation,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_revelation.png,TRUE,,,
-ORA_DiableVanguard_Sanctuary,ora_sanctuary,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_sanctuary.png,TRUE,,,
-ORA_DiableVanguard_Wisdom,ora_wisdom,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_wisdom.png,TRUE,,,
-ORA_ScyAegis_Allure,ora_allure,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_allure.png,TRUE,,,
-ORA_ScyAegis_Ascension,ora_ascension,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_ascension.png,TRUE,,,
-ORA_ScyAegis_Awareness,ora_awareness,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_awareness.png,TRUE,,,
-ORA_ScyAegis_Beatitude,ora_beatitude,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_beatitude.png,TRUE,,,
-ORA_ScyAegis_Bliss,ora_bliss,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_bliss.png,TRUE,,,
-ORA_ScyAegis_Communion,ora_communion,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_communion.png,TRUE,,,
-ORA_ScyAegis_Discernment,ora_discernment,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_discernment.png,TRUE,,,
-ORA_ScyAegis_Elevation,ora_elevation,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_elevation.png,TRUE,,,
-ORA_ScyAegis_Enlightenment,ora_enlightenment,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_enlightenment.png,TRUE,,,
-ORA_ScyAegis_Felicity,ora_felicity,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_felicity.png,TRUE,,,
-ORA_ScyAegis_Fervor,ora_fervor,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_fervor.png,TRUE,,,
-ORA_ScyAegis_Grace,ora_grace,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_grace.png,TRUE,,,
-ORA_ScyAegis_Harmony,ora_harmony,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_harmony.png,TRUE,,,
-ORA_ScyAegis_Mirth,ora_mirth,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_mirth.png,TRUE,,,
-ORA_ScyAegis_Revelation,ora_revelation,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_revelation.png,TRUE,,,
-ORA_ScyAegis_Sanctuary,ora_sanctuary,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_sanctuary.png,TRUE,,,
-ORA_ScyAegis_Wisdom,ora_wisdom,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_wisdom.png,TRUE,,,
+ORA_Aquamarine_Allure,ora_allure,Abyssal Teal,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_allure.png,TRUE,,,Deep ocean teal livery.
+ORA_Aquamarine_Ascension,ora_ascension,Abyssal Teal,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_ascension.png,TRUE,,,Deep ocean teal livery.
+ORA_Aquamarine_Awareness,ora_awareness,Abyssal Teal,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_awareness.png,TRUE,,,Deep ocean teal livery.
+ORA_Aquamarine_Beatitude,ora_beatitude,Abyssal Teal,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_beatitude.png,TRUE,,,Deep ocean teal livery.
+ORA_Aquamarine_Bliss,ora_bliss,Abyssal Teal,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_bliss.png,TRUE,,,Deep ocean teal livery.
+ORA_Aquamarine_Communion,ora_communion,Abyssal Teal,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_communion.png,TRUE,,,Deep ocean teal livery.
+ORA_Aquamarine_Discernment,ora_discernment,Abyssal Teal,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_discernment.png,TRUE,,,Deep ocean teal livery.
+ORA_Aquamarine_Elevation,ora_elevation,Abyssal Teal,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_elevation.png,TRUE,,,Deep ocean teal livery.
+ORA_Aquamarine_Enlightenment,ora_enlightenment,Abyssal Teal,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_enlightenment.png,TRUE,,,Deep ocean teal livery.
+ORA_Aquamarine_Felicity,ora_felicity,Abyssal Teal,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_felicity.png,TRUE,,,Deep ocean teal livery.
+ORA_Aquamarine_Fervor,ora_fervor,Abyssal Teal,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_fervor.png,TRUE,,,Deep ocean teal livery.
+ORA_Aquamarine_Grace,ora_grace,Abyssal Teal,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_grace.png,TRUE,,,Deep ocean teal livery.
+ORA_Aquamarine_Harmony,ora_harmony,Abyssal Teal,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_harmony.png,TRUE,,,Deep ocean teal livery.
+ORA_Aquamarine_Mirth,ora_mirth,Abyssal Teal,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_mirth.png,TRUE,,,Deep ocean teal livery.
+ORA_Aquamarine_Revelation,ora_revelation,Abyssal Teal,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_revelation.png,TRUE,,,Deep ocean teal livery.
+ORA_Aquamarine_Sanctuary,ora_sanctuary,Abyssal Teal,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_sanctuary.png,TRUE,,,Deep ocean teal livery.
+ORA_Aquamarine_Wisdom,ora_wisdom,Abyssal Teal,Aquamarine,graphics/ORA/paintjobs/Aquamarine/ships/ora_wisdom.png,TRUE,,,Deep ocean teal livery.
+ORA_GreenFractal_Allure,ora_allure,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_allure.png,TRUE,,,Emerald splinter camouflage.
+ORA_GreenFractal_Ascension,ora_ascension,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_ascension.png,TRUE,,,Emerald splinter camouflage.
+ORA_GreenFractal_Awareness,ora_awareness,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_awareness.png,TRUE,,,Emerald splinter camouflage.
+ORA_GreenFractal_Beatitude,ora_beatitude,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_beatitude.png,TRUE,,,Emerald splinter camouflage.
+ORA_GreenFractal_Bliss,ora_bliss,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_bliss.png,TRUE,,,Emerald splinter camouflage.
+ORA_GreenFractal_Communion,ora_communion,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_communion.png,TRUE,,,Emerald splinter camouflage.
+ORA_GreenFractal_Discernment,ora_discernment,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_discernment.png,TRUE,,,Emerald splinter camouflage.
+ORA_GreenFractal_Elevation,ora_elevation,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_elevation.png,TRUE,,,Emerald splinter camouflage.
+ORA_GreenFractal_Enlightenment,ora_enlightenment,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_enlightenment.png,TRUE,,,Emerald splinter camouflage.
+ORA_GreenFractal_Felicity,ora_felicity,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_felicity.png,TRUE,,,Emerald splinter camouflage.
+ORA_GreenFractal_Fervor,ora_fervor,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_fervor.png,TRUE,,,Emerald splinter camouflage.
+ORA_GreenFractal_Grace,ora_grace,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_grace.png,TRUE,,,Emerald splinter camouflage.
+ORA_GreenFractal_Harmony,ora_harmony,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_harmony.png,TRUE,,,Emerald splinter camouflage.
+ORA_GreenFractal_Mirth,ora_mirth,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_mirth.png,TRUE,,,Emerald splinter camouflage.
+ORA_GreenFractal_Revelation,ora_revelation,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_revelation.png,TRUE,,,Emerald splinter camouflage.
+ORA_GreenFractal_Sanctuary,ora_sanctuary,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_sanctuary.png,TRUE,,,Emerald splinter camouflage.
+ORA_GreenFractal_Wisdom,ora_wisdom,Green Fractal,GreenFractal,graphics/ORA/paintjobs/GreenFractal/ships/ora_wisdom.png,TRUE,,,Emerald splinter camouflage.
+ORA_Gunmetal_Allure,ora_allure,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_allure.png,TRUE,,,Weathered dark alloy.
+ORA_Gunmetal_Ascension,ora_ascension,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_ascension.png,TRUE,,,Weathered dark alloy.
+ORA_Gunmetal_Awareness,ora_awareness,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_awareness.png,TRUE,,,Weathered dark alloy.
+ORA_Gunmetal_Beatitude,ora_beatitude,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_beatitude.png,TRUE,,,Weathered dark alloy.
+ORA_Gunmetal_Bliss,ora_bliss,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_bliss.png,TRUE,,,Weathered dark alloy.
+ORA_Gunmetal_Communion,ora_communion,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_communion.png,TRUE,,,Weathered dark alloy.
+ORA_Gunmetal_Discernment,ora_discernment,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_discernment.png,TRUE,,,Weathered dark alloy.
+ORA_Gunmetal_Elevation,ora_elevation,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_elevation.png,TRUE,,,Weathered dark alloy.
+ORA_Gunmetal_Enlightenment,ora_enlightenment,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_enlightenment.png,TRUE,,,Weathered dark alloy.
+ORA_Gunmetal_Felicity,ora_felicity,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_felicity.png,TRUE,,,Weathered dark alloy.
+ORA_Gunmetal_Fervor,ora_fervor,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_fervor.png,TRUE,,,Weathered dark alloy.
+ORA_Gunmetal_Grace,ora_grace,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_grace.png,TRUE,,,Weathered dark alloy.
+ORA_Gunmetal_Harmony,ora_harmony,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_harmony.png,TRUE,,,Weathered dark alloy.
+ORA_Gunmetal_Mirth,ora_mirth,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_mirth.png,TRUE,,,Weathered dark alloy.
+ORA_Gunmetal_Revelation,ora_revelation,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_revelation.png,TRUE,,,Weathered dark alloy.
+ORA_Gunmetal_Sanctuary,ora_sanctuary,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_sanctuary.png,TRUE,,,Weathered dark alloy.
+ORA_Gunmetal_Wisdom,ora_wisdom,Gunmetal,Gunmetal,graphics/ORA/paintjobs/Gunmetal/ships/ora_wisdom.png,TRUE,,,Weathered dark alloy.
+ORA_Imperial_Allure,ora_allure,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_allure.png,FALSE,,Reach Friendly with ORA.,Royal gold parade finish.
+ORA_Imperial_Ascension,ora_ascension,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_ascension.png,FALSE,,Reach Friendly with ORA.,Royal gold parade finish.
+ORA_Imperial_Awareness,ora_awareness,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_awareness.png,FALSE,,Reach Friendly with ORA.,Royal gold parade finish.
+ORA_Imperial_Beatitude,ora_beatitude,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_beatitude.png,FALSE,,Reach Friendly with ORA.,Royal gold parade finish.
+ORA_Imperial_Bliss,ora_bliss,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_bliss.png,FALSE,,Reach Friendly with ORA.,Royal gold parade finish.
+ORA_Imperial_Communion,ora_communion,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_communion.png,FALSE,,Reach Friendly with ORA.,Royal gold parade finish.
+ORA_Imperial_Discernment,ora_discernment,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_discernment.png,FALSE,,Reach Friendly with ORA.,Royal gold parade finish.
+ORA_Imperial_Elevation,ora_elevation,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_elevation.png,FALSE,,Reach Friendly with ORA.,Royal gold parade finish.
+ORA_Imperial_Enlightenment,ora_enlightenment,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_enlightenment.png,FALSE,,Reach Friendly with ORA.,Royal gold parade finish.
+ORA_Imperial_Felicity,ora_felicity,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_felicity.png,FALSE,,Reach Friendly with ORA.,Royal gold parade finish.
+ORA_Imperial_Fervor,ora_fervor,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_fervor.png,FALSE,,Reach Friendly with ORA.,Royal gold parade finish.
+ORA_Imperial_Grace,ora_grace,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_grace.png,FALSE,,Reach Friendly with ORA.,Royal gold parade finish.
+ORA_Imperial_Harmony,ora_harmony,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_harmony.png,FALSE,,Reach Friendly with ORA.,Royal gold parade finish.
+ORA_Imperial_Mirth,ora_mirth,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_mirth.png,FALSE,,Reach Friendly with ORA.,Royal gold parade finish.
+ORA_Imperial_Revelation,ora_revelation,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_revelation.png,FALSE,,Reach Friendly with ORA.,Royal gold parade finish.
+ORA_Imperial_Sanctuary,ora_sanctuary,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_sanctuary.png,FALSE,,Reach Friendly with ORA.,Royal gold parade finish.
+ORA_Imperial_Wisdom,ora_wisdom,Imperial,Imperial,graphics/ORA/paintjobs/Imperial/ships/ora_wisdom.png,FALSE,,Reach Friendly with ORA.,Royal gold parade finish.
+ORA_Invader_Allure,ora_allure,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_allure.png,TRUE,,,High-contrast aggressor livery.
+ORA_Invader_Ascension,ora_ascension,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_ascension.png,TRUE,,,High-contrast aggressor livery.
+ORA_Invader_Awareness,ora_awareness,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_awareness.png,TRUE,,,High-contrast aggressor livery.
+ORA_Invader_Beatitude,ora_beatitude,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_beatitude.png,TRUE,,,High-contrast aggressor livery.
+ORA_Invader_Bliss,ora_bliss,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_bliss.png,TRUE,,,High-contrast aggressor livery.
+ORA_Invader_Communion,ora_communion,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_communion.png,TRUE,,,High-contrast aggressor livery.
+ORA_Invader_Discernment,ora_discernment,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_discernment.png,TRUE,,,High-contrast aggressor livery.
+ORA_Invader_Elevation,ora_elevation,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_elevation.png,TRUE,,,High-contrast aggressor livery.
+ORA_Invader_Enlightenment,ora_enlightenment,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_enlightenment.png,TRUE,,,High-contrast aggressor livery.
+ORA_Invader_Felicity,ora_felicity,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_felicity.png,TRUE,,,High-contrast aggressor livery.
+ORA_Invader_Fervor,ora_fervor,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_fervor.png,TRUE,,,High-contrast aggressor livery.
+ORA_Invader_Grace,ora_grace,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_grace.png,TRUE,,,High-contrast aggressor livery.
+ORA_Invader_Harmony,ora_harmony,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_harmony.png,TRUE,,,High-contrast aggressor livery.
+ORA_Invader_Mirth,ora_mirth,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_mirth.png,TRUE,,,High-contrast aggressor livery.
+ORA_Invader_Revelation,ora_revelation,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_revelation.png,TRUE,,,High-contrast aggressor livery.
+ORA_Invader_Sanctuary,ora_sanctuary,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_sanctuary.png,TRUE,,,High-contrast aggressor livery.
+ORA_Invader_Wisdom,ora_wisdom,Invader,Invader,graphics/ORA/paintjobs/Invader/ships/ora_wisdom.png,TRUE,,,High-contrast aggressor livery.
+ORA_Irradiated_Allure,ora_allure,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_allure.png,TRUE,,,Hazard-glow reactor finish.
+ORA_Irradiated_Ascension,ora_ascension,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_ascension.png,TRUE,,,Hazard-glow reactor finish.
+ORA_Irradiated_Awareness,ora_awareness,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_awareness.png,TRUE,,,Hazard-glow reactor finish.
+ORA_Irradiated_Beatitude,ora_beatitude,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_beatitude.png,TRUE,,,Hazard-glow reactor finish.
+ORA_Irradiated_Bliss,ora_bliss,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_bliss.png,TRUE,,,Hazard-glow reactor finish.
+ORA_Irradiated_Communion,ora_communion,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_communion.png,TRUE,,,Hazard-glow reactor finish.
+ORA_Irradiated_Discernment,ora_discernment,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_discernment.png,TRUE,,,Hazard-glow reactor finish.
+ORA_Irradiated_Elevation,ora_elevation,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_elevation.png,TRUE,,,Hazard-glow reactor finish.
+ORA_Irradiated_Enlightenment,ora_enlightenment,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_enlightenment.png,TRUE,,,Hazard-glow reactor finish.
+ORA_Irradiated_Felicity,ora_felicity,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_felicity.png,TRUE,,,Hazard-glow reactor finish.
+ORA_Irradiated_Fervor,ora_fervor,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_fervor.png,TRUE,,,Hazard-glow reactor finish.
+ORA_Irradiated_Grace,ora_grace,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_grace.png,TRUE,,,Hazard-glow reactor finish.
+ORA_Irradiated_Harmony,ora_harmony,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_harmony.png,TRUE,,,Hazard-glow reactor finish.
+ORA_Irradiated_Mirth,ora_mirth,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_mirth.png,TRUE,,,Hazard-glow reactor finish.
+ORA_Irradiated_Revelation,ora_revelation,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_revelation.png,TRUE,,,Hazard-glow reactor finish.
+ORA_Irradiated_Sanctuary,ora_sanctuary,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_sanctuary.png,TRUE,,,Hazard-glow reactor finish.
+ORA_Irradiated_Wisdom,ora_wisdom,Irradiated,Irradiated,graphics/ORA/paintjobs/Irradiated/ships/ora_wisdom.png,TRUE,,,Hazard-glow reactor finish.
+ORA_RedFractal_Allure,ora_allure,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_allure.png,TRUE,,,Crimson splinter camouflage.
+ORA_RedFractal_Ascension,ora_ascension,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_ascension.png,TRUE,,,Crimson splinter camouflage.
+ORA_RedFractal_Awareness,ora_awareness,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_awareness.png,TRUE,,,Crimson splinter camouflage.
+ORA_RedFractal_Beatitude,ora_beatitude,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_beatitude.png,TRUE,,,Crimson splinter camouflage.
+ORA_RedFractal_Bliss,ora_bliss,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_bliss.png,TRUE,,,Crimson splinter camouflage.
+ORA_RedFractal_Communion,ora_communion,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_communion.png,TRUE,,,Crimson splinter camouflage.
+ORA_RedFractal_Discernment,ora_discernment,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_discernment.png,TRUE,,,Crimson splinter camouflage.
+ORA_RedFractal_Elevation,ora_elevation,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_elevation.png,TRUE,,,Crimson splinter camouflage.
+ORA_RedFractal_Enlightenment,ora_enlightenment,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_enlightenment.png,TRUE,,,Crimson splinter camouflage.
+ORA_RedFractal_Felicity,ora_felicity,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_felicity.png,TRUE,,,Crimson splinter camouflage.
+ORA_RedFractal_Fervor,ora_fervor,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_fervor.png,TRUE,,,Crimson splinter camouflage.
+ORA_RedFractal_Grace,ora_grace,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_grace.png,TRUE,,,Crimson splinter camouflage.
+ORA_RedFractal_Harmony,ora_harmony,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_harmony.png,TRUE,,,Crimson splinter camouflage.
+ORA_RedFractal_Mirth,ora_mirth,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_mirth.png,TRUE,,,Crimson splinter camouflage.
+ORA_RedFractal_Revelation,ora_revelation,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_revelation.png,TRUE,,,Crimson splinter camouflage.
+ORA_RedFractal_Sanctuary,ora_sanctuary,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_sanctuary.png,TRUE,,,Crimson splinter camouflage.
+ORA_RedFractal_Wisdom,ora_wisdom,Red Fractal,RedFractal,graphics/ORA/paintjobs/RedFractal/ships/ora_wisdom.png,TRUE,,,Crimson splinter camouflage.
+ORA_CrimsonObsidian_Allure,ora_allure,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_allure.png,FALSE,,Complete Third Assembly bounty.,Dark slate crimson dazzle.
+ORA_CrimsonObsidian_Ascension,ora_ascension,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_ascension.png,FALSE,,Complete Third Assembly bounty.,Dark slate crimson dazzle.
+ORA_CrimsonObsidian_Awareness,ora_awareness,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_awareness.png,FALSE,,Complete Third Assembly bounty.,Dark slate crimson dazzle.
+ORA_CrimsonObsidian_Beatitude,ora_beatitude,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_beatitude.png,FALSE,,Complete Third Assembly bounty.,Dark slate crimson dazzle.
+ORA_CrimsonObsidian_Bliss,ora_bliss,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_bliss.png,FALSE,,Complete Third Assembly bounty.,Dark slate crimson dazzle.
+ORA_CrimsonObsidian_Communion,ora_communion,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_communion.png,FALSE,,Complete Third Assembly bounty.,Dark slate crimson dazzle.
+ORA_CrimsonObsidian_Discernment,ora_discernment,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_discernment.png,FALSE,,Complete Third Assembly bounty.,Dark slate crimson dazzle.
+ORA_CrimsonObsidian_Elevation,ora_elevation,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_elevation.png,FALSE,,Complete Third Assembly bounty.,Dark slate crimson dazzle.
+ORA_CrimsonObsidian_Enlightenment,ora_enlightenment,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_enlightenment.png,FALSE,,Complete Third Assembly bounty.,Dark slate crimson dazzle.
+ORA_CrimsonObsidian_Felicity,ora_felicity,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_felicity.png,FALSE,,Complete Third Assembly bounty.,Dark slate crimson dazzle.
+ORA_CrimsonObsidian_Fervor,ora_fervor,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_fervor.png,FALSE,,Complete Third Assembly bounty.,Dark slate crimson dazzle.
+ORA_CrimsonObsidian_Grace,ora_grace,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_grace.png,FALSE,,Complete Third Assembly bounty.,Dark slate crimson dazzle.
+ORA_CrimsonObsidian_Harmony,ora_harmony,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_harmony.png,FALSE,,Complete Third Assembly bounty.,Dark slate crimson dazzle.
+ORA_CrimsonObsidian_Mirth,ora_mirth,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_mirth.png,FALSE,,Complete Third Assembly bounty.,Dark slate crimson dazzle.
+ORA_CrimsonObsidian_Revelation,ora_revelation,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_revelation.png,FALSE,,Complete Third Assembly bounty.,Dark slate crimson dazzle.
+ORA_CrimsonObsidian_Sanctuary,ora_sanctuary,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_sanctuary.png,FALSE,,Complete Third Assembly bounty.,Dark slate crimson dazzle.
+ORA_CrimsonObsidian_Wisdom,ora_wisdom,Crimson Obsidian,CrimsonObsidian,graphics/ORA/paintjobs/CrimsonObsidian/ships/ora_wisdom.png,FALSE,,Complete Third Assembly bounty.,Dark slate crimson dazzle.
+ORA_VernalBloom_Allure,ora_allure,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_allure.png,TRUE,,,Sage and sakura camo.
+ORA_VernalBloom_Ascension,ora_ascension,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_ascension.png,TRUE,,,Sage and sakura camo.
+ORA_VernalBloom_Awareness,ora_awareness,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_awareness.png,TRUE,,,Sage and sakura camo.
+ORA_VernalBloom_Beatitude,ora_beatitude,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_beatitude.png,TRUE,,,Sage and sakura camo.
+ORA_VernalBloom_Bliss,ora_bliss,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_bliss.png,TRUE,,,Sage and sakura camo.
+ORA_VernalBloom_Communion,ora_communion,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_communion.png,TRUE,,,Sage and sakura camo.
+ORA_VernalBloom_Discernment,ora_discernment,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_discernment.png,TRUE,,,Sage and sakura camo.
+ORA_VernalBloom_Elevation,ora_elevation,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_elevation.png,TRUE,,,Sage and sakura camo.
+ORA_VernalBloom_Enlightenment,ora_enlightenment,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_enlightenment.png,TRUE,,,Sage and sakura camo.
+ORA_VernalBloom_Felicity,ora_felicity,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_felicity.png,TRUE,,,Sage and sakura camo.
+ORA_VernalBloom_Fervor,ora_fervor,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_fervor.png,TRUE,,,Sage and sakura camo.
+ORA_VernalBloom_Grace,ora_grace,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_grace.png,TRUE,,,Sage and sakura camo.
+ORA_VernalBloom_Harmony,ora_harmony,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_harmony.png,TRUE,,,Sage and sakura camo.
+ORA_VernalBloom_Mirth,ora_mirth,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_mirth.png,TRUE,,,Sage and sakura camo.
+ORA_VernalBloom_Revelation,ora_revelation,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_revelation.png,TRUE,,,Sage and sakura camo.
+ORA_VernalBloom_Sanctuary,ora_sanctuary,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_sanctuary.png,TRUE,,,Sage and sakura camo.
+ORA_VernalBloom_Wisdom,ora_wisdom,Vernal Bloom,VernalBloom,graphics/ORA/paintjobs/VernalBloom/ships/ora_wisdom.png,TRUE,,,Sage and sakura camo.
+ORA_SolsticeAzure_Allure,ora_allure,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_allure.png,TRUE,,,Maritime azure armor coat.
+ORA_SolsticeAzure_Ascension,ora_ascension,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_ascension.png,TRUE,,,Maritime azure armor coat.
+ORA_SolsticeAzure_Awareness,ora_awareness,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_awareness.png,TRUE,,,Maritime azure armor coat.
+ORA_SolsticeAzure_Beatitude,ora_beatitude,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_beatitude.png,TRUE,,,Maritime azure armor coat.
+ORA_SolsticeAzure_Bliss,ora_bliss,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_bliss.png,TRUE,,,Maritime azure armor coat.
+ORA_SolsticeAzure_Communion,ora_communion,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_communion.png,TRUE,,,Maritime azure armor coat.
+ORA_SolsticeAzure_Discernment,ora_discernment,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_discernment.png,TRUE,,,Maritime azure armor coat.
+ORA_SolsticeAzure_Elevation,ora_elevation,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_elevation.png,TRUE,,,Maritime azure armor coat.
+ORA_SolsticeAzure_Enlightenment,ora_enlightenment,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_enlightenment.png,TRUE,,,Maritime azure armor coat.
+ORA_SolsticeAzure_Felicity,ora_felicity,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_felicity.png,TRUE,,,Maritime azure armor coat.
+ORA_SolsticeAzure_Fervor,ora_fervor,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_fervor.png,TRUE,,,Maritime azure armor coat.
+ORA_SolsticeAzure_Grace,ora_grace,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_grace.png,TRUE,,,Maritime azure armor coat.
+ORA_SolsticeAzure_Harmony,ora_harmony,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_harmony.png,TRUE,,,Maritime azure armor coat.
+ORA_SolsticeAzure_Mirth,ora_mirth,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_mirth.png,TRUE,,,Maritime azure armor coat.
+ORA_SolsticeAzure_Revelation,ora_revelation,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_revelation.png,TRUE,,,Maritime azure armor coat.
+ORA_SolsticeAzure_Sanctuary,ora_sanctuary,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_sanctuary.png,TRUE,,,Maritime azure armor coat.
+ORA_SolsticeAzure_Wisdom,ora_wisdom,Solstice Azure,SolsticeAzure,graphics/ORA/paintjobs/SolsticeAzure/ships/ora_wisdom.png,TRUE,,,Maritime azure armor coat.
+ORA_EquinoxEmber_Allure,ora_allure,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_allure.png,TRUE,,,Autumn russet woodland camo.
+ORA_EquinoxEmber_Ascension,ora_ascension,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_ascension.png,TRUE,,,Autumn russet woodland camo.
+ORA_EquinoxEmber_Awareness,ora_awareness,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_awareness.png,TRUE,,,Autumn russet woodland camo.
+ORA_EquinoxEmber_Beatitude,ora_beatitude,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_beatitude.png,TRUE,,,Autumn russet woodland camo.
+ORA_EquinoxEmber_Bliss,ora_bliss,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_bliss.png,TRUE,,,Autumn russet woodland camo.
+ORA_EquinoxEmber_Communion,ora_communion,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_communion.png,TRUE,,,Autumn russet woodland camo.
+ORA_EquinoxEmber_Discernment,ora_discernment,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_discernment.png,TRUE,,,Autumn russet woodland camo.
+ORA_EquinoxEmber_Elevation,ora_elevation,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_elevation.png,TRUE,,,Autumn russet woodland camo.
+ORA_EquinoxEmber_Enlightenment,ora_enlightenment,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_enlightenment.png,TRUE,,,Autumn russet woodland camo.
+ORA_EquinoxEmber_Felicity,ora_felicity,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_felicity.png,TRUE,,,Autumn russet woodland camo.
+ORA_EquinoxEmber_Fervor,ora_fervor,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_fervor.png,TRUE,,,Autumn russet woodland camo.
+ORA_EquinoxEmber_Grace,ora_grace,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_grace.png,TRUE,,,Autumn russet woodland camo.
+ORA_EquinoxEmber_Harmony,ora_harmony,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_harmony.png,TRUE,,,Autumn russet woodland camo.
+ORA_EquinoxEmber_Mirth,ora_mirth,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_mirth.png,TRUE,,,Autumn russet woodland camo.
+ORA_EquinoxEmber_Revelation,ora_revelation,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_revelation.png,TRUE,,,Autumn russet woodland camo.
+ORA_EquinoxEmber_Sanctuary,ora_sanctuary,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_sanctuary.png,TRUE,,,Autumn russet woodland camo.
+ORA_EquinoxEmber_Wisdom,ora_wisdom,Equinox Ember,EquinoxEmber,graphics/ORA/paintjobs/EquinoxEmber/ships/ora_wisdom.png,TRUE,,,Autumn russet woodland camo.
+ORA_BorealFrost_Allure,ora_allure,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_allure.png,TRUE,,,Glacial digital winter camo.
+ORA_BorealFrost_Ascension,ora_ascension,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_ascension.png,TRUE,,,Glacial digital winter camo.
+ORA_BorealFrost_Awareness,ora_awareness,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_awareness.png,TRUE,,,Glacial digital winter camo.
+ORA_BorealFrost_Beatitude,ora_beatitude,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_beatitude.png,TRUE,,,Glacial digital winter camo.
+ORA_BorealFrost_Bliss,ora_bliss,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_bliss.png,TRUE,,,Glacial digital winter camo.
+ORA_BorealFrost_Communion,ora_communion,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_communion.png,TRUE,,,Glacial digital winter camo.
+ORA_BorealFrost_Discernment,ora_discernment,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_discernment.png,TRUE,,,Glacial digital winter camo.
+ORA_BorealFrost_Elevation,ora_elevation,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_elevation.png,TRUE,,,Glacial digital winter camo.
+ORA_BorealFrost_Enlightenment,ora_enlightenment,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_enlightenment.png,TRUE,,,Glacial digital winter camo.
+ORA_BorealFrost_Felicity,ora_felicity,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_felicity.png,TRUE,,,Glacial digital winter camo.
+ORA_BorealFrost_Fervor,ora_fervor,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_fervor.png,TRUE,,,Glacial digital winter camo.
+ORA_BorealFrost_Grace,ora_grace,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_grace.png,TRUE,,,Glacial digital winter camo.
+ORA_BorealFrost_Harmony,ora_harmony,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_harmony.png,TRUE,,,Glacial digital winter camo.
+ORA_BorealFrost_Mirth,ora_mirth,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_mirth.png,TRUE,,,Glacial digital winter camo.
+ORA_BorealFrost_Revelation,ora_revelation,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_revelation.png,TRUE,,,Glacial digital winter camo.
+ORA_BorealFrost_Sanctuary,ora_sanctuary,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_sanctuary.png,TRUE,,,Glacial digital winter camo.
+ORA_BorealFrost_Wisdom,ora_wisdom,Boreal Frost,BorealFrost,graphics/ORA/paintjobs/BorealFrost/ships/ora_wisdom.png,TRUE,,,Glacial digital winter camo.
+ORA_DiableVanguard_Allure,ora_allure,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_allure.png,TRUE,,,Diable tribute oxide livery.
+ORA_DiableVanguard_Ascension,ora_ascension,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_ascension.png,TRUE,,,Diable tribute oxide livery.
+ORA_DiableVanguard_Awareness,ora_awareness,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_awareness.png,TRUE,,,Diable tribute oxide livery.
+ORA_DiableVanguard_Beatitude,ora_beatitude,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_beatitude.png,TRUE,,,Diable tribute oxide livery.
+ORA_DiableVanguard_Bliss,ora_bliss,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_bliss.png,TRUE,,,Diable tribute oxide livery.
+ORA_DiableVanguard_Communion,ora_communion,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_communion.png,TRUE,,,Diable tribute oxide livery.
+ORA_DiableVanguard_Discernment,ora_discernment,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_discernment.png,TRUE,,,Diable tribute oxide livery.
+ORA_DiableVanguard_Elevation,ora_elevation,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_elevation.png,TRUE,,,Diable tribute oxide livery.
+ORA_DiableVanguard_Enlightenment,ora_enlightenment,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_enlightenment.png,TRUE,,,Diable tribute oxide livery.
+ORA_DiableVanguard_Felicity,ora_felicity,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_felicity.png,TRUE,,,Diable tribute oxide livery.
+ORA_DiableVanguard_Fervor,ora_fervor,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_fervor.png,TRUE,,,Diable tribute oxide livery.
+ORA_DiableVanguard_Grace,ora_grace,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_grace.png,TRUE,,,Diable tribute oxide livery.
+ORA_DiableVanguard_Harmony,ora_harmony,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_harmony.png,TRUE,,,Diable tribute oxide livery.
+ORA_DiableVanguard_Mirth,ora_mirth,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_mirth.png,TRUE,,,Diable tribute oxide livery.
+ORA_DiableVanguard_Revelation,ora_revelation,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_revelation.png,TRUE,,,Diable tribute oxide livery.
+ORA_DiableVanguard_Sanctuary,ora_sanctuary,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_sanctuary.png,TRUE,,,Diable tribute oxide livery.
+ORA_DiableVanguard_Wisdom,ora_wisdom,Diable Vanguard,DiableVanguard,graphics/ORA/paintjobs/DiableVanguard/ships/ora_wisdom.png,TRUE,,,Diable tribute oxide livery.
+ORA_ScyAegis_Allure,ora_allure,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_allure.png,TRUE,,,Scy tribute slate livery.
+ORA_ScyAegis_Ascension,ora_ascension,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_ascension.png,TRUE,,,Scy tribute slate livery.
+ORA_ScyAegis_Awareness,ora_awareness,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_awareness.png,TRUE,,,Scy tribute slate livery.
+ORA_ScyAegis_Beatitude,ora_beatitude,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_beatitude.png,TRUE,,,Scy tribute slate livery.
+ORA_ScyAegis_Bliss,ora_bliss,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_bliss.png,TRUE,,,Scy tribute slate livery.
+ORA_ScyAegis_Communion,ora_communion,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_communion.png,TRUE,,,Scy tribute slate livery.
+ORA_ScyAegis_Discernment,ora_discernment,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_discernment.png,TRUE,,,Scy tribute slate livery.
+ORA_ScyAegis_Elevation,ora_elevation,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_elevation.png,TRUE,,,Scy tribute slate livery.
+ORA_ScyAegis_Enlightenment,ora_enlightenment,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_enlightenment.png,TRUE,,,Scy tribute slate livery.
+ORA_ScyAegis_Felicity,ora_felicity,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_felicity.png,TRUE,,,Scy tribute slate livery.
+ORA_ScyAegis_Fervor,ora_fervor,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_fervor.png,TRUE,,,Scy tribute slate livery.
+ORA_ScyAegis_Grace,ora_grace,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_grace.png,TRUE,,,Scy tribute slate livery.
+ORA_ScyAegis_Harmony,ora_harmony,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_harmony.png,TRUE,,,Scy tribute slate livery.
+ORA_ScyAegis_Mirth,ora_mirth,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_mirth.png,TRUE,,,Scy tribute slate livery.
+ORA_ScyAegis_Revelation,ora_revelation,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_revelation.png,TRUE,,,Scy tribute slate livery.
+ORA_ScyAegis_Sanctuary,ora_sanctuary,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_sanctuary.png,TRUE,,,Scy tribute slate livery.
+ORA_ScyAegis_Wisdom,ora_wisdom,Scy Aegis,ScyAegis,graphics/ORA/paintjobs/ScyAegis/ships/ora_wisdom.png,TRUE,,,Scy tribute slate livery.

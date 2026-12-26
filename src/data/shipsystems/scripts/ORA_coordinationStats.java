@@ -43,13 +43,19 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
     private static final Color AFTERIMAGE_COLOR = new Color(0.8f, 0.8f, 1f, 0.25f);
 
     public static float getRangeForShip(ShipAPI caster) {
+        float base;
         if (caster == null || caster.isCapital()) {
-            return CAPITAL_AREA;
+            base = CAPITAL_AREA;
+        } else if (caster.isCruiser()) {
+            base = CRUISER_AREA;
+        } else {
+            base = DESTROYER_AREA;
         }
-        if (caster.isCruiser()) {
-            return CRUISER_AREA;
+        if (caster == null || caster.getMutableStats() == null
+                || caster.getMutableStats().getSystemRangeBonus() == null) {
+            return base;
         }
-        return DESTROYER_AREA;
+        return caster.getMutableStats().getSystemRangeBonus().computeEffective(base);
     }
 
     public static float getEffectArea(ShipAPI caster) {
@@ -207,58 +213,16 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
             if (!engine.isPaused()) {
                 aura.timer.advance(engine.getElapsedInLastFrame());
                 if (aura.timer.intervalElapsed()) {
-                    aura.inRange.clear();
-                    aura.inRangeList.clear();
-
-                    int casterOwner = caster.getOwner();
-                    Vector2f casterLoc = caster.getLocation();
-                    float casterRadius = caster.getCollisionRadius();
-                    List<ShipAPI> ships = engine.getShips();
-                    for (int i = 0, size = ships.size(); i < size; i++) {
-                        ShipAPI s = ships.get(i);
-                        if (s == null || s == caster || s.getOwner() != casterOwner
-                                || s.isHulk() || s.isShuttlePod() || !s.isAlive()) {
-                            continue;
-                        }
-                        float maxDist = effectArea + casterRadius + s.getCollisionRadius();
-                        Vector2f sLoc = s.getLocation();
-                        float dx = sLoc.x - casterLoc.x;
-                        if (dx > maxDist || dx < -maxDist) continue;
-                        float dy = sLoc.y - casterLoc.y;
-                        if (dy > maxDist || dy < -maxDist) continue;
-                        if (dx * dx + dy * dy <= maxDist * maxDist) {
-                            aura.inRange.add(s);
-                            aura.inRangeList.add(s);
-                        }
-                    }
-
-                    String casterId = caster.getId();
-                    for (int i = aura.trackedList.size() - 1; i >= 0; i--) {
-                        ShipAPI s = aura.trackedList.get(i);
-                        if (!aura.inRange.contains(s)) {
-                            removeEffect(engine, s, casterId);
-                            aura.tracked.remove(s);
-                            int last = aura.trackedList.size() - 1;
-                            if (i != last) {
-                                aura.trackedList.set(i, aura.trackedList.get(last));
-                            }
-                            aura.trackedList.remove(last);
-                        }
-                    }
-
-                    for (int i = 0, size = aura.inRangeList.size(); i < size; i++) {
-                        ShipAPI s = aura.inRangeList.get(i);
-                        if (aura.tracked.add(s)) {
-                            aura.trackedList.add(s);
-                            addEffect(engine, s, casterId, tier);
-                        }
-                    }
+                    updateAuraMembership(engine, caster, aura, effectArea, tier);
                 }
             }
 
             // Visuals fade with effectLevel during State.OUT; prune dead ships safely before rendering
             ShipAPI playerShip = engine.getPlayerShip();
             float jitterAlpha = Math.max(0f, Math.min(1f, effectLevel)) * 0.25f;
+            float afterimageChance = (!engine.isPaused() && state == State.ACTIVE)
+                    ? Math.min(0.5f, engine.getElapsedInLastFrame() * 0.6f)
+                    : 0f;
             for (int i = aura.trackedList.size() - 1; i >= 0; i--) {
                 ShipAPI s = aura.trackedList.get(i);
                 if (s == null || !s.isAlive() || s.isHulk()) {
@@ -290,7 +254,7 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
                         );
                     }
                 }
-                if (state == State.ACTIVE && !s.isDrone() && !s.isFighter() && Math.random() < 0.01f) {
+                if (afterimageChance > 0f && !s.isDrone() && !s.isFighter() && Math.random() < afterimageChance) {
                     Vector2f sLoc = s.getLocation();
                     Vector2f cLoc = caster.getLocation();
                     double rad = FastTrig.atan2(cLoc.y - sLoc.y, cLoc.x - sLoc.x);
@@ -328,6 +292,57 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
             }
         }
         caster.setJitter(caster, JITTER_COLOR, effectLevel * 0.25f, Math.round(effectLevel * 5), 1, effectLevel * 5);
+    }
+
+    private void updateAuraMembership(CombatEngineAPI engine, ShipAPI caster,
+            AuraState aura, float effectArea, int tier) {
+        aura.inRange.clear();
+        aura.inRangeList.clear();
+
+        int casterOwner = caster.getOwner();
+        Vector2f casterLoc = caster.getLocation();
+        float casterRadius = caster.getCollisionRadius();
+        List<ShipAPI> ships = engine.getShips();
+        for (int i = 0, size = ships.size(); i < size; i++) {
+            ShipAPI s = ships.get(i);
+            if (s == null || s == caster || s.getOwner() != casterOwner
+                    || s.isHulk() || s.isShuttlePod() || !s.isAlive()) {
+                continue;
+            }
+            float maxDist = effectArea + casterRadius + s.getCollisionRadius();
+            Vector2f sLoc = s.getLocation();
+            float dx = sLoc.x - casterLoc.x;
+            if (dx > maxDist || dx < -maxDist) continue;
+            float dy = sLoc.y - casterLoc.y;
+            if (dy > maxDist || dy < -maxDist) continue;
+            if (dx * dx + dy * dy <= maxDist * maxDist) {
+                aura.inRange.add(s);
+                aura.inRangeList.add(s);
+            }
+        }
+
+        String casterId = caster.getId();
+        for (int i = aura.trackedList.size() - 1; i >= 0; i--) {
+            ShipAPI s = aura.trackedList.get(i);
+            if (aura.inRange.contains(s)) {
+                continue;
+            }
+            removeEffect(engine, s, casterId);
+            aura.tracked.remove(s);
+            int last = aura.trackedList.size() - 1;
+            if (i != last) {
+                aura.trackedList.set(i, aura.trackedList.get(last));
+            }
+            aura.trackedList.remove(last);
+        }
+
+        for (int i = 0, size = aura.inRangeList.size(); i < size; i++) {
+            ShipAPI s = aura.inRangeList.get(i);
+            if (aura.tracked.add(s)) {
+                aura.trackedList.add(s);
+                addEffect(engine, s, casterId, tier);
+            }
+        }
     }
 
     @Override

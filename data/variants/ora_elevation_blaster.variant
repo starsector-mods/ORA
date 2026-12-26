@@ -1,14 +1,15 @@
 {
     "displayName": "Blaster",
-    "fluxCapacitors": 16,
+    "fluxCapacitors": 8,
     "fluxVents": 30,
     "goalVariant": true,
     "hullId": "ora_elevation",
     "hullMods": [
-        "targetingunit"
+        "targetingunit",
+        "stabilizedshieldemitter"
     ],
     "permaMods": [],
-    "sMods": [],
+    "quality": 0.5,
     "variantId": "ora_elevation_blaster",
     "weaponGroups": [
         {
@@ -38,28 +39,16 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0008": "ora_recital",
-                "WS0009": "ora_recital"
+                "WS0008": "ora_litany",
+                "WS0009": "ora_litany"
             }
         },
         {
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0005": "ora_recital"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0004": "ora_litany"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
+                "WS0004": "ora_choir",
+                "WS0005": "ora_choir",
                 "WS0006": "ora_choir",
                 "WS0007": "ora_choir",
                 "WS0012": "ora_choir",

@@ -1,59 +1,65 @@
 {
-  "displayName": "Beamer",
-  "fluxCapacitors": 0,
-  "fluxVents": 8,
-  "goalVariant": true,
-  "hullId": "ora_felicity",
-  "hullMods": [
-    "pointdefenseai",
-    "defensive_targeting_array",
-    "stabilizedshieldemitter",
-    "expanded_deck_crew"
-  ],
-  "permaMods": [],
-  "sMods": [],
-  "variantId": "ora_felicity_beamer",
-  "weaponGroups": [
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0001": "taclaser",
-        "WS0002": "taclaser",
-        "WS0003": "taclaser",
-        "WS0004": "taclaser"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0005": "taclaser",
-        "WS0009": "taclaser"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0006": "taclaser",
-        "WS0010": "taclaser"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0007": "ora_choir",
-        "WS0008": "ora_choir",
-        "WS0011": "ora_choir",
-        "WS0012": "ora_choir"
-      }
-    }
-  ],
-  "wings": [
-    "wasp_wing",
-    "wasp_wing",
-    "xyphos_wing"
-  ]
+    "displayName": "Escort",
+    "fluxCapacitors": 0,
+    "fluxVents": 8,
+    "goalVariant": true,
+    "hullId": "ora_felicity",
+    "hullMods": [
+        "expanded_deck_crew",
+        "defensive_targeting_array",
+        "stabilizedshieldemitter"
+    ],
+    "permaMods": [],
+    "quality": 0.5,
+    "variantId": "ora_felicity_beamer",
+    "weaponGroups": [
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0002": "ora_litany",
+                "WS0003": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0005": "ioncannon"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0006": "ioncannon"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0009": "breach",
+                "WS0010": "breach"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "ora_choir",
+                "WS0004": "ora_choir",
+                "WS0007": "ora_choir",
+                "WS0008": "ora_choir",
+                "WS0011": "ora_choir",
+                "WS0012": "ora_choir"
+            }
+        }
+    ],
+    "wings": [
+        "ora_fervor_wing",
+        "ora_wisdom_wing",
+        "ora_wisdom_wing",
+        "ora_wisdom_wing"
+    ]
 }

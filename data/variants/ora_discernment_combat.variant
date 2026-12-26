@@ -1,43 +1,25 @@
 {
     "displayName": "Combat",
     "fluxCapacitors": 0,
-    "fluxVents": 11,
+    "fluxVents": 22,
     "goalVariant": true,
     "hullId": "ora_discernment",
     "hullMods": [
-        "expanded_deck_crew"
+        "expanded_deck_crew",
+        "stabilizedshieldemitter"
     ],
     "permaMods": [],
-    "sMods": [],
+    "quality": 0.5,
     "variantId": "ora_discernment_combat",
     "weaponGroups": [
         {
             "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
-                "WS0005": "annihilatorpod",
-                "WS0007": "annihilatorpod",
-                "WS0009": "annihilatorpod",
-                "WS0011": "annihilatorpod"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "ALTERNATING",
-            "weapons": {
-                "WS0004": "annihilatorpod",
-                "WS0006": "annihilatorpod",
-                "WS0008": "annihilatorpod",
-                "WS0010": "annihilatorpod"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "ALTERNATING",
-            "weapons": {
-                "WS0013": "sabot",
-                "WS0015": "sabot",
-                "WS0017": "sabot"
+                "WS0004": "breachpod",
+                "WS0005": "breachpod",
+                "WS0008": "breachpod",
+                "WS0009": "breachpod"
             }
         },
         {
@@ -45,8 +27,11 @@
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0012": "sabot",
+                "WS0013": "sabot",
                 "WS0014": "sabot",
-                "WS0016": "sabot"
+                "WS0015": "sabot",
+                "WS0016": "sabot",
+                "WS0017": "sabot"
             }
         },
         {
@@ -77,6 +62,8 @@
         "ora_fervor_wing",
         "ora_fervor_wing",
         "ora_fervor_wing",
-        "ora_fervor_wing"
+        "ora_fervor_wing",
+        "ora_wisdom_wing",
+        "ora_wisdom_wing"
     ]
 }

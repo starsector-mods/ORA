@@ -9,19 +9,22 @@ import com.fs.starfarer.api.combat.ShipSystemAPI.SystemState;
 import com.fs.starfarer.api.combat.ShipwideAIFlags;
 import com.fs.starfarer.api.combat.ShipwideAIFlags.AIFlags;
 import com.fs.starfarer.api.util.IntervalUtil;
+import data.scripts.weapons.ORA_ascensionSystem;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.lazywizard.lazylib.combat.AIUtils;
 import org.lwjgl.util.vector.Vector2f;
 
 /**
  * Custom AI for ORA Newton Slinger (ora_newton on ora_ascension).
- * Matches ORA_ascensionSystem's 1000su leech radius and hull-size weighting
- * (30/15/7/3/1) so Ascension activates when meaningful non-fighter enemy mass
- * is inside leech range rather than wasting charges on lone passing fighters.
+ * Matches ORA_ascensionSystem's effective leech radius (including SystemRangeBonus),
+ * phased/fighter/drone exclusions, station-module deduplication, and hull-size
+ * weighting (30/15/7/3) so Ascension activates when meaningful non-fighter enemy
+ * mass is inside leech range.
  */
 public class ORA_newtonAI implements ShipSystemAIScript {
 
-    private static final float LEECH_RANGE = 950f;
     private static final float CLOSE_DUEL_RANGE = 700f;
 
     private CombatEngineAPI engine;
@@ -29,6 +32,7 @@ public class ORA_newtonAI implements ShipSystemAIScript {
     private ShipSystemAPI system;
     private ShipwideAIFlags flags;
     private final IntervalUtil timer = new IntervalUtil(0.20f, 0.35f);
+    private final Set<ShipAPI> countedRoots = new HashSet<>();
 
     @Override
     public void init(ShipAPI ship, ShipSystemAPI system, ShipwideAIFlags flags, CombatEngineAPI engine) {
@@ -43,7 +47,8 @@ public class ORA_newtonAI implements ShipSystemAIScript {
         if (engine == null || engine.isPaused() || ship == null || system == null || flags == null) {
             return;
         }
-        if (!ship.isAlive() || ship.isHulk() || system.isActive()) {
+        // Do not trigger while dead, hulked, retreating (system cleans up on retreat), or already active
+        if (!ship.isAlive() || ship.isHulk() || ship.isRetreating() || system.isActive()) {
             return;
         }
 
@@ -63,8 +68,7 @@ public class ORA_newtonAI implements ShipSystemAIScript {
         }
 
         float fluxLevel = ship.getFluxTracker() != null ? ship.getFluxTracker().getFluxLevel() : 0f;
-        boolean escaping = ship.isRetreating()
-                || flags.hasFlag(AIFlags.BACKING_OFF)
+        boolean escaping = flags.hasFlag(AIFlags.BACKING_OFF)
                 || flags.hasFlag(AIFlags.RUN_QUICKLY);
 
         if (!escaping && fluxLevel >= 0.80f) {
@@ -78,18 +82,21 @@ public class ORA_newtonAI implements ShipSystemAIScript {
         int shipOwner = ship.getOwner();
         Vector2f shipLoc = ship.getLocation();
         float shipRadius = ship.getCollisionRadius();
+        float leechRange = ORA_ascensionSystem.getEffectiveRange(ship) * 0.95f;
 
+        countedRoots.clear();
         float leechWeight = 0f;
         boolean hasCloseNonFighter = false;
         boolean hasAnyNonFighter = false;
 
         for (int i = 0, size = ships.size(); i < size; i++) {
             ShipAPI e = ships.get(i);
-            if (e == null || e.getOwner() == shipOwner || !e.isAlive() || e.isHulk() || e.isShuttlePod()) {
+            if (e == null || e.getOwner() == shipOwner || !e.isAlive() || e.isHulk()
+                    || e.isShuttlePod() || e.isFighter() || e.isDrone() || e.isPhased()) {
                 continue;
             }
             float eRadius = e.getCollisionRadius();
-            float maxDist = LEECH_RANGE + shipRadius + eRadius;
+            float maxDist = leechRange + shipRadius + eRadius;
             Vector2f eLoc = e.getLocation();
             float dx = eLoc.x - shipLoc.x;
             if (dx > maxDist || dx < -maxDist) continue;
@@ -100,31 +107,38 @@ public class ORA_newtonAI implements ShipSystemAIScript {
                 continue;
             }
 
-            if (e.isCapital()) {
-                leechWeight += 30f;
-                hasAnyNonFighter = true;
-            } else if (e.isCruiser()) {
-                leechWeight += 15f;
-                hasAnyNonFighter = true;
-            } else if (e.isDestroyer()) {
-                leechWeight += 7f;
-                hasAnyNonFighter = true;
-            } else if (e.isFrigate()) {
-                leechWeight += 3f;
-                hasAnyNonFighter = true;
-            } else {
-                leechWeight += 1f;
-            }
-
-            if (!hasCloseNonFighter && !e.isFighter()) {
+            if (!hasCloseNonFighter) {
                 float closeMax = CLOSE_DUEL_RANGE + shipRadius + eRadius;
                 if (distSq <= closeMax * closeMax) {
                     hasCloseNonFighter = true;
                 }
             }
+
+            // Deduplicate multi-module stations to match ORA_ascensionSystem
+            ShipAPI root = e;
+            while (root.getParentStation() != null) {
+                root = root.getParentStation();
+            }
+            if (!countedRoots.add(root)) {
+                continue;
+            }
+
+            if (root.isCapital()) {
+                leechWeight += 30f;
+                hasAnyNonFighter = true;
+            } else if (root.isCruiser()) {
+                leechWeight += 15f;
+                hasAnyNonFighter = true;
+            } else if (root.isDestroyer()) {
+                leechWeight += 7f;
+                hasAnyNonFighter = true;
+            } else if (root.isFrigate()) {
+                leechWeight += 3f;
+                hasAnyNonFighter = true;
+            }
         }
 
-        // Never pop Newton Slinger solely for a handful of passing fighters
+        // Never pop Newton Slinger solely for fighters/drones
         if (!hasAnyNonFighter) {
             return;
         }
@@ -136,7 +150,8 @@ public class ORA_newtonAI implements ShipSystemAIScript {
         }
 
         // Active close duel against frigate/destroyer or escaping under pressure
-        if (hasCloseNonFighter && (escaping || (target != null && target.isAlive() && !target.isHulk() && !target.isFighter()))) {
+        if (hasCloseNonFighter && (escaping || (target != null && target.isAlive() && !target.isHulk()
+                && !target.isFighter() && !target.isDrone()))) {
             ship.useSystem();
         }
     }

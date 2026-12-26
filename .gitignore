@@ -5,6 +5,7 @@ __pycache__/
 *.iml
 bin/
 out/
+releases/
 sources.txt
 .system_generated/
 .DS_Store

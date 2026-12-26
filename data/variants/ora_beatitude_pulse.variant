@@ -1,14 +1,15 @@
 {
     "displayName": "Pulse",
-    "fluxCapacitors": 7,
-    "fluxVents": 30,
+    "fluxCapacitors": 0,
+    "fluxVents": 28,
     "goalVariant": true,
     "hullId": "ora_beatitude",
     "hullMods": [
-        "hardenedshieldemitter"
+        "hardenedshieldemitter",
+        "stabilizedshieldemitter"
     ],
     "permaMods": [],
-    "sMods": [],
+    "quality": 0.5,
     "variantId": "ora_beatitude_pulse",
     "weaponGroups": [
         {
@@ -31,7 +32,6 @@
             "weapons": {
                 "WS0005": "pulselaser",
                 "WS0007": "pulselaser",
-                "WS0009": "pulselaser",
                 "WS0013": "ioncannon"
             }
         },
@@ -41,8 +41,15 @@
             "weapons": {
                 "WS0006": "pulselaser",
                 "WS0008": "pulselaser",
-                "WS0010": "pulselaser",
                 "WS0014": "ioncannon"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0009": "sabotpod",
+                "WS0010": "sabotpod"
             }
         },
         {
@@ -57,5 +64,6 @@
                 "WS0016": "ora_choir"
             }
         }
-    ]
+    ],
+    "wings": []
 }

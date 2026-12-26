@@ -1,89 +1,76 @@
 {
-  "displayName": "Bombardment",
-  "fluxCapacitors": 10,
-  "fluxVents": 14,
-  "goalVariant": true,
-  "hullId": "ora_discernment",
-  "hullMods": [
-    "expanded_deck_crew",
-    "recovery_shuttles"
-  ],
-  "permaMods": [],
-  "sMods": [],
-  "variantId": "ora_discernment_bomber",
-  "weaponGroups": [
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0005": "ora_prayer",
-        "WS0009": "ora_prayer"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0004": "ora_prayer",
-        "WS0008": "ora_prayer"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0006": "pilum",
-        "WS0007": "pilum",
-        "WS0010": "pilum",
-        "WS0011": "pilum"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0013": "harpoon",
-        "WS0015": "harpoon",
-        "WS0017": "harpoon"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0012": "harpoon",
-        "WS0014": "harpoon",
-        "WS0016": "harpoon"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0001": "ora_eschewal",
-        "WS0002": "ora_eschewal",
-        "WS0003": "ora_eschewal"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0018": "lrpdlaser",
-        "WS0019": "lrpdlaser",
-        "WS0020": "lrpdlaser",
-        "WS0021": "lrpdlaser",
-        "WS0022": "lrpdlaser",
-        "WS0023": "lrpdlaser",
-        "WS0024": "lrpdlaser",
-        "WS0025": "lrpdlaser"
-      }
-    }
-  ],
-  "wings": [
-    "ora_allure_wing",
-    "ora_allure_wing",
-    "ora_awareness_wing",
-    "ora_awareness_wing"
-  ]
+    "displayName": "Bombardment",
+    "fluxCapacitors": 0,
+    "fluxVents": 9,
+    "goalVariant": true,
+    "hullId": "ora_discernment",
+    "hullMods": [
+        "expanded_deck_crew",
+        "recovery_shuttles",
+        "stabilizedshieldemitter"
+    ],
+    "permaMods": [],
+    "quality": 0.5,
+    "variantId": "ora_discernment_bomber",
+    "weaponGroups": [
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0004": "ora_prayer",
+                "WS0005": "ora_prayer",
+                "WS0008": "ora_prayer",
+                "WS0009": "ora_prayer"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0012": "harpoon",
+                "WS0013": "harpoon",
+                "WS0014": "harpoon",
+                "WS0015": "harpoon",
+                "WS0016": "harpoon",
+                "WS0017": "harpoon"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "ora_eschewal",
+                "WS0002": "ora_eschewal"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0003": "ora_echoes"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0018": "pdlaser",
+                "WS0019": "pdlaser",
+                "WS0020": "pdlaser",
+                "WS0021": "pdlaser",
+                "WS0022": "pdlaser",
+                "WS0023": "pdlaser",
+                "WS0024": "pdlaser",
+                "WS0025": "pdlaser"
+            }
+        }
+    ],
+    "wings": [
+        "ora_allure_wing",
+        "ora_allure_wing",
+        "ora_allure_wing",
+        "ora_awareness_wing",
+        "ora_awareness_wing",
+        "ora_awareness_wing"
+    ]
 }

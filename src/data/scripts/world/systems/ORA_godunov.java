@@ -128,7 +128,7 @@ public class ORA_godunov implements SectorGeneratorPlugin {
         //TWIN GIANTS
         PlanetAPI gdnv3 = system.addPlanet("gdnv_3", jumpPoint2, txt("gdnv_planetC"), "ice_giant", 180, 200, 600, 30);
         gdnv3.setSkipForJumpPointAutoGen(true);
-        PlanetAPI gdnv4 = system.addPlanet("gdnv_4", jumpPoint2, txt("gdnv_planetD"), "gas_giant", 0, 300, 400, 30);
+        PlanetAPI gdnv4 = system.addPlanet("gdnv_4", jumpPoint2, txt("gdnv_planetD"), "gas_giant", 0, 300, 950, 30);
         gdnv4.setSkipForJumpPointAutoGen(true);
 
         jumpPoint2.setRelatedPlanet(gdnv3);
@@ -154,7 +154,7 @@ public class ORA_godunov implements SectorGeneratorPlugin {
         SectorEntityToken wreck = DerelictThemeGenerator.addSalvageEntity(system, Entities.STATION_MINING, Factions.DERELICT);
         wreck.setId("godunov_remains");
         wreck.setCircularOrbit(star, 35 + 60, 5000, 700);
-        Misc.setDefenderOverride(wreck, new DefenderDataOverride(Factions.DERELICT, 0, 0, 0));
+        Misc.setDefenderOverride(wreck, new DefenderDataOverride(Factions.DERELICT, 1f, 35f, 50f, 3));
         wreck.setDiscoverable(Boolean.TRUE);
 
         SectorEntityToken asteroidField2 = system.addTerrain(Terrain.ASTEROID_FIELD,
@@ -172,17 +172,24 @@ public class ORA_godunov implements SectorGeneratorPlugin {
                 Factions.NEUTRAL);
         gate.setCircularOrbit(star, 35 - 60, 5000, 700);
 
-        StarSystemGenerator.addOrbitingEntities(system, star, StarAge.AVERAGE,
+        float outerRadius = StarSystemGenerator.addOrbitingEntities(system, star, StarAge.AVERAGE,
                 2, 4, // min/max entities to add
                 7000, // radius to start adding at
                 4, // name offset - next planet will be <system name> <roman numeral of this parameter + 1>
                 true); // whether to use custom or system-name based names
 
-        PlanetAPI gdnv6 = system.addPlanet("ora_3bodies", star, txt("gdnv_planetE"), "cryovolcanic", 220, 150, 22000, 3200);
+        float threeBodiesOrbit = Math.max(18000f, outerRadius + 2500f);
+        PlanetAPI gdnv6 = system.addPlanet("ora_3bodies", star, txt("gdnv_planetE"), "cryovolcanic", 220, 150, threeBodiesOrbit, 3200);
         gdnv6.setCustomDescriptionId("ora_3bodies");
         gdnv6.setInteractionImage("illustrations", "ora_iceOutpost");
         system.addRingBand(gdnv6, "misc", "ora_ringsI", 256, 1, Color.WHITE, 256, 550, 30);
         system.addRingBand(gdnv6, "misc", "ora_ringsI", 256, 1, Color.WHITE, 256, 650, 40);
+
+        JumpPointAPI jumpPoint3 = Global.getFactory().createJumpPoint("gdnv_jumpPointC", "Three Bodies Jump-Point");
+        jumpPoint3.setOrbit(Global.getFactory().createCircularOrbit(star, 226, threeBodiesOrbit, 3200));
+        jumpPoint3.setRelatedPlanet(gdnv6);
+        jumpPoint3.setStandardWormholeToHyperspaceVisual();
+        system.addEntity(jumpPoint3);
 
         system.autogenerateHyperspaceJumpPoints(true, true);
         MagicCampaign.hyperspaceCleanup(system);

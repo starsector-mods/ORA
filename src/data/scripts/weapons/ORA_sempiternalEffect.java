@@ -16,6 +16,7 @@ import org.magiclib.util.MagicRender;
 public class ORA_sempiternalEffect implements EveryFrameWeaponEffectPlugin {
 
     private static final float FLUX_DECAY_RATE = 0.5f;
+    private static final float MAX_EXTRA_FLUX_MULT = 1f;
     private boolean IN = true, OUT = false;
     private float flux = 0f;
     private final IntervalUtil time = new IntervalUtil(0.0333f, 0.1f);
@@ -85,7 +86,8 @@ public class ORA_sempiternalEffect implements EveryFrameWeaponEffectPlugin {
                 // weapon is actually firing
                 if (weapon.getChargeLevel() == 1f) {
                     // EXTRA FLUX (scaled by live ship flux-cost and RoF modifiers; respects no_weapon_flux)
-                    flux = Math.min(flux + time.getElapsed() / 2f, 2f);
+                    // Caps at +100% extra (2.0x total flux generation)
+                    flux = Math.min(flux + time.getElapsed() / 2f, MAX_EXTRA_FLUX_MULT);
                     if (weapon.getFluxCostToFire() > 0f && ship.getFluxTracker() != null) {
                         float liveFps = weapon.getDerivedStats().getFluxPerSecond();
                         if (ship.getMutableStats() != null) {

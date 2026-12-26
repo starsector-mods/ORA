@@ -13,12 +13,14 @@ import static data.scripts.util.ORA_txt.txt;
 public class ORA_solid extends BaseShipSystemScript {
 
     public static final float MIN_ACTIVATION_FLUX = 0.50f;
-    public static final float MAX_DAMAGE_BONUS = 0.50f;
+    public static final float BASE_DAMAGE_BONUS_PCT = 25f;
+    public static final float SCALING_DAMAGE_BONUS_PCT = 50f;
+    public static final float ENERGY_FLUX_REDUCTION = 0.20f;
     public static final float PROJECTILE_SPEED_BONUS = 25f;
 
-    private final String DESC0 = txt("sstm_solid0");
-    private final String DESC1 = txt("sstm_solid1");
-    private final String DESC2 = txt("sstm_solid2");
+    private final String DESC_DMG = txt("sstm_solid1");
+    private final String DESC_SPD = txt("sstm_solid2");
+    private final String DESC_FLUX = txt("sstm_solid3");
 
     private static float computeFluxLevel(ShipAPI ship) {
         if (ship == null) {
@@ -31,8 +33,8 @@ public class ORA_solid extends BaseShipSystemScript {
         return Math.min(1f, Math.max(0f, flux.getFluxLevel()));
     }
 
-    private static float computeLiveDamagePct(float fluxLevel, float effectLevel) {
-        return fluxLevel * MAX_DAMAGE_BONUS * 100f * effectLevel;
+    public static float computeLiveDamagePct(float fluxLevel, float effectLevel) {
+        return (BASE_DAMAGE_BONUS_PCT + SCALING_DAMAGE_BONUS_PCT * fluxLevel) * effectLevel;
     }
 
     @Override
@@ -40,7 +42,7 @@ public class ORA_solid extends BaseShipSystemScript {
         float fluxLevel = (stats.getEntity() instanceof ShipAPI)
                 ? computeFluxLevel((ShipAPI) stats.getEntity()) : 0f;
 
-        // Live scaling: higher current flux yields higher energy weapon damage, up to +50% at 100% flux
+        // Live scaling: base +25% plus +50% * fluxLevel (+50% at 50% flux, up to +75% at 100% flux)
         float damagePct = computeLiveDamagePct(fluxLevel, effectLevel);
 
         if (damagePct > 0f) {
@@ -48,12 +50,14 @@ public class ORA_solid extends BaseShipSystemScript {
         } else {
             stats.getEnergyWeaponDamageMult().unmodify(id);
         }
+        stats.getEnergyWeaponFluxCostMod().modifyMult(id, 1f - ENERGY_FLUX_REDUCTION * effectLevel);
         stats.getEnergyProjectileSpeedMult().modifyPercent(id, PROJECTILE_SPEED_BONUS * effectLevel);
     }
 
     @Override
     public void unapply(MutableShipStatsAPI stats, String id) {
         stats.getEnergyWeaponDamageMult().unmodify(id);
+        stats.getEnergyWeaponFluxCostMod().unmodify(id);
         stats.getEnergyProjectileSpeedMult().unmodify(id);
     }
 
@@ -92,22 +96,35 @@ public class ORA_solid extends BaseShipSystemScript {
 
     @Override
     public StatusData getStatusData(int index, State state, float effectLevel) {
-        if (index == 0) {
-            return new StatusData(DESC0, false);
-        } else if (index == 1) {
-            CombatEngineAPI engine = Global.getCombatEngine();
-            ShipAPI player = (engine != null) ? engine.getPlayerShip() : null;
-            float fluxLevel = (player != null && player.getSystem() != null
-                    && "ora_solid".equals(player.getSystem().getId()))
-                    ? computeFluxLevel(player) : 0f;
-            int pct = Math.round(computeLiveDamagePct(fluxLevel, effectLevel));
-            if (pct > 0) {
-                return new StatusData("+" + pct + DESC1, false);
+        if (index < 0 || index > 2 || effectLevel <= 0f) {
+            return null;
+        }
+        CombatEngineAPI engine = Global.getCombatEngine();
+        ShipAPI player = (engine != null) ? engine.getPlayerShip() : null;
+        float fluxLevel = (player != null && player.getSystem() != null
+                && "ora_solid".equals(player.getSystem().getId()))
+                ? computeFluxLevel(player) : 0f;
+
+        int dmgPct = Math.round(computeLiveDamagePct(fluxLevel, effectLevel));
+        int fluxPct = Math.round(ENERGY_FLUX_REDUCTION * 100f * effectLevel);
+        int spdPct = Math.round(PROJECTILE_SPEED_BONUS * effectLevel);
+
+        int slot = 0;
+        if (dmgPct > 0) {
+            if (index == slot) {
+                return new StatusData("+" + dmgPct + DESC_DMG, false);
             }
-        } else if (index == 2) {
-            int spd = Math.round(PROJECTILE_SPEED_BONUS * effectLevel);
-            if (spd > 0) {
-                return new StatusData("+" + spd + DESC2, false);
+            slot++;
+        }
+        if (fluxPct > 0) {
+            if (index == slot) {
+                return new StatusData("-" + fluxPct + DESC_FLUX, false);
+            }
+            slot++;
+        }
+        if (spdPct > 0) {
+            if (index == slot) {
+                return new StatusData("+" + spdPct + DESC_SPD, false);
             }
         }
         return null;

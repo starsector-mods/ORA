@@ -1,91 +1,71 @@
 {
-  "displayName": "Support",
-  "fluxCapacitors": 7,
-  "fluxVents": 36,
-  "goalVariant": true,
-  "hullId": "ora_discernment",
-  "hullMods": [
-    "expanded_deck_crew",
-    "recovery_shuttles",
-    "stabilizedshieldemitter",
-    "eccm"
-  ],
-  "permaMods": [],
-  "sMods": [],
-  "variantId": "ora_discernment_support",
-  "weaponGroups": [
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0005": "pilum",
-        "WS0007": "pilum",
-        "WS0009": "pilum",
-        "WS0011": "pilum"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0004": "pilum",
-        "WS0006": "pilum",
-        "WS0008": "pilum",
-        "WS0010": "pilum"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0013": "heatseeker",
-        "WS0015": "heatseeker",
-        "WS0017": "heatseeker"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0012": "heatseeker",
-        "WS0014": "heatseeker",
-        "WS0016": "heatseeker"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0001": "ora_eschewal"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0002": "ora_eschewal",
-        "WS0003": "ora_eschewal"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0018": "lrpdlaser",
-        "WS0019": "lrpdlaser",
-        "WS0020": "lrpdlaser",
-        "WS0021": "lrpdlaser",
-        "WS0022": "lrpdlaser",
-        "WS0023": "lrpdlaser",
-        "WS0024": "lrpdlaser",
-        "WS0025": "lrpdlaser"
-      }
-    }
-  ],
-  "wings": [
-    "wasp_wing",
-    "wasp_wing",
-    "wasp_wing",
-    "wasp_wing"
-  ]
+    "displayName": "Support",
+    "fluxCapacitors": 0,
+    "fluxVents": 21,
+    "goalVariant": true,
+    "hullId": "ora_discernment",
+    "hullMods": [
+        "expanded_deck_crew",
+        "recovery_shuttles",
+        "stabilizedshieldemitter",
+        "eccm"
+    ],
+    "permaMods": [],
+    "quality": 0.5,
+    "variantId": "ora_discernment_support",
+    "weaponGroups": [
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0004": "ora_prayer",
+                "WS0005": "ora_prayer",
+                "WS0008": "ora_prayer",
+                "WS0009": "ora_prayer"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0012": "heatseeker",
+                "WS0013": "heatseeker",
+                "WS0014": "heatseeker",
+                "WS0015": "heatseeker",
+                "WS0016": "heatseeker",
+                "WS0017": "heatseeker"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "ora_eschewal",
+                "WS0002": "ora_eschewal",
+                "WS0003": "ora_eschewal"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0018": "lrpdlaser",
+                "WS0019": "lrpdlaser",
+                "WS0020": "lrpdlaser",
+                "WS0021": "lrpdlaser",
+                "WS0022": "lrpdlaser",
+                "WS0023": "lrpdlaser",
+                "WS0024": "lrpdlaser",
+                "WS0025": "lrpdlaser"
+            }
+        }
+    ],
+    "wings": [
+        "ora_awareness_wing",
+        "ora_awareness_wing",
+        "ora_wisdom_wing",
+        "ora_wisdom_wing",
+        "ora_wisdom_wing",
+        "ora_wisdom_wing"
+    ]
 }

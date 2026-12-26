@@ -48,20 +48,9 @@
             "ora_bliss": 1,
             "ora_mirth": 1,
             "ora_ascension": 0.5,
-            "aurora": 0.20,
-            "fury": 0.20,
-            "astral": 0.20,
             "atlas": 0.20,
-            "scarab": 0.20,
-            "odyssey": 0.20,
             "prometheus": 0.20,
-            "buffalo_tritachyon": 0.20,
-            "hyperion": 0.20,
-            "brawler_tritachyon": 0.20,
-            "omen": 0.20,
-            "medusa": 0.20,
-            "paragon": 0.20,
-            "tempest": 0.20
+            "buffalo_tritachyon": 0.20
         }
     },
     "shipsWhenImporting": {
@@ -99,18 +88,7 @@
             "mule",
             "valkyrie",
             "starliner",
-            "buffalo_tritachyon",
-            "brawler_tritachyon",
-            "omen",
-            "tempest",
-            "scarab",
-            "hyperion",
-            "medusa",
-            "fury",
-            "aurora",
-            "astral",
-            "odyssey",
-            "paragon"
+            "buffalo_tritachyon"
         ]
     },
     "priorityShips": {
@@ -142,12 +120,7 @@
             "ora_fervor_wing",
             "ora_allure_wing",
             "ora_wisdom_wing",
-            "ora_awareness_wing",
-            "xyphos_wing",
-            "claw_wing",
-            "trident_wing",
-            "cobra_wing",
-            "dagger_wing"
+            "ora_awareness_wing"
         ]
     },
     "priorityFighters": {
@@ -182,9 +155,12 @@
             "swarmer",
             "heatseeker",
             "harpoon",
+            "harpoon_single",
             "sabot",
             "harpoonpod",
             "sabotpod",
+            "breach",
+            "breachpod",
             "salamanderpod",
             "annihilatorpod",
             "pilum",
@@ -195,24 +171,18 @@
             "squall",
             "locust",
             "pdlaser",
-            "taclaser",
             "ioncannon",
             "irpulse",
             "lrpdlaser",
             "pdburst",
             "amblaster",
-            "phasebeam",
-            "gravitonbeam",
             "pulselaser",
             "heavyblaster",
             "heavyburst",
             "ionpulser",
-            "ionbeam",
             "plasma",
-            "hil",
             "autopulse",
-            "guardian",
-            "tachyonlance"
+            "guardian"
         ]
     },
     "priorityWeapons": {
@@ -260,21 +230,22 @@
             "fluxbreakers",
             "stabilizedshieldemitter",
             "hiressensors",
-            "efficiency_overhaul"
+            "efficiency_overhaul",
+            "ora_stabilizers"
         ]
     },
     "weaponSellFrequency": {
         "ora_choir": 10,
         "ora_litany": 10,
         "ora_recital": 10,
-        "ora_animus": 10,
+        "ora_animus": 5,
         "ora_eschewal": 10,
         "ora_echoes": 10,
         "ora_prayer": 10,
-        "ora_invocation": 10,
+        "ora_invocation": 4,
         "ora_sempiternal": 10,
         "ora_calling": 10,
-        "ora_incantation": 10,
+        "ora_incantation": 4,
         "amblaster": 5,
         "heavyblaster": 5,
         "pulselaser": 5,
@@ -291,6 +262,7 @@
         "ora_awareness_wing": 10
     },
     "hullmodSellFrequency": {
+        "ora_stabilizers": 10,
         "hardenedshieldemitter": 10,
         "advancedshieldemitter": 10,
         "pointdefenseai": 10,
@@ -298,31 +270,31 @@
         "targetingunit": 10
     },
     "factionDoctrine": {
-        "warships": 4,
+        "warships": 5,
         "carriers": 2,
         "phaseShips": 0,
         "officerQuality": 3,
         "shipQuality": 2,
         "numShips": 3,
-        "shipSize": 4,
-        "aggression": 3,
+        "shipSize": 3,
+        "aggression": 2,
         "combatFreighterProbability": 0,
         "combatFreighterCombatUseFraction": 0,
         "combatFreighterCombatUseFractionWhenPriority": 0.33,
         "autofitRandomizeProbability": 0.1,
         "officerSkillsShuffleProbability": 1.0,
         "officerSkills": [
-            "energy_weapon_mastery",
             "field_modulation",
-            "gunnery_implants"
+            "ordnance_expert"
         ],
-        "commanderSkillsShuffleProbability": 0.5,
+        "commanderSkillsShuffleProbability": 0.75,
         "commanderSkills": [
+            "flux_regulation",
             "coordinated_maneuvers",
+            "officer_training",
             "electronic_warfare",
-            "fighter_uplink",
             "carrier_group",
-            "flux_regulation"
+            "fighter_uplink"
         ]
     },
     "illegalCommodities": [
@@ -380,7 +352,6 @@
         "encounter_hostile": "ora_market_interaction_hostile",
         "encounter_friendly": "ora_market_interaction_friendly"
     },
-    "internalComms": "ora_internal",
     "ranks": {
         "ranks": {
             "spaceAdmiral": {"name": "High Supervisor"},

@@ -1,5 +1,51 @@
 ORA
 
+1.0
+
+STARSECTOR 0.98.5a-RC10 & COMPATIBILITY:
+  - Updated mod compatibility, data schemas, and mod_info.json to 1.0 for Starsector 0.98.5a-RC10 (Java 17 bytecode) and added ORA.version Version Checker metadata
+  - Added Extended Mode support across ORA star systems (Valis, Malachite, Joy, Groom, Godunov)
+  - Synchronized Nexerelin startRelationships with ORA_gen, isolated optional Nexerelin integration, and removed dead legacy cross-mod hooks
+  - Cleaned strict JSON config files (mod_info.json, ORA.version, settings.json, econ/*.json, faction/Nexerelin configs, .paintjob overrides)
+
+COMBAT AI & SHIP SYSTEMS:
+  - Overhauled and streamlined ORA combat AI (ORA_broadsideShipAI / ORA_broadsideManeuver) into a lean, zero-allocation cooperative controller coaching Starsector's native BasicShipAI directly via ShipwideAIFlags, with FogOfWar-aware enemy scanning and large-battle performance optimizations
+  - Fixed broadside weapon recognition using Misc.isInArc() 4-category arc classification (port-exclusive, starboard-exclusive, shared, neither): shared centerline turrets now count toward available flank firepower while preserving exclusive-only <60% weapon-loss flank reversal logic, gated by live modified DPS weighting, reversal-benefit turn-time economics, same-side/low-hull (<25%) flip guards, and healthy-flank oscillation suppression (10s lock / 6s flip cooldown)
+  - Separated engagement ranges into projected hull-gap maxOffensiveRange, physical 50% sustained-DPS median effectiveBroadsideRange (with point-blank floor and explicit tactical weapon tiers), personality-scaled desiredEngageRange, and independent defensiveRange; added active gun-range closing coaching (HARASS_MOVE_IN / MANEUVER_RANGE_FROM_TARGET / PURSUING) and APPROACH/ENGAGE hysteresis so cruisers and destroyers close past long-range missile standoff cleanly
+  - Integrated full Officer & AI Core awareness across all combat and ship-system AIs: respects officer personality (Timid/Cautious/Steady/Aggressive/Reckless/Fearless) and AI Core status, scales commitment/survival/shield/armor gates with Field Modulation, Polarized Armor, Impact Mitigation, and Energy Weapon Mastery, excludes dual-purpose PD from inflating gun/defensive ranges under Elite Point Defense, and fixes Systems Expertise charge/regen/range scaling across ora_attitude, ora_solid, ora_coordination, and ora_newton
+  - Streamlined custom missile autofire (ORA_missileAutofireAI) and missile discipline (ORA_missileDiscipline) for both AI and player-piloted ORA ships: eliminated per-frame forceNoFireOneFrame spam via synchronous autofire authorization, preserved FINITE_SCARCE discipline under Missile Specialization (+100% ammo), scaled stagger/in-flight limits by live RoF x TimeMult, added DEM triggerDistance / MIRV sub-projectile / live missile speed & turn-rate scaling, tightened anti-frigate and low-flux shielded-target gating, and added constructor-time target capture in ORA_invocationAI and ORA_prayerAI
+  - Fixed ORA_invocationAI (3 heavy 850-HE anti-armor shards, dead/hulk checks, retargeting, target-bearing split) and ORA_prayerAI (forward cone, no fighter lock)
+  - Reworked Solid State Capacitors (ora_solid): requires >50% flux to activate, locks venting while active (0.5s in / 5s active / 0.5s out, 8s cooldown), grants +25% base scaling live up to +75% energy weapon damage (+50% at activation), -20% energy weapon flux cost, +25% energy projectile speed, and compact live HUD status readouts
+  - Synchronized ORA_solidAI across all 23 capacitor-equipped ORA variants (including non-broadsiders Elevation, Grace, and Mirth) with shared crossfire safety state, missile-discipline authorization & cooldown readiness checks, aggregate primary-battery flux headroom, Field Modulation / AI-core hard-flux safety scaling, and live weapon.getFluxCostToFire() evaluation
+  - Improved Attitude Thrusters (ora_attitude) AI with dynamic max-ammo scaling, strict last-charge emergency reservation (FLANK_FLIP, RUN_QUICKLY, EMERG_BACKOFF, MISSILE_DODGE, HAZARD_DODGE, URGENT_YAW), conservative gap-closing cooldowns, heavy-threat/capital-vs-frigate guards, and broadside/Defend-order preservation
+  - Unified all ORA carriers (Communion, Felicity, Discernment) on Coordinated Engagement (ora_coordination) with Systems Expertise range scaling, combat-proximity gating (preventing spawn-frame misfires on low-CR automated ships), multi-carrier aura staggering, carrier standoff vs projected launcher reach separation, and frame-rate independent VFX
+  - Fixed Newton Slinger (ora_newton / ORA_ascensionSystem): Systems Expertise range scaling, guaranteed retreat/unapply cleanup (preventing permanent enemy slows or stuck timeflow), non-stacking shared slow modifier across multiple Ascensions, phased-ship skip, matching AI target weighting, and Timeflow HUD readout
+  - Added friendly-fire LOS check to ORA_callingEffect PD casemate, hull-size-scaled inertial dampening in ORA_invoked_effect, moderated ORA_echoesAI piercing EMP (200 -> 125/tick), and kept ORA_aiTelemetry disabled by default for release builds (with honest APPROACH+ENGAGE out-of-range and locked-flank metrics when enabled)
+
+SHIPS, WEAPONS, VARIANTS & BALANCE:
+  - Added player-installable, S-moddable hullmod Alliance Broadside Optics (ora_stabilizers: +25% turret turn rate, +15% shield turn rate, +15% energy projectile speed; S-mod: -10% energy weapon flux cost)
+  - Assigned Solid State Capacitors (ora_solid) as mainstay across Mirth, Harmony, Grace, Revelation, and Elevation; buffed flux pools (Mirth 4500, Harmony 7500, Grace 8500) and widened base omni-shield arcs (60 -> 90 deg, expanding to 150 deg broadside) on slow broadsiders
+  - Rebalanced hull DP/OP/stats: Enlightenment (60 -> 50 DP, 1450 diss), Beatitude (25 -> 22 DP, 7000 hull, 850 armor), Revelation (180 OP, 9000 hull, 1050 armor, 850 diss), Grace (12 DP, 110 OP, 450 diss), Communion (70 -> 85 OP), Sanctuary (300 -> 375 diss), Ascension (11 -> 12 DP, 260 diss), Bliss (6 -> 7 DP), Allure bomber (165 speed, 75 turn rate)
+  - Added built-in Energy Bolt Coherer to remaining combat hulls (Ascension, Elevation, Grace, Mirth, Revelation)
+  - Rebalanced weapons & wings: Eschewal Projector & Fighter (ENERGY -> KINETIC anti-shield pressure), Invocation Launcher (3x850 = 2550 HE anti-armor lances), Incantation Horn (700 proj speed, 0.96 direct flux/dmg, HE blast splash), Calling Scatterer (28 OP, 380 dmg, 1.2/s regen, 200 orb HP), Sempiternal Repeater (max +100% flux ramp & updated tooltip), Animus (1300 dmg / 1300 flux 2-shot burst, 400 range, 0 spread), Prayer (0.3/s regen), Wisdom wing (4 -> 7 OP), Fervor wing (12 -> 14 OP), Awareness wing (15 OP), Allure wing (16 OP, 18s refit)
+  - Overhauled all 56 pilotable stock variants: converted all offensive-beam variants to non-beam ORA loadouts (0 offensive vanilla beams remaining), filled 100% of carrier/fighter bays (51/51) with ORA-only wings, fixed flux starvation and range mismatches, eliminated single-weapon ALTERNATING and mixed PD groups, enforced 0% Xeno-warfare Design asymmetry penalty and exact OP budgets across every variant
+
+PAINTJOBS & VISUALS:
+  - Reorganized paintjob assets under graphics/ORA/paintjobs/<Family>/ with per-paintjob .paintjob VFX color overrides across all families
+  - Added ORA-scoped deleted/orphaned paintjob cleanup on game load (ORA_PaintjobUtil) and progression unlocks for Imperial (ORA Friendly/Commission) and CrimsonObsidian (Third Assembly bounty)
+  - Added artist template sheets/masks and procedural paintjob build pipeline (src/paintjobs/build_ora_paintjobs.py) with accent-derived fallback colors and CSV description preservation
+  - Added 8 new full ship + weapon paintjob families (RedFractal, CrimsonObsidian, VernalBloom, SolsticeAzure, EquinoxEmber, BorealFrost, DiableVanguard, ScyAegis), renamed Aquamarine display name to Abyssal Teal, and populated concise (<5-word) descriptions across all 14 themes (238 ship paintjobs, 168 weapon paintjobs)
+
+CAMPAIGN, FACTION, MISSIONS & POLISH:
+  - Added 3 lore-grounded ORA MagicBounties (Shuffle Station Scavengers, Omale Penal Breakout, Ghosts of the Third Assembly) in data/config/modFiles/magicBounty_data.json
+  - Added 2 ORA campaign bar events (ORA_ClinicBarEvent and ORA_ArchivistBarEvent)
+  - Slimmed sector market footprint (converted redundant ora_collector, ora_portia, and ora_suffering markets into abandoned stations / surveyable planet; trimmed ORA market sizes from pop sum 37 -> 29)
+  - Purged 11 vanilla Tri-Tachyon combat hulls, 5 vanilla fighter wings, and 6 offensive vanilla beams from ora.faction; added ora_stabilizers to ORA markets; synced knownWeapons/knownFighters with all stock variants, normalized factionDoctrine and default_ship_roles.json weights, and removed ora_revelation_miner from utility slots
+  - Fixed Poincare Day-0 nanoforge pollution (moved Orbital Works + Corrupted Nanoforge to non-habitable Pendulum; added solar_array to Poincare), removed Pirate Heavy Industry from Reverie Fortress, and fixed bizarre station conditions
+  - Improved system worldgen: added jump points for Lum'en Station and Three Bodies, prevented Three Bodies orbit collisions, widened Pendulum Jump-Point gas giant clearance, added derelict defenders, scaled Malachite debris for Extended Mode, aligned rules.csv loot/lore, and replaced Math.random() with StarSystemGenerator.random
+  - Fixed Nexerelin startShipsSuper Option 1, restored ora_testingRange (with ora_revelation_pulse, deterministic nebulae, and mixed sparring fleet), added hull-matched Lv 2-6 officers across all 4 missions (ora_testingRange, ora_ratification, ora_appeasement, ora_payday), tuned ora.faction doctrine (steady aggression, 2-skill officer core, prioritized fleet commander skills), fixed Camillia ocean planet in ora_ratification, and cleaned mission scripts
+  - Updated ora_design hullmod card (accurate mirrored broadside wording, highlighted +50% shield turn rate, documented +60 deg broadside shield expansion), expanded ora_emp description, copy-edited descriptions.csv and rules.csv, and removed unused assets/keys/clutter
+
 0.99
 
   - Reduced number of random planets in Malachite, Godunov, and Groom systems

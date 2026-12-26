@@ -22,9 +22,9 @@ public class ORA_incantation_effect implements OnHitEffectPlugin {
         }
 
         float damage = projectile.getDamageAmount();
-        float maxSplash = 0.5f * damage;
-        float minSplash = 0.25f * damage;
-        float radius = Math.min(200f, damage * 0.25f);
+        float maxSplash = 400f;
+        float minSplash = 200f;
+        float radius = Math.min(200f, Math.max(150f, damage * 0.25f));
 
         DamagingExplosionSpec boom = new DamagingExplosionSpec(
                 0.05f,
@@ -41,15 +41,11 @@ public class ORA_incantation_effect implements OnHitEffectPlugin {
                 new Color(225, 100, 0, 64),
                 new Color(200, 100, 25, 64)
         );
-        boom.setDamageType(DamageType.FRAGMENTATION);
+        boom.setDamageType(DamageType.HIGH_EXPLOSIVE);
         boom.setShowGraphic(false);
 
         ShipAPI source = projectile.getSource();
-        if (target instanceof ShipAPI) {
-            engine.spawnDamagingExplosion(boom, source, point, false);
-        } else {
-            engine.spawnDamagingExplosion(boom, source, point);
-        }
+        engine.spawnDamagingExplosion(boom, source, point, false);
 
         if (MagicRender.screenCheck(1, point)) {
             engine.addSmoothParticle(
