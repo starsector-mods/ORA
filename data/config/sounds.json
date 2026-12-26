@@ -553,7 +553,10 @@
     "music": {
         "ora_market_interaction_neutral": [
             {
-                "file": "ora_neutral.ogg",
+                "files": [
+                    "ora_neutral.ogg",
+                    "ora_neutral_var02.ogg"
+                ],
                 "source": "sounds/ORA/music/",
                 "volume": 0.35,
                 "randomStart": true
@@ -561,7 +564,10 @@
         ],
         "ora_market_interaction_hostile": [
             {
-                "file": "ora_hostile.ogg",
+                "files": [
+                    "ora_hostile.ogg",
+                    "ora_hostile_var02.ogg"
+                ],
                 "source": "sounds/ORA/music/",
                 "volume": 0.35,
                 "randomStart": true
@@ -569,15 +575,55 @@
         ],
         "ora_market_interaction_friendly": [
             {
-                "file": "ora_friendly.ogg",
+                "files": [
+                    "ora_friendly.ogg",
+                    "ora_friendly_var02.ogg"
+                ],
                 "source": "sounds/ORA/music/",
                 "volume": 0.35,
                 "randomStart": true
             }
         ],
+        "ora_encounter_neutral": [
+            {
+                "file": "ora_encounter_neutral.ogg",
+                "source": "sounds/ORA/music/",
+                "volume": 0.4,
+                "randomStart": true
+            }
+        ],
+        "ora_encounter_friendly": [
+            {
+                "file": "ora_encounter_friendly.ogg",
+                "source": "sounds/ORA/music/",
+                "volume": 0.4,
+                "randomStart": true
+            }
+        ],
+        "ora_encounter_hostile": [
+            {
+                "file": "ora_encounter_hostile.ogg",
+                "source": "sounds/ORA/music/",
+                "volume": 0.4,
+                "randomStart": true
+            }
+        ],
+        "ora_combat": [
+            {
+                "files": [
+                    "ora_combat.ogg",
+                    "ora_combat_var02.ogg"
+                ],
+                "source": "sounds/ORA/music/",
+                "volume": 0.55
+            }
+        ],
         "ora_system_major": [
             {
-                "file": "ora_majorSystem.ogg",
+                "files": [
+                    "ora_majorSystem.ogg",
+                    "ora_majorSystem_var02.ogg"
+                ],
                 "source": "sounds/ORA/music/",
                 "volume": 0.5,
                 "randomStart": true
@@ -585,7 +631,10 @@
         ],
         "ora_system_minor": [
             {
-                "file": "ora_minorSystem.ogg",
+                "files": [
+                    "ora_minorSystem.ogg",
+                    "ora_minorSystem_var02.ogg"
+                ],
                 "source": "sounds/ORA/music/",
                 "volume": 0.5,
                 "randomStart": true

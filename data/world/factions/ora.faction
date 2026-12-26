@@ -356,9 +356,10 @@
         "market_neutral": "ora_market_interaction_neutral",
         "market_hostile": "ora_market_interaction_hostile",
         "market_friendly": "ora_market_interaction_friendly",
-        "encounter_neutral": "ora_market_interaction_neutral",
-        "encounter_hostile": "ora_market_interaction_hostile",
-        "encounter_friendly": "ora_market_interaction_friendly"
+        "encounter_neutral": "ora_encounter_neutral",
+        "encounter_hostile": "ora_encounter_hostile",
+        "encounter_friendly": "ora_encounter_friendly",
+        "music_combat_set": "ora_combat"
     },
     "ranks": {
         "ranks": {
