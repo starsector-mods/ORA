@@ -1,13 +1,12 @@
 {
     "displayName": "Brawler",
-    "fluxCapacitors": 19,
+    "fluxCapacitors": 20,
     "fluxVents": 30,
     "goalVariant": true,
     "hullId": "ora_revelation",
     "hullMods": [
-        "magazines",
+        "ora_stabilizers",
         "unstable_injector",
-        "fluxbreakers",
         "stabilizedshieldemitter"
     ],
     "permaMods": [],
@@ -18,7 +17,7 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0001": "ora_calling"
+                "WS0001": "plasma"
             }
         },
         {
@@ -32,7 +31,7 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0003": "ionpulser",
+                "WS0003": "heavyblaster",
                 "WS0004": "pulselaser"
             }
         },

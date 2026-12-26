@@ -1,7 +1,7 @@
 {
     "displayName": "Escort",
     "fluxCapacitors": 0,
-    "fluxVents": 9,
+    "fluxVents": 7,
     "goalVariant": true,
     "hullId": "ora_bliss",
     "hullMods": [
@@ -37,8 +37,8 @@
             "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
-                "WS0007": "breach",
-                "WS0008": "breach"
+                "WS0007": "gorgon",
+                "WS0008": "gorgon"
             }
         },
         {

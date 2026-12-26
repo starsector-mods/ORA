@@ -1,6 +1,6 @@
 {
     "displayName": "Siege",
-    "fluxCapacitors": 0,
+    "fluxCapacitors": 2,
     "fluxVents": 17,
     "goalVariant": true,
     "hullId": "ora_beatitude",
@@ -24,16 +24,16 @@
             "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
-                "WS0005": "breachpod",
-                "WS0006": "breachpod"
+                "WS0005": "gazerpod",
+                "WS0006": "gazerpod"
             }
         },
         {
             "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
-                "WS0009": "typhoon",
-                "WS0010": "typhoon"
+                "WS0009": "dragon",
+                "WS0010": "dragon"
             }
         },
         {

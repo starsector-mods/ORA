@@ -47,8 +47,8 @@
             "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
-                "WS0010": "harpoon",
-                "WS0011": "harpoon"
+                "WS0010": "gorgon",
+                "WS0011": "gorgon"
             }
         },
         {

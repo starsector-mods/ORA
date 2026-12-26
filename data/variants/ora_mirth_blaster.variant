@@ -1,11 +1,10 @@
 {
     "displayName": "Blaster",
-    "fluxCapacitors": 4,
-    "fluxVents": 10,
+    "fluxCapacitors": 1,
+    "fluxVents": 8,
     "goalVariant": true,
     "hullId": "ora_mirth",
     "hullMods": [
-        "fluxdistributor",
         "stabilizedshieldemitter"
     ],
     "permaMods": [],
@@ -23,15 +22,15 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0003": "ora_recital",
-                "WS0004": "ora_recital"
+                "WS0003": "amblaster",
+                "WS0004": "amblaster"
             }
         },
         {
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0002": "pdlaser",
+                "WS0002": "ora_choir",
                 "WS0005": "ora_choir",
                 "WS0006": "ora_choir"
             }

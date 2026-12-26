@@ -1,7 +1,7 @@
 {
     "displayName": "EMP",
     "fluxCapacitors": 0,
-    "fluxVents": 43,
+    "fluxVents": 41,
     "goalVariant": true,
     "hullId": "ora_enlightenment",
     "hullMods": [
@@ -55,8 +55,8 @@
             "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
-                "WS0019": "heatseeker",
-                "WS0020": "heatseeker"
+                "WS0019": "gorgon",
+                "WS0020": "gorgon"
             }
         },
         {

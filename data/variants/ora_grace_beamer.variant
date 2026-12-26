@@ -24,8 +24,8 @@
             "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
-                "WS0003": "breachpod",
-                "WS0004": "breachpod"
+                "WS0003": "gorgonpod",
+                "WS0004": "gorgonpod"
             }
         },
         {
