@@ -31,6 +31,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
+from scipy.spatial import Delaunay
 
 MOD_ROOT = Path(__file__).resolve().parents[2]
 PJ_GRAPHICS = MOD_ROOT / "graphics" / "ORA" / "paintjobs"
@@ -80,7 +81,7 @@ BASE_TEMPLATE_FILES: dict[str, str] = {
 }
 
 # Named weapon finish profiles (soft ORA pastel-metallic finishes so additive weapon glows & baked optics pop)
-WEAPON_PROFILES: dict[str, dict[str, tuple[int, int, int] | float | None]] = {
+WEAPON_PROFILES: dict[str, dict[str, tuple[int, int, int] | float | str | None]] = {
     "dusty_rose_silver": {
         "main": (144, 136, 138),      # Soft warm dove-pewter with whisper of rose-ash (RedFractal)
         "accent": None,
@@ -96,48 +97,59 @@ WEAPON_PROFILES: dict[str, dict[str, tuple[int, int, int] | float | None]] = {
         "rim_strength": 38.0,
     },
     "vernal_pewter": {
-        "main": (126, 134, 128),      # Muted sage-silver metallic (VernalBloom; calm glow backdrop)
-        "accent": None,
+        "main": (94, 108, 98),        # Deeper muted vernal sage-pewter housing (rich calm backdrop for red optics & glows)
+        "accent": (148, 114, 122),    # Soft dusty sakura-pewter outer cheeks (ties turrets into hull blossom accent)
         "crown": None,
-        "base": (78, 84, 80),
-        "rim_strength": 32.0,
+        "base": (64, 74, 68),         # Forged deep moss-iron for sempiternalHB/TB under-rings
+        "rim_strength": 36.0,
+        "border_boost": 0.26,
     },
     "solstice_steel": {
-        "main": (104, 118, 130),      # Muted coastal azure-pewter metallic (SolsticeAzure)
-        "accent": None,
+        "main": (88, 106, 120),       # Deeper Aegean navy-steel core (harmonizes with hull & makes red/amber optics pop)
+        "accent": (166, 142, 106),    # Muted weathered maritime brass/sandstone outer cheek plates
         "crown": None,
-        "base": (66, 76, 86),
+        "base": (56, 68, 80),         # Forged deep-sea navy under-rings
         "rim_strength": 36.0,
+        "border_boost": 0.24,
     },
     "ember_bronze": {
-        "main": (116, 106, 94),       # Weathered autumn birch-bronze metallic (EquinoxEmber)
-        "accent": None,
+        "main": (104, 94, 82),        # Weathered autumn birch-bronze metallic (EquinoxEmber; grounded contrast for red optics)
+        "accent": (126, 74, 58),      # Muted burnt-maple russet outer cheek plates
         "crown": None,
-        "base": (74, 68, 62),
+        "base": (66, 60, 54),         # Forged autumn bronze under-rings
         "rim_strength": 34.0,
+        "border_boost": 0.24,
     },
     "boreal_silver": {
-        "main": (118, 128, 144),      # Cool polar-slate frost metallic (BorealFrost; pairs with deep polar blue)
-        "accent": None,
+        "main": (108, 120, 138),      # Cool polar frost-steel metallic (BorealFrost; pairs cleanly with snow & midnight blue)
+        "accent": (56, 74, 104),      # Deep polar blue outer cheek plates
         "crown": None,
-        "base": (66, 74, 88),
+        "base": (56, 68, 86),         # Forged polar slate under-rings
         "rim_strength": 34.0,
+        "border_boost": 0.24,
     },
     "diable_oxide_iron": {
-        "main": (78, 74, 76),         # Warm dark forged Diable iron-gunmetal core (clean backdrop for ORA glows)
-        "accent": (118, 56, 52),      # Subtle oxide terracotta outer armor cheeks (authentic Diable da turret DNA)
+        "main": (136, 58, 52),        # Authentic Diable oxide terracotta-red primary turret shroud (da_glaux/da_burchel DNA)
+        "accent": (46, 37, 34),       # Deep forged charcoal-bronze recessed rear/collar framing
+        "accent_mode": "recessed_rear",
         "crown": None,
-        "base": (52, 50, 52),
-        "rim_strength": 38.0,
-        "border_boost": 0.24,
+        "stripe": (214, 188, 190),    # Narrow crisp rose-chalk transverse squadron stripe (~8-14% area, zero giant blob)
+        "unpainted_gunmetal": 0.52,   # Oiled dark charcoal-iron toning on bare-metal barrels & cradles
+        "unpainted_style": "warm",
+        "base": (44, 37, 35),
+        "rim_strength": 28.0,
+        "border_boost": 0.22,
     },
     "scy_gunmetal": {
-        "main": (108, 122, 134),      # Desaturated SCY aerospace slate-steel housing
-        "accent": (160, 164, 168),    # Clean matte SCY battleship-grey outer cheek plates
-        "crown": None,
-        "base": (68, 76, 84),
-        "rim_strength": 36.0,
-        "border_boost": 0.24,
+        "main": (68, 86, 100),        # Authentic deep SCY steel slate-blue housing (SCY_kacc/hemor/orion DNA)
+        "accent": (140, 146, 152),    # Matte SCY battleship-grey outer cheek plates (no icy whiteout)
+        "crown": (46, 51, 57),        # Dark forged charcoal mechanical breech/recoil spine
+        "stripe": (176, 122, 62),     # Signature SCY burnt ochre-amber 2px transverse breech identification band
+        "unpainted_gunmetal": 0.30,   # Cool oiled graphite-slate on bare-metal barrels
+        "unpainted_style": "cool",
+        "base": (44, 49, 55),
+        "rim_strength": 28.0,
+        "border_boost": 0.38,
     },
     "titanium_slate": {
         "main": (120, 123, 130),      # Restrained machined titanium-slate
@@ -260,12 +272,17 @@ PACKAGES: dict[str, dict] = {
         "pattern": "vernal_bloom",
         "seed_offset": 301,
         "palette": {
-            "base": (76, 102, 86),     # Soft spring meadow sage
-            "dark": (158, 106, 118),   # Muted sakura blossom rose
-            "accent": (194, 188, 174), # Warm sunlit petal cream
+            "base": (56, 84, 68),      # Deeper botanical spring sage (0.68x -> pine shadow (38,57,46))
+            "dark": (172, 106, 124),   # Clearer velvety sakura blossom rose (ΔL=+44.4 over sage)
+            "accent": (212, 206, 190), # Crisp sunlit petal cream boundary piping (zero grey-taupe mush)
         },
-        "stencil_rgb": (204, 186, 132),  # Soft pollen-gold hull stencils
-        "lights_rgb": (182, 245, 206),   # Soft spring-jade deck & running lights
+        "stencil_rgb": (214, 192, 128),  # Richer pollen-gold hull stencils
+        "lights_rgb": (158, 244, 206),   # Crisper dewy spring-jade deck & running lights
+        "panel_opacity": 0.72,
+        "line_border_boost": 0.58,
+        "highlight_opacity": 0.28,
+        "plate_val_amp": 0.10,
+        "plate_warm_amp": 0.045,
         "weapon_profile": "vernal_pewter",
         "paintjob_json": {
             "engines": {
@@ -294,12 +311,18 @@ PACKAGES: dict[str, dict] = {
         "pattern": "solstice_maritime",
         "seed_offset": 621,
         "palette": {
-            "base": (52, 102, 134),    # Rich sunlit Aegean cerulean
-            "dark": (192, 152, 98),    # Warm sun-drenched Mediterranean gold-sandstone
-            "accent": (204, 198, 184), # Warm sunlit sailcloth ivory
+            "base": (56, 88, 108),     # Rich sunlit Aegean cerulean (S=48%; stays vivid yet inside <4% S>60% budget)
+            "dark": (176, 142, 98),    # Weathered Mediterranean sandstone-gold (no butter-yellow inner blowout)
+            "accent": (208, 200, 184), # Crisp sunlit sailcloth ivory waterline separator
         },
-        "stencil_rgb": (224, 198, 128),  # Warm solstice gold stencils
-        "lights_rgb": (255, 218, 118),   # Golden-hour solstice deck & running lights
+        "stencil_rgb": (218, 210, 190),  # Crisp sailcloth-parchment stencils (legible on both azure & sandstone)
+        "lights_rgb": (250, 214, 130),   # Warm golden-hour solstice deck & running lights
+        "panel_opacity": 0.74,
+        "line_border_boost": 0.58,
+        "highlight_opacity": 0.32,
+        "plate_val_amp": 0.085,
+        "plate_warm_amp": 0.030,
+        "detail_style": "solstice",
         "weapon_profile": "solstice_steel",
         "paintjob_json": {
             "engines": {
@@ -328,12 +351,18 @@ PACKAGES: dict[str, dict] = {
         "pattern": "equinox_aggressor",
         "seed_offset": 922,
         "palette": {
-            "base": (142, 126, 106),   # Warm weathered autumn birch-parchment (~60%, zero dark lava basalt)
-            "dark": (132, 66, 52),     # Muted burnt-maple russet terracotta (~26%)
-            "accent": (62, 68, 52),    # Deep harvest olive-moss anchor (~14%)
+            "base": (124, 108, 90),    # Grounded weathered autumn birch-parchment (~58%; no chalky inner-deck washout)
+            "dark": (122, 62, 50),     # Richer burnt-maple russet terracotta (S=59%, ~27%; zero S>60% blowout)
+            "accent": (52, 60, 44),    # Deeper harvest olive-moss anchor (~15%; stronger value depth)
         },
-        "stencil_rgb": (198, 172, 114),  # Warm muted harvest-gold stencils
-        "lights_rgb": (244, 194, 118),   # Soft autumn lantern amber deck & running lights
+        "stencil_rgb": (204, 178, 118),  # Warm muted harvest-gold stencils
+        "lights_rgb": (244, 192, 114),   # Soft autumn lantern amber deck & running lights
+        "panel_opacity": 0.74,
+        "line_border_boost": 0.56,
+        "highlight_opacity": 0.28,
+        "plate_val_amp": 0.085,
+        "plate_warm_amp": 0.032,
+        "detail_style": "equinox",
         "weapon_profile": "ember_bronze",
         "paintjob_json": {
             "engines": {
@@ -362,12 +391,18 @@ PACKAGES: dict[str, dict] = {
         "pattern": "boreal_digital",
         "seed_offset": 1221,
         "palette": {
-            "base": (184, 190, 198),   # ~40% crisp arctic snow-frost
-            "dark": (32, 48, 82),      # ~42% prominent deep polar midnight-blue (silhouette rim + bold digital masses)
-            "accent": (96, 114, 140),  # ~18% cool frost-steel digital transition blocks
+            "base": (174, 182, 192),   # Crisp matte arctic snow-frost (~38%; zero whiteout glare)
+            "dark": (38, 54, 86),      # Deep polar midnight-blue (same H=220° royal blue at S=55.8%, zero S>60% blowout; ~44%)
+            "accent": (92, 110, 136),  # Cool frost-steel digital transition blocks (~18%)
         },
         "stencil_rgb": (176, 216, 238),  # Crisp ice-crystal pale cyan stencils
-        "lights_rgb": (180, 234, 255),   # Crisp polar ice-white deck & running lights
+        "lights_rgb": (176, 232, 255),   # Crisp polar ice-white deck & running lights
+        "panel_opacity": 0.76,
+        "line_border_boost": 0.58,
+        "highlight_opacity": 0.26,
+        "plate_val_amp": 0.085,
+        "plate_warm_amp": 0.020,
+        "detail_style": "boreal",
         "weapon_profile": "boreal_silver",
         "paintjob_json": {
             "engines": {
@@ -396,15 +431,19 @@ PACKAGES: dict[str, dict] = {
         "pattern": "diable_stripe",
         "seed_offset": 1501,
         "palette": {
-            "base": (136, 56, 50),     # ~74% rich uninterrupted Diable oxide terracotta-red (da/ships DNA)
-            "dark": (56, 44, 42),      # ~14% subtle dark iron-umber stern/cowling plates (never blocky black)
-            "accent": (218, 208, 202), # ~12% crisp hull-conforming off-white squadron bands (storm/hayle/pandemonium DNA)
+            "base": (138, 65, 60),     # Authentic Diable rust-terracotta (S=56.5% matching Pandemonium/Storm; <4% S>60%)
+            "dark": (50, 42, 38),      # Warm forged charcoal-bronze structural bolsters (no pure-black crushing)
+            "accent": (218, 190, 193), # Authentic DA rose-chalk white (R-G=+28; outer bevels drop to dove-mauve)
         },
-        "stencil_rgb": (200, 190, 182),  # Crisp bone-white hull stencils
-        "lights_rgb": (107, 212, 228),   # Signature cold Diable cyan-teal optical & deck glow
-        "panel_opacity": 0.74,
-        "line_border_boost": 0.65,
-        "highlight_opacity": 0.42,
+        "stencil_rgb": (212, 188, 184),  # Warm chalk hull stencils
+        "lights_rgb": (82, 192, 236),    # Electric sapphire-cyan trench LEDs (B>G matching pandemonium/ashfall/haze)
+        "panel_opacity": 0.72,
+        "line_border_boost": 0.55,
+        "highlight_opacity": 0.34,
+        "plate_val_amp": 0.13,
+        "plate_warm_amp": 0.028,
+        "spine_gunmetal": 0.48,          # Dark oiled charcoal-bronze mechanical spine + preserved ivory command bridge!
+        "detail_style": "diable",
         "weapon_profile": "diable_oxide_iron",
         "paintjob_json": {
             "engines": {
@@ -433,15 +472,21 @@ PACKAGES: dict[str, dict] = {
         "pattern": "scy_aerospace",
         "seed_offset": 1802,
         "palette": {
-            "base": (84, 106, 122),    # ~70% sleek unified SCY cool aerospace slate-blue (nemeanLion/lamia DNA)
-            "dark": (152, 160, 166),   # ~25% cohesive architectural light cool-steel carapace/collar zones
-            "accent": (204, 150, 56),  # ~5% razor-thin precision SCY ochre-gold seam/edge trim (lamia/alecto DNA)
+            "base": (62, 80, 94),       # Deep steel SCY slate-blue (~48-54%; no baby-blue inner blowout)
+            "dark": (134, 140, 146),    # Matte cool battleship-titanium grey (~22-26%; zero paper whiteout)
+            "accent": (174, 118, 52),   # Authentic warm burnt SCY ochre-amber H=32° (~2.5-4.5%; never lemon yellow)
+            "charcoal": (40, 45, 51),   # Forged dark charcoal mechanical/intake bays & bolsters (~16-20%)
+            "warning": (138, 54, 44),   # Matte industrial SCY terracotta-rust warning bars/brackets (~0.8-1.6%)
         },
-        "stencil_rgb": (176, 82, 62),    # Terracotta-red technical warning markings (SCY_keto flash DNA)
-        "lights_rgb": (145, 200, 255),   # Crisp SCY sky-ice blue deck & running lights
-        "panel_opacity": 0.74,
-        "line_border_boost": 0.65,
-        "highlight_opacity": 0.42,
+        "stencil_rgb": (158, 62, 48),    # Crisp industrial terracotta-rust hull stencils
+        "lights_rgb": (158, 204, 232),   # Restrained crisp SCY sky-ice blue optics & deck lights
+        "panel_opacity": 0.82,
+        "line_border_boost": 0.84,
+        "highlight_opacity": 0.30,
+        "plate_val_amp": 0.105,
+        "plate_warm_amp": 0.024,
+        "spine_gunmetal": 0.24,          # Cool oiled graphite-slate mechanical spine + crisp white command bridge!
+        "detail_style": "scy",
         "weapon_profile": "scy_gunmetal",
         "paintjob_json": {
             "engines": {
@@ -499,10 +544,33 @@ def identify_hulls(hull_mask: np.ndarray) -> list[dict]:
     return hulls
 
 
-def labels_to_one_hot_ss(label_img: Image.Image, target_w: int, target_h: int) -> np.ndarray:
+# Verified normalized (x0, y0, x1, y1) command-bridge bounding boxes per ORA hull
+# (measured directly from ORA base templates so dark oiled-gunmetal spines preserve bright white bridges)
+ORA_BRIDGE_BOXES: dict[str, tuple[float, float, float, float]] = {
+    "ora_enlightenment": (0.57, 0.305, 0.80, 0.395),
+    "ora_discernment":   (0.36, 0.395, 0.64, 0.485),
+    "ora_elevation":     (0.36, 0.385, 0.64, 0.475),
+    "ora_revelation":    (0.55, 0.185, 0.82, 0.295),
+    "ora_beatitude":     (0.28, 0.305, 0.72, 0.415),
+    "ora_felicity":      (0.31, 0.370, 0.69, 0.480),
+    "ora_grace":         (0.37, 0.395, 0.63, 0.565),
+    "ora_harmony":       (0.28, 0.405, 0.72, 0.505),
+    "ora_communion":     (0.08, 0.320, 0.33, 0.650),
+    "ora_sanctuary":     (0.30, 0.415, 0.70, 0.545),
+    "ora_ascension":     (0.60, 0.280, 0.76, 0.520),
+    "ora_bliss":         (0.33, 0.435, 0.67, 0.600),
+    "ora_mirth":         (0.61, 0.220, 0.78, 0.560),
+    "ora_wisdom":        (0.38, 0.280, 0.62, 0.520),
+    "ora_fervor":        (0.38, 0.280, 0.62, 0.520),
+    "ora_awareness":     (0.38, 0.280, 0.62, 0.520),
+    "ora_allure":        (0.38, 0.280, 0.62, 0.520),
+}
+
+
+def labels_to_one_hot_ss(label_img: Image.Image, target_w: int, target_h: int, n_classes: int = 3) -> np.ndarray:
     arr = np.array(label_img, dtype=np.uint8)
-    weights = np.zeros((3, target_h, target_w), dtype=np.float32)
-    for k in (0, 1, 2):
+    weights = np.zeros((n_classes, target_h, target_w), dtype=np.float32)
+    for k in range(n_classes):
         weights[k] = (arr == k).astype(np.float32).reshape(target_h, SS, target_w, SS).mean(axis=(1, 3))
     return weights
 
@@ -939,40 +1007,150 @@ def gen_vernal_bloom(
     paintable_crop: np.ndarray,
     panel_crop: np.ndarray,
 ) -> np.ndarray:
-    """Spring (Diable Lilium + Nes's SAW Reef): smooth sage-to-sakura gradient, organic dappled bloom & delicate cream contour piping."""
+    """Spring Multi-Scale Delaunay Crystalline-Shard Fractal (4-tier graph-colored triangular shatter):
+    ~36% spring sage (w0=1.0), ~16% deep pine shadow facets (w0=0.68),
+    ~28% velvety sakura blossom facets (w1=1.0), ~20% luminous petal-cream crystal shards (w2=1.0).
+    Uses a multi-density Delaunay triangulation + recursive edge-splits for genuine multi-scale fractal energy."""
     h, w = hull_crop.shape
+    W, H = w * SS, h * SS
     max_dim = max(h, w)
-    ny, nx_sym, edge_dist, in_hull = _hull_anatomy_fields(hull_crop, paintable_crop)
     p_bool = paintable_crop > 127
-    med_edge = float(np.median(edge_dist[p_bool])) if p_bool.any() else 6.0
+    total_px = max(int(p_bool.sum()), 1)
+    plates, n_plates = _segment_armor_plates(paintable_crop, panel_crop)
 
-    n_lo = _value_noise_2d(h, w, max(10, min(34, max_dim // 6)), rng)
-    n_md = _value_noise_2d(h, w, max(5, min(14, max_dim // 16)), rng)
-    n_hi = _value_noise_2d(h, w, max(3, min(7, max_dim // 32)), rng)
+    # 1) Build multi-scale point cloud (macro anchor grid + 2-3 high-energy shatter clusters -> big + med + micro shards)
+    pts_list: list[tuple[float, float]] = []
+    if max_dim <= 60:
+        nx_g, ny_g = 4, 4
+        n_clusters, pts_per_cl = 1, 5
+    elif max_dim <= 165:
+        nx_g, ny_g = 5, 6
+        n_clusters, pts_per_cl = 2, 7
+    elif max_dim <= 320:
+        nx_g, ny_g = 6, 8
+        n_clusters, pts_per_cl = 2, 10
+    else:
+        nx_g, ny_g = 7, 10
+        n_clusters, pts_per_cl = 3, 12
 
-    # Scale edge proximity to actual paintable rail thickness so narrow cruisers (Beatitude) bloom richly like capitals
-    rim_scale = max(4.0, min(24.0, med_edge * 1.95))
-    edge_prox = 1.0 - np.clip(edge_dist / rim_scale, 0.0, 1.0)
-    prow_bloom = np.clip(1.0 - ny / 0.42, 0.0, 1.0) ** 1.25
-    aft_whisper = np.clip((ny - 0.72) / 0.28, 0.0, 1.0) ** 1.35 * 0.62
-    bloom_field = 0.62 * prow_bloom + 0.48 * (edge_prox ** 1.25) + aft_whisper + 0.34 * n_lo + 0.18 * n_md
-    w_sakura = smoothstep(0.54, 0.90, bloom_field)
+    xs_g = np.linspace(-0.22 * W, 1.22 * W, nx_g)
+    ys_g = np.linspace(-0.14 * H, 1.14 * H, ny_g)
+    step_x = (xs_g[1] - xs_g[0]) if nx_g > 1 else W * 0.4
+    step_y = (ys_g[1] - ys_g[0]) if ny_g > 1 else H * 0.4
+    for gy in ys_g:
+        for gx in xs_g:
+            jx = float(rng.uniform(-0.38, 0.38) * step_x)
+            jy = float(rng.uniform(-0.38, 0.38) * step_y)
+            pts_list.append((float(gx) + jx, float(gy) + jy))
 
-    dapple_band = smoothstep(0.30, 0.62, bloom_field) * (1.0 - 0.50 * w_sakura)
-    dapple = smoothstep(0.24, 0.50, 0.65 * n_md + 0.35 * n_hi) * dapple_band
-    w_sakura = np.clip(w_sakura + 0.72 * dapple, 0.0, 1.0)
+    # Add asymmetric shatter-line clusters so facets fracture dynamically into medium & crisp small crystal splinters
+    flip = 1.0 if rng.random() < 0.5 else -1.0
+    cluster_ys = np.linspace(0.18, 0.80, n_clusters)
+    for ci, cy_f in enumerate(cluster_ys):
+        cx_f = 0.5 + flip * (0.22 if (ci % 2 == 0) else -0.22)
+        cx_c, cy_c = cx_f * W, float(cy_f) * H
+        rad_x, rad_y = 0.28 * W, 0.16 * H
+        for _ in range(pts_per_cl):
+            ang = float(rng.uniform(0.0, 2.0 * math.pi))
+            rr = float(rng.uniform(0.15, 1.0)) ** 0.7
+            pts_list.append((cx_c + math.cos(ang) * rad_x * rr, cy_c + math.sin(ang) * rad_y * rr))
 
-    # Delicate Petal Cream contour pinstripe calibrated to rail width (~6-11% on every hull, never swallowing Beatitude)
-    p_in = max(1.2, min(3.4, med_edge * 0.45))
-    p_w = max(0.9, min(1.8, med_edge * 0.22))
-    pipe = smoothstep(p_in - 0.6, p_in + 0.2, edge_dist) * (1.0 - smoothstep(p_in + p_w, p_in + p_w + 0.9, edge_dist))
-    pipe = pipe * smoothstep(0.76, 0.14, ny)
-    prow_mist = smoothstep(0.16, 0.01, ny) * smoothstep(0.55, 0.10, nx_sym) * (0.45 + 0.55 * smoothstep(-0.2, 0.4, n_lo))
-    w_cream = np.clip(np.maximum(pipe * 0.85, prow_mist * 0.70), 0.0, 1.0)
+    pts = np.array(pts_list, dtype=np.float64)
+    tri = Delaunay(pts)
+    simplices = tri.simplices
+    neighbors = tri.neighbors
+    n_tri = len(simplices)
 
-    w2 = w_cream
-    w1 = w_sakura * (1.0 - w2)
-    w0 = np.clip(1.0 - w1 - w2, 0.0, 1.0)
+    # Compute area & centroid of each triangle for balanced target-quota + adjacency contrast graph-coloring
+    v0 = pts[simplices[:, 0]]
+    v1 = pts[simplices[:, 1]]
+    v2 = pts[simplices[:, 2]]
+    areas = 0.5 * np.abs((v1[:, 0] - v0[:, 0]) * (v2[:, 1] - v0[:, 1]) - (v2[:, 0] - v0[:, 0]) * (v1[:, 1] - v0[:, 1]))
+    centroids = (v0 + v1 + v2) / 3.0
+    in_view = (
+        (centroids[:, 0] >= -0.05 * W) & (centroids[:, 0] <= 1.05 * W)
+        & (centroids[:, 1] >= -0.05 * H) & (centroids[:, 1] <= 1.05 * H)
+    )
+    view_area = max(float(areas[in_view].sum()), 1.0)
+
+    # Target weights across the 4 crisp botanical tiers: 0=sage (35%), 1=sakura (27%), 2=petal cream (21%), 3=pine (17%)
+    target_frac = np.array([0.35, 0.27, 0.21, 0.17], dtype=np.float64)
+    used_area = np.zeros(4, dtype=np.float64)
+    colors = np.full(n_tri, -1, dtype=np.int32)
+
+    # Color largest triangles first with strict neighbor-contrast preference so adjacent shards always pop cleanly
+    order = np.argsort(-areas)
+    for ti in order:
+        nb_cols = [colors[nb] for nb in neighbors[ti] if nb >= 0 and colors[nb] >= 0]
+        best_c, best_score = 0, -1e9
+        for c in range(4):
+            # Deficit toward target proportion
+            deficit = target_frac[c] - (used_area[c] / view_area)
+            # Strong contrast penalty against matching any adjacent triangle (extra strong on cream so cream sparkles!)
+            same_nb = nb_cols.count(c)
+            nb_pen = same_nb * (0.72 if c == 2 else 0.44)
+            # Small value-contrast bonus when pairing light (sakura/cream) directly against dark (pine/sage)
+            contrast_bonus = 0.0
+            for nc in nb_cols:
+                if (c in (1, 2)) != (nc in (1, 2)):
+                    contrast_bonus += 0.06
+            jitter = float(rng.uniform(-0.04, 0.04))
+            sc = deficit * 2.2 - nb_pen + contrast_bonus + jitter
+            if sc > best_score:
+                best_score, best_c = sc, c
+        colors[ti] = best_c
+        if in_view[ti]:
+            used_area[best_c] += areas[ti]
+
+    # 2) Render Delaunay triangles at 2x SS + recursive nested micro-splinter splits inside ~28% of large/mid facets
+    z_img = Image.new("L", (W, H), 0)
+    zd = ImageDraw.Draw(z_img)
+    med_area = float(np.median(areas[in_view])) if in_view.any() else 100.0
+    for ti in range(n_tri):
+        p_tri = [tuple(pts[simplices[ti, k]]) for k in range(3)]
+        c_main = int(colors[ti])
+        zd.polygon(p_tri, fill=c_main)
+        # True fractal recursion: split select larger triangles along an interior diagonal to embed razor contrasting slivers
+        if max_dim > 60 and in_view[ti] and areas[ti] >= med_area * 0.85 and rng.random() < 0.34:
+            a, b, c_pt = pts[simplices[ti, 0]], pts[simplices[ti, 1]], pts[simplices[ti, 2]]
+            t1 = float(rng.uniform(0.22, 0.52))
+            t2 = float(rng.uniform(0.54, 0.86))
+            q1 = a + (b - a) * t1
+            q2 = a + (c_pt - a) * t2
+            # Pick a high-contrast contrasting sub-shard tone (e.g. cream or pine piercing sakura/sage)
+            sub_choices = [2, 3] if c_main in (0, 1) else [1, 0]
+            sub_c = int(sub_choices[int(rng.integers(0, len(sub_choices)))])
+            zd.polygon([(float(a[0]), float(a[1])), (float(q1[0]), float(q1[1])), (float(q2[0]), float(q2[1]))], fill=sub_c)
+
+    raw_w = labels_to_one_hot_ss(z_img, w, h, n_classes=4)
+    w_sage, w_sak, w_cream, w_pine = raw_w[0].copy(), raw_w[1].copy(), raw_w[2].copy(), raw_w[3].copy()
+
+    # Snap only tiny isolated armor slivers (<= 1.0% of hull) so razor crystal triangles stay crisp and never blur into blobs
+    if max_dim > 60 and n_plates > 0:
+        objs = ndimage.find_objects(plates)
+        for pid, sl in enumerate(objs, 1):
+            if sl is None:
+                continue
+            pm = plates[sl] == pid
+            area = int(pm.sum())
+            if 4 <= area <= total_px * 0.010:
+                dom = int(np.argmax([
+                    float(w_sage[sl][pm].mean()),
+                    float(w_sak[sl][pm].mean()),
+                    float(w_cream[sl][pm].mean()),
+                    float(w_pine[sl][pm].mean()),
+                ]))
+                w_sage[sl] = np.where(pm, 1.0 if dom == 0 else 0.0, w_sage[sl])
+                w_sak[sl] = np.where(pm, 1.0 if dom == 1 else 0.0, w_sak[sl])
+                w_cream[sl] = np.where(pm, 1.0 if dom == 2 else 0.0, w_cream[sl])
+                w_pine[sl] = np.where(pm, 1.0 if dom == 3 else 0.0, w_pine[sl])
+
+    # Crisp 4-tier assembly (w0 = 1.0 sage or 0.68 pine shadow, w1 = sakura, w2 = luminous petal cream)
+    w2 = np.clip(w_cream, 0.0, 1.0)
+    w1 = np.clip(w_sak, 0.0, 1.0) * (1.0 - w2)
+    rem = np.clip(1.0 - w1 - w2, 0.0, 1.0)
+    pine_frac = np.clip(w_pine / np.maximum(w_sage + w_pine, 1e-6), 0.0, 1.0)
+    w0 = rem * (1.0 - 0.32 * pine_frac)
     return np.stack([w0, w1, w2], axis=0).astype(np.float32)
 
 
@@ -983,94 +1161,151 @@ def gen_solstice_maritime(
     paintable_crop: np.ndarray,
     panel_crop: np.ndarray,
 ) -> np.ndarray:
-    """Summer (Mayasuran Navy Elite + Homeworld): panel-locked architectural color blocking with guaranteed 62/26/12 balance."""
+    """Summer Solar Astrolabe Ray-Burst & Recursive Counter-Wedge Fractal:
+    ~42% Aegean cerulean + deep-sea navy outer recesses (w0),
+    ~34% weathered Mediterranean sandstone-gold solar rays & sharp wedges (w1),
+    ~24% gleaming sailcloth ivory starburst beams & nested counter-splinters (w2).
+    Distinct radiating sunburst + counter-fracture geometry (zero lazy left-right alternating blocks!)."""
     h, w = hull_crop.shape
+    W, H = w * SS, h * SS
+    diag = math.hypot(W, H)
+    name = hull["name"]
     max_dim = max(h, w)
-    ny, nx_sym, edge_dist, in_hull = _hull_anatomy_fields(hull_crop, paintable_crop)
     p_bool = paintable_crop > 127
     total_px = max(int(p_bool.sum()), 1)
     plates, n_plates = _segment_armor_plates(paintable_crop, panel_crop)
 
-    w0 = np.ones((h, w), dtype=np.float32)
-    w1 = np.zeros((h, w), dtype=np.float32)
-    w2 = np.zeros((h, w), dtype=np.float32)
+    z_img = Image.new("L", (W, H), 0)  # 0=Aegean cerulean, 1=sandstone-gold, 2=sailcloth ivory
+    zd = ImageDraw.Draw(z_img)
+    flip = 1.0 if rng.random() < 0.5 else -1.0
 
-    flavor = int(rng.integers(0, 3))
-    # Score every segmented armor plate by its architectural zone, then budget sandstone strictly to ~24-30% of hull!
-    plate_info = []
-    if n_plates > 0:
+    def xp(frac: float) -> float:
+        return W * (frac if flip > 0 else (1.0 - frac))
+
+    # 1) Radiating Starburst / Astrolabe Ray-Fan from hull-tailored focal epicenter(s)
+    if name == "ora_enlightenment":
+        centers = [(0.52, 0.42)]
+        n_rays = 20
+    elif name == "ora_discernment":
+        centers = [(0.34, 0.28), (0.68, 0.72)]
+        n_rays = 16
+    elif name in ("ora_beatitude", "ora_felicity"):
+        centers = [(0.30, 0.30), (0.72, 0.72)]
+        n_rays = 15
+    elif name == "ora_revelation":
+        centers = [(0.42, 0.46)]
+        n_rays = 18
+    elif name == "ora_elevation":
+        centers = [(0.56, 0.24), (0.38, 0.74)]
+        n_rays = 15
+    elif name == "ora_grace":
+        centers = [(0.48, 0.48)]
+        n_rays = 16
+    elif name == "ora_communion":
+        centers = [(0.24, 0.42), (0.76, 0.58)]
+        n_rays = 14
+    elif max_dim <= 60:
+        centers = [(0.45 + 0.14 * flip, 0.44)]
+        n_rays = 11
+    else:
+        centers = [(0.38, 0.38), (0.64, 0.70)]
+        n_rays = 14
+
+    # Draw primary radiating fan of varied-width angular solar rays (sharp narrow beams beside bold wide beams)
+    cx0, cy0 = xp(centers[0][0]), centers[0][1] * H
+    raw_widths = rng.uniform(0.35, 1.85, size=n_rays)
+    angles = np.cumsum(raw_widths / raw_widths.sum() * (2.0 * math.pi)) + float(rng.uniform(0.0, 2.0 * math.pi))
+    angles = np.concatenate(([angles[-1] - 2.0 * math.pi], angles))
+    # Cycle sharply across 0 (cerulean), 1 (sandstone), 2 (ivory) with 42/34/24 rhythm
+    ray_cycle = [0, 1, 2, 0, 1, 0, 2, 1, 0, 2, 1, 0]
+    R_far = diag * 1.35
+    for ri in range(n_rays):
+        a0, a1 = float(angles[ri]), float(angles[ri + 1])
+        c_ray = ray_cycle[ri % len(ray_cycle)]
+        # Make ivory rays crisply concentrated (slightly narrower razor sunbeams vs broader azure/gold fans)
+        if c_ray == 2 and (a1 - a0) > 0.42:
+            mid = 0.5 * (a0 + a1)
+            span = (a1 - a0) * 0.62
+            a0, a1 = mid - 0.5 * span, mid + 0.5 * span
+        zd.polygon(
+            [
+                (cx0, cy0),
+                (cx0 + math.cos(a0) * R_far, cy0 + math.sin(a0) * R_far),
+                (cx0 + math.cos(a1) * R_far, cy0 + math.sin(a1) * R_far),
+            ],
+            fill=c_ray,
+        )
+
+    # Optional secondary counter-starburst on long multi-zone hulls (creates dramatic intersecting ray interference!)
+    if len(centers) > 1:
+        cx1, cy1 = xp(centers[1][0]), centers[1][1] * H
+        n_sub = max(6, n_rays // 2)
+        sub_w = rng.uniform(0.45, 1.5, size=n_sub)
+        sub_a = np.cumsum(sub_w / sub_w.sum() * (2.0 * math.pi)) + float(rng.uniform(0.0, 2.0 * math.pi))
+        sub_a = np.concatenate(([sub_a[-1] - 2.0 * math.pi], sub_a))
+        R_sub = diag * 0.46
+        for ri in range(n_sub):
+            if ri % 2 == 1:
+                continue
+            a0, a1 = float(sub_a[ri]), float(sub_a[ri + 1])
+            c_sub = [1, 2, 0, 1, 2, 0][ri % 6]
+            zd.polygon(
+                [
+                    (cx1, cy1),
+                    (cx1 + math.cos(a0) * R_sub, cy1 + math.sin(a0) * R_sub),
+                    (cx1 + math.cos(a1) * R_sub, cy1 + math.sin(a1) * R_sub),
+                ],
+                fill=c_sub,
+            )
+
+    # 2) Recursive Counter-Shatter Fracture Pass (sharp intersecting diagonal wedges & nested micro-splinters!)
+    n_counter = 3 if max_dim <= 60 else (6 if max_dim <= 165 else 9)
+    for ki in range(n_counter):
+        cx_k = float(rng.uniform(0.10, 0.90)) * W
+        cy_k = float(rng.uniform(0.08, 0.92)) * H
+        length_k = diag * float(rng.uniform(0.22, 0.52))
+        thick_k = min(W, H) * float(rng.uniform(0.11, 0.28))
+        ang_k = math.radians(float(rng.uniform(-75.0, 75.0)))
+        c_k = [0, 1, 2, 0, 1, 2][ki % 6]
+        zd.polygon(_make_wedge(cx_k, cy_k, length_k, thick_k, ang_k, skew=float(rng.uniform(-0.22, 0.22))), fill=c_k)
+
+    # Tertiary razor micro-splinters (crisp 5-12px shards piercing larger wedges -> true multi-scale fractal depth!)
+    n_micro = 2 if max_dim <= 60 else (7 if max_dim <= 165 else 13)
+    for mi in range(n_micro):
+        cx_m = float(rng.uniform(0.08, 0.92)) * W
+        cy_m = float(rng.uniform(0.06, 0.94)) * H
+        len_m = diag * float(rng.uniform(0.10, 0.24))
+        w_s = max(3.5, min(W, H) * float(rng.uniform(0.045, 0.11)))
+        ang_m = math.radians(float(rng.uniform(-82.0, 82.0)))
+        c_m = [2, 0, 1, 2, 0][mi % 5]
+        zd.polygon(_make_slash_band(cx_m, cy_m, len_m, w_s, w_s * 0.28, ang_m), fill=c_m)
+
+    raw_w = labels_to_one_hot_ss(z_img, w, h, n_classes=3)
+    w0, w1, w2 = raw_w[0].copy(), raw_w[1].copy(), raw_w[2].copy()
+
+    # Snap only tiny isolated armor slivers (<= 1.0% of hull) so razor solar rays stay sharp & dynamic
+    if max_dim > 60 and n_plates > 0:
         objs = ndimage.find_objects(plates)
         for pid, sl in enumerate(objs, 1):
             if sl is None:
                 continue
             pm = plates[sl] == pid
             area = int(pm.sum())
-            if area < 4:
-                continue
-            py = float(ny[sl][pm].mean())
-            px = float(nx_sym[sl][pm].mean())
-            # Score for warm sandstone architectural blocking (prow shoulders + stern/flank anchors)
-            if flavor == 0:
-                s_score = max(1.0 - py / 0.34, (py - 0.68) / 0.32 * (0.4 + 0.6 * px))
-                l_score = 1.0 - abs(py - 0.30) / 0.14
-            elif flavor == 1:
-                s_score = max(1.0 - py / 0.28, (py - 0.66) / 0.34)
-                l_score = 1.0 - abs(py - 0.50) / 0.12
-            else:
-                s_score = max(1.0 - abs(py - 0.20) / 0.18, (py - 0.70) / 0.30)
-                l_score = 1.0 - py / 0.16
-            plate_info.append((pid, sl, pm, area, s_score, l_score))
+            if 4 <= area <= total_px * 0.010:
+                dom = int(np.argmax([float(w0[sl][pm].mean()), float(w1[sl][pm].mean()), float(w2[sl][pm].mean())]))
+                w0[sl] = np.where(pm, 1.0 if dom == 0 else 0.0, w0[sl])
+                w1[sl] = np.where(pm, 1.0 if dom == 1 else 0.0, w1[sl])
+                w2[sl] = np.where(pm, 1.0 if dom == 2 else 0.0, w2[sl])
 
-    # Budget Sandstone plates cleanly to ~26% of paintable hull armor (never 0.3% and never 88%!)
-    target_sand = total_px * (0.28 if max_dim > 60 else 0.30)
-    used_sand = 0
-    sand_pids: set[int] = set()
-    for pid, sl, pm, area, s_score, _ in sorted(plate_info, key=lambda t: t[4], reverse=True):
-        if s_score <= 0.05:
-            break
-        if used_sand + area <= target_sand * 1.18 or used_sand < target_sand * 0.55:
-            w1[sl] = np.where(pm, 1.0, w1[sl])
-            w0[sl] = np.where(pm, 0.0, w0[sl])
-            used_sand += area
-            sand_pids.add(pid)
-        if used_sand >= target_sand:
-            break
-
-    # Budget Sailcloth Ivory accent plates strictly to ~7-10% (leaving ~62-66% rich Aegean Cerulean!)
-    target_linen = total_px * (0.07 if max_dim > 60 else 0.14)
-    used_linen = 0
-    for pid, sl, pm, area, _, l_score in sorted(plate_info, key=lambda t: t[5], reverse=True):
-        if pid in sand_pids or l_score <= 0.15:
-            continue
-        if used_linen + area <= target_linen * 1.25:
-            w2[sl] = np.where(pm, 1.0, w2[sl])
-            w0[sl] = np.where(pm, 0.0, w0[sl])
-            used_linen += area
-        if used_linen >= target_linen:
-            break
-
-    # Add ONE crisp Homeworld / Mayasuran symmetrical chevron/double-pinstripe collar (with subtle paint wear!)
-    if max_dim > 60:
-        W, H = w * SS, h * SS
-        stripe_img = Image.new("L", (W, H), 0)
-        sd = ImageDraw.Draw(stripe_img)
-        cx = W * 0.5
-        tw = max(2.2, min(4.8, H * 0.011)) * SS
-        gap = tw * 1.15
-        y_col = H * (0.28 if flavor != 2 else 0.62)
-        dy = W * (0.20 if flavor != 1 else 0.14)
-        for off in (0.0, tw + gap):
-            sd.polygon([
-                (cx, y_col + off), (W + 8, y_col + dy + off),
-                (W + 8, y_col + dy + off + tw), (cx, y_col + off + tw),
-                (-8, y_col + dy + off + tw), (-8, y_col + dy + off),
-            ], fill=255)
-        stripe = np.array(stripe_img, dtype=np.float32).reshape(h, SS, w, SS).mean(axis=(1, 3)) / 255.0
-        chip = _value_noise_2d(h, w, 4, rng)
-        stripe = np.clip(stripe * smoothstep(-0.35, 0.10, chip + 0.35), 0.0, 1.0)
-        w2 = np.maximum(w2, stripe)
-        w1 = w1 * (1.0 - stripe)
-        w0 = np.clip(1.0 - w1 - w2, 0.0, 1.0)
+    # Subtle weathered edge chipping strictly along ivory shard borders
+    chip = _value_noise_2d(h, w, 4, rng)
+    edge_zone = (w2 > 0.05) & (w2 < 0.95)
+    if edge_zone.any():
+        w2 = np.where(edge_zone, np.clip(w2 + 0.16 * chip, 0.0, 1.0), w2)
+        rem = np.clip(1.0 - w2, 0.0, 1.0)
+        s01 = np.maximum(w0 + w1, 1e-6)
+        w0 = w0 / s01 * rem
+        w1 = w1 / s01 * rem
 
     return np.stack([w0, w1, w2], axis=0).astype(np.float32)
 
@@ -1081,34 +1316,54 @@ def gen_equinox_aggressor(
     hull_crop: np.ndarray,
     paintable_crop: np.ndarray,
     panel_crop: np.ndarray,
+    highlight_crop: np.ndarray | None = None,
 ) -> np.ndarray:
-    """Autumn (JASDF F-15DJ Aggressor / Woodland Camo): bold hard-edged organic russet & olive-moss camo islands over birch-parchment."""
+    """Autumn (JASDF F-15DJ Aggressor / Woodland Camo): bold hard-edged organic russet & olive-moss camo islands
+    over weathered birch-parchment, with small border-sliver plates snapped cleanly to ORA's panel seams."""
     h, w = hull_crop.shape
     max_dim = max(h, w)
     ny, nx_sym, edge_dist, in_hull = _hull_anatomy_fields(hull_crop, paintable_crop)
+    p_bool = paintable_crop > 127
+    total_px = max(int(p_bool.sum()), 1)
+    plates, n_plates = _segment_armor_plates(paintable_crop, panel_crop)
 
-    c_big = max(14, min(42, max_dim // 5))
-    c_mid = max(7, min(20, max_dim // 11))
+    c_big = max(16, min(46, max_dim // 5))
+    c_mid = max(8, min(22, max_dim // 10))
 
-    f_russet = 0.72 * _value_noise_2d(h, w, c_big, rng) + 0.28 * _value_noise_2d(h, w, c_mid, rng)
-    f_olive = 0.72 * _value_noise_2d(h, w, c_big, rng) + 0.28 * _value_noise_2d(h, w, c_mid, rng)
+    f_russet = 0.75 * _value_noise_2d(h, w, c_big, rng) + 0.25 * _value_noise_2d(h, w, c_mid, rng)
+    f_olive = 0.75 * _value_noise_2d(h, w, c_big, rng) + 0.25 * _value_noise_2d(h, w, c_mid, rng)
 
     flip = 1.0 if rng.random() < 0.5 else -1.0
     xx = np.linspace(-1.0, 1.0, w, dtype=np.float32)[None, :] * flip
     bias_r = 0.22 * np.sin((ny * 2.2 - xx * 0.65) * math.pi)
     bias_o = 0.22 * np.cos((ny * 2.0 + xx * 0.75) * math.pi)
 
-    # Crisp anti-aliased hard edges (hand-masked spray-booth aircraft camo, zero glowing veins!)
-    w_russet = smoothstep(0.18, 0.25, f_russet + bias_r)
-    w_olive = smoothstep(0.36, 0.43, f_olive + bias_o)
+    # Crisp anti-aliased hard edges (hand-masked spray-booth aircraft camo)
+    w_russet = smoothstep(0.18, 0.24, f_russet + bias_r)
+    w_olive = smoothstep(0.35, 0.41, f_olive + bias_o)
 
     if max_dim <= 60:
-        w_russet = smoothstep(0.08, 0.16, f_russet + 0.30 * (0.5 - ny))
-        w_olive = smoothstep(0.24, 0.32, f_olive + 0.30 * (ny - 0.5))
+        w_russet = smoothstep(0.08, 0.15, f_russet + 0.30 * (0.5 - ny))
+        w_olive = smoothstep(0.24, 0.31, f_olive + 0.30 * (ny - 0.5))
 
     w2 = w_olive
     w1 = w_russet * (1.0 - w2)
     w0 = np.clip(1.0 - w1 - w2, 0.0, 1.0)
+
+    # Snap tiny isolated armor plates cleanly to their majority camo color so panel seams read sharp & deliberate
+    if max_dim > 60 and n_plates > 0:
+        objs = ndimage.find_objects(plates)
+        for pid, sl in enumerate(objs, 1):
+            if sl is None:
+                continue
+            pm = plates[sl] == pid
+            area = int(pm.sum())
+            if 4 <= area <= total_px * 0.018:
+                dom = int(np.argmax([float(w0[sl][pm].mean()), float(w1[sl][pm].mean()), float(w2[sl][pm].mean())]))
+                w0[sl] = np.where(pm, 1.0 if dom == 0 else 0.0, w0[sl])
+                w1[sl] = np.where(pm, 1.0 if dom == 1 else 0.0, w1[sl])
+                w2[sl] = np.where(pm, 1.0 if dom == 2 else 0.0, w2[sl])
+
     return np.stack([w0, w1, w2], axis=0).astype(np.float32)
 
 
@@ -1118,14 +1373,19 @@ def gen_boreal_digital(
     hull_crop: np.ndarray,
     paintable_crop: np.ndarray,
     panel_crop: np.ndarray,
+    highlight_crop: np.ndarray | None = None,
 ) -> np.ndarray:
-    """Winter (Nes's SAW Agent + Su-57 Digital): prominent deep polar midnight-blue rim & bold stepped digital masses balanced against snow-frost."""
+    """Winter (Nes's SAW Agent + Su-57 Digital): prominent deep polar midnight-blue hull rim & cleaner, bolder
+    stepped digital winter camo balanced against matte arctic snow-frost and cool frost-steel."""
     h, w = hull_crop.shape
     max_dim = max(h, w)
     ny, nx_sym, edge_dist, in_hull = _hull_anatomy_fields(hull_crop, paintable_crop)
+    p_bool = paintable_crop > 127
+    total_px = max(int(p_bool.sum()), 1)
+    plates, n_plates = _segment_armor_plates(paintable_crop, panel_crop)
 
     # Bold hull-hugging Deep Polar Midnight-Blue outer armor frame
-    rim_w = 2.6 if max_dim <= 60 else (4.6 if max_dim <= 165 else 6.8)
+    rim_w = 2.6 if max_dim <= 60 else (4.8 if max_dim <= 165 else 7.0)
     w_rim = 1.0 - smoothstep(rim_w * 0.78, rim_w * 1.12, edge_dist)
 
     def stepped_grid(cell: int) -> np.ndarray:
@@ -1133,18 +1393,19 @@ def gen_boreal_digital(
         g = rng.uniform(0.0, 1.0, size=(gh, gw)).astype(np.float32)
         return np.repeat(np.repeat(g, cell, axis=0), cell, axis=1)[:h, :w]
 
+    # Slightly cleaner, bolder macro/mid/micro step sizes to cut 1:1 pixel static while keeping authentic digital geometry
     if max_dim <= 60:
-        c_mac, c_mid, c_mic = 7, 4, 2
+        c_mac, c_mid, c_mic = 8, 4, 3
     elif max_dim <= 165:
-        c_mac, c_mid, c_mic = 14, 7, 3
+        c_mac, c_mid, c_mic = 16, 8, 4
     else:
-        c_mac, c_mid, c_mic = 22, 11, 5
+        c_mac, c_mid, c_mic = 24, 12, 6
 
     g_mac = stepped_grid(c_mac)
     g_mid = stepped_grid(c_mid)
     g_mic = stepped_grid(c_mic)
 
-    # Two broad asymmetric polar-night digital masses so deep midnight-blue commands ~42% of the hull alongside ~40% snow-white & ~18% frost-steel
+    # Two broad asymmetric polar-night digital masses balanced cleanly against matte arctic snow-frost & frost-steel
     flip = 1.0 if rng.random() < 0.5 else -1.0
     xx = np.linspace(-1.0, 1.0, w, dtype=np.float32)[None, :] * flip
     yy = ny[:, :]
@@ -1152,14 +1413,28 @@ def gen_boreal_digital(
     z2 = np.exp(-(((xx - 0.36) ** 2) / 0.85 + ((yy - 0.73) ** 2) / 0.105))
     zone = np.clip(np.maximum(z1, z2), 0.0, 1.0)
 
-    dig_field = 0.50 * g_mac + 0.32 * g_mid + 0.18 * g_mic + 0.44 * zone
-    # Crisp orthogonal stepped masks: prominent midnight-blue core blocks + frost-steel stepped edge bridges
+    dig_field = 0.56 * g_mac + 0.33 * g_mid + 0.11 * g_mic + 0.44 * zone
     dig_frost = (dig_field > 0.58).astype(np.float32)
     dig_midnight = (dig_field > 0.72).astype(np.float32)
 
-    w1 = np.clip(np.maximum(w_rim, dig_midnight), 0.0, 1.0)  # Prominent deep polar midnight-blue
+    w1 = np.clip(np.maximum(w_rim, dig_midnight), 0.0, 1.0)  # Deep polar midnight-blue
     w2 = dig_frost * (1.0 - w1)                              # Cool frost-steel stepped transition
-    w0 = np.clip(1.0 - w1 - w2, 0.0, 1.0)                    # Crisp snow-frost white
+    w0 = np.clip(1.0 - w1 - w2, 0.0, 1.0)                    # Matte arctic snow-frost white
+
+    # Snap tiny isolated armor sub-plates cleanly to their majority tone to keep seams crisp
+    if max_dim > 60 and n_plates > 0:
+        objs = ndimage.find_objects(plates)
+        for pid, sl in enumerate(objs, 1):
+            if sl is None:
+                continue
+            pm = plates[sl] == pid
+            area = int(pm.sum())
+            if 4 <= area <= total_px * 0.015:
+                dom = int(np.argmax([float(w0[sl][pm].mean()), float(w1[sl][pm].mean()), float(w2[sl][pm].mean())]))
+                w0[sl] = np.where(pm, 1.0 if dom == 0 else 0.0, w0[sl])
+                w1[sl] = np.where(pm, 1.0 if dom == 1 else 0.0, w1[sl])
+                w2[sl] = np.where(pm, 1.0 if dom == 2 else 0.0, w2[sl])
+
     return np.stack([w0, w1, w2], axis=0).astype(np.float32)
 
 
@@ -1170,9 +1445,10 @@ def gen_diable_stripe(
     paintable_crop: np.ndarray,
     panel_crop: np.ndarray,
 ) -> np.ndarray:
-    """Diable Avionics (da) hull-conforming livery (storm/hayle/pandemonium lineage):
-    ~74% clean oxide terracotta-red, ~14% symmetrical stern/cowling dark iron-umber plates,
-    ~12% silhouette-matched horizontal bulkhead bars & wing-swept chevrons (zero repeating diagonal wallpaper)."""
+    """Authentic Diable Avionics (da) livery (Pandemonium / Maelstrom / Storm / Gust / Hayle DNA):
+    ~72-76% stepped oxide terracotta-red paintable armor (yielding 40-48% of total hull),
+    ~10-14% strictly panel-snapped dark charcoal-bronze structural flank/waist bolsters (zero flat bow/stern brown slabs),
+    ~12-16% bold 2-band rose-chalk squadron stripes with raised bolted red plate interruptions."""
     h, w = hull_crop.shape
     W, H = w * SS, h * SS
     name = hull["name"]
@@ -1180,129 +1456,169 @@ def gen_diable_stripe(
     p_bool = paintable_crop > 127
     total_px = max(int(p_bool.sum()), 1)
     plates, n_plates = _segment_armor_plates(paintable_crop, panel_crop)
+    max_dim = max(h, w)
 
-    w0 = np.ones((h, w), dtype=np.float32)   # Clean oxide terracotta-red
-    w1 = np.zeros((h, w), dtype=np.float32)  # Symmetrical dark iron-umber stern/cowling trim
-    w2 = np.zeros((h, w), dtype=np.float32)  # Silhouette-conforming off-white squadron bands
+    w0 = np.ones((h, w), dtype=np.float32)   # Multi-step oxide terracotta-red
+    w1 = np.zeros((h, w), dtype=np.float32)  # Panel-snapped dark charcoal-bronze flank/waist hardware
+    w2 = np.zeros((h, w), dtype=np.float32)  # Bold rose-chalk squadron markings
 
-    # Step 1: Symmetrical dark iron-umber structural caps ONLY at aft engine cowlings (and subtle prow tips on capitals)
-    if max(h, w) > 60 and n_plates > 0:
-        plate_info = []
+    # ------------------------------------------------------------------
+    # Pass 1: Panel-Snapped Dark Charcoal-Bronze Flank & Waist Hardware (~10-14%; NO flat bow/stern rectangles!)
+    # ------------------------------------------------------------------
+    zone_dark = np.zeros((h, w), dtype=np.float32)
+    if name == "ora_enlightenment":
+        zone_dark[((ny >= 0.25) & (ny <= 0.295) & (nx_sym >= 0.52))] = 1.0
+        zone_dark[((ny >= 0.475) & (ny <= 0.525) & (nx_sym >= 0.54))] = 1.0
+    elif name == "ora_discernment":
+        zone_dark[((ny >= 0.515) & (ny <= 0.585) & (nx_sym >= 0.48))] = 1.0
+    elif name in ("ora_beatitude", "ora_felicity"):
+        zone_dark[((ny >= 0.470) & (ny <= 0.545) & (nx_sym >= 0.34))] = 1.0
+    elif name == "ora_revelation":
+        zone_dark[((ny >= 0.455) & (ny <= 0.540) & (nx_sym >= 0.54))] = 1.0
+    elif name == "ora_elevation":
+        zone_dark[((ny >= 0.380) & (ny <= 0.460) & (nx_sym >= 0.34))] = 1.0
+    elif name == "ora_grace":
+        zone_dark[((ny >= 0.415) & (ny <= 0.540) & (nx_sym >= 0.70))] = 1.0
+    elif name in ("ora_harmony", "ora_sanctuary", "ora_bliss"):
+        zone_dark[((ny >= 0.480) & (ny <= 0.560) & (nx_sym >= 0.52))] = 1.0
+    elif name == "ora_communion":
+        zone_dark[((ny >= 0.455) & (ny <= 0.550) & (nx_sym >= 0.66))] = 1.0
+    elif name in ("ora_ascension", "ora_mirth"):
+        zone_dark[((ny >= 0.300) & (ny <= 0.560) & (nx_sym >= 0.72))] = 1.0
+    else:
+        # Fighters: tiny aft engine-collar dark housing only (clean red prow!)
+        zone_dark[(ny >= 0.79)] = 1.0
+
+    if max_dim > 60 and n_plates > 0:
         objs = ndimage.find_objects(plates)
         for pid, sl in enumerate(objs, 1):
             if sl is None:
                 continue
             pm = plates[sl] == pid
             area = int(pm.sum())
-            if area < 5:
+            if area < 6:
                 continue
-            py = float(ny[sl][pm].mean())
-            # Keep dark plates strictly localized to aft engine cowlings (bottom ~14%) so the red body stays commanding
-            score = (py - 0.82) / 0.18
-            if name in ("ora_enlightenment", "ora_discernment") and py < 0.08:
-                score = max(score, 0.75)
-            if score > 0.05:
-                plate_info.append((pid, sl, pm, area, score))
-
-        target_dark = total_px * 0.11
-        used_dark = 0
-        for _, sl, pm, area, _ in sorted(plate_info, key=lambda t: t[4], reverse=True):
-            if used_dark + area <= target_dark * 1.25:
+            cov = float(zone_dark[sl][pm].mean())
+            mean_ed = float(edge_dist[sl][pm].mean())
+            mean_nx = float(nx_sym[sl][pm].mean())
+            # Strictly snap to real plate boundaries so zero straight cuts slice mid-plate
+            if area <= total_px * 0.045 and cov >= 0.36:
                 w1[sl] = np.where(pm, 1.0, w1[sl])
-                used_dark += area
-            if used_dark >= target_dark:
-                break
+            elif 8 <= area <= total_px * 0.022 and mean_ed <= 4.5 and mean_nx >= 0.62:
+                w1[sl] = np.where(pm, 1.0, w1[sl])
         w1 = np.maximum(w1, w1[:, ::-1]) * p_bool.astype(np.float32)
-    elif max(h, w) <= 60:
-        w1 = (ny > 0.78).astype(np.float32) * p_bool.astype(np.float32)
+    else:
+        w1 = np.maximum(zone_dark, zone_dark[:, ::-1]) * p_bool.astype(np.float32)
 
-    # Step 2: Hand-tailored hull-conforming white identification bands (no generic slanted wallpaper!)
+    # ------------------------------------------------------------------
+    # Pass 2: Clean, Bold Rose-Chalk Squadron Stripes (2-band DA geometry; zero harsh cutout slashes)
+    # ------------------------------------------------------------------
     s_img = Image.new("L", (W, H), 0)
     sd = ImageDraw.Draw(s_img)
     cx = W * 0.5
 
     def h_band(y_frac: float, h_px: float, x_min_frac: float = 0.0, x_max_frac: float = 1.0) -> None:
         y0 = y_frac * H
-        bh = h_px * SS
-        sd.rectangle([x_min_frac * W, y0, x_max_frac * W, y0 + bh], fill=255)
+        sd.rectangle([x_min_frac * W, y0, x_max_frac * W, y0 + h_px * SS], fill=255)
 
     def sym_chevron(y_center_frac: float, slope_dy_frac: float, thick_px: float, x_start_sym: float = 0.0) -> None:
-        # Symmetrical V-chevron following swept wings (like Diable hayle / pandemonium wings)
         yc = y_center_frac * H
         dy = slope_dy_frac * W
         tw = thick_px * SS
         dx0 = x_start_sym * cx
-        # Right wing (\) and mirrored Left wing (/)
         sd.polygon([
-            (cx + dx0, yc + dy * x_start_sym), (W + 4, yc + dy),
-            (W + 4, yc + dy + tw), (cx + dx0, yc + dy * x_start_sym + tw),
+            (cx + dx0, yc + dy * x_start_sym), (W + 6, yc + dy),
+            (W + 6, yc + dy + tw), (cx + dx0, yc + dy * x_start_sym + tw),
         ], fill=255)
         sd.polygon([
-            (cx - dx0, yc + dy * x_start_sym), (-4, yc + dy),
-            (-4, yc + dy + tw), (cx - dx0, yc + dy * x_start_sym + tw),
+            (cx - dx0, yc + dy * x_start_sym), (-6, yc + dy),
+            (-6, yc + dy + tw), (cx - dx0, yc + dy * x_start_sym + tw),
         ], fill=255)
 
     if name == "ora_enlightenment":
-        # Wide diamond-wing capital: symmetrical swept wing bands hugging the side wing flares + clean horizontal bow collar
-        h_band(0.145, 11.0)
-        h_band(0.175, 4.0)
-        sym_chevron(0.325, 0.30, 12.0, x_start_sym=0.22)
-        sym_chevron(0.365, 0.30, 4.5, x_start_sym=0.26)
+        # Pandemonium flagship DNA: bow twin swept + bold flared wing slash + aft lower-flank twin
+        sym_chevron(0.125, 0.22, 13.0, x_start_sym=0.05)
+        sym_chevron(0.168, 0.22, 5.0, x_start_sym=0.05)
+        sym_chevron(0.325, 0.34, 15.0, x_start_sym=0.22)
+        sym_chevron(0.645, 0.22, 12.0, x_start_sym=0.12)
+        sym_chevron(0.685, 0.22, 5.0, x_start_sym=0.14)
     elif name == "ora_discernment":
-        # Long fleet carrier (Diable Storm style!): clean horizontal twin deck-ID bars on mid-carrier flanks ONLY
-        h_band(0.355, 13.0)
-        h_band(0.392, 5.0)
-        h_band(0.420, 11.0)
+        # Storm + Pandemonium supercarrier: fore bay cheek twin + iconic Storm horizontal 2-bar mid-deck + aft twin
+        sym_chevron(0.125, 0.20, 11.0, x_start_sym=0.10)
+        sym_chevron(0.162, 0.20, 4.5, x_start_sym=0.12)
+        h_band(0.345, 14.0)
+        h_band(0.395, 12.0)
+        sym_chevron(0.705, 0.18, 11.0, x_start_sym=0.10)
+        sym_chevron(0.742, 0.18, 4.5, x_start_sym=0.12)
     elif name in ("ora_beatitude", "ora_felicity"):
-        # Long narrow rail cruisers: crisp horizontal twin nose-collar rings + clean unbroken red lower hull
-        h_band(0.165, 10.0)
-        h_band(0.205, 4.5)
-        h_band(0.232, 8.0)
+        # Maelstrom/Gust rail cruisers: clean 2-band fore chevron + 2-band aft chevron
+        sym_chevron(0.145, 0.32, 11.0, x_start_sym=0.04)
+        sym_chevron(0.195, 0.32, 4.5, x_start_sym=0.06)
+        sym_chevron(0.685, 0.28, 10.0, x_start_sym=0.04)
+        sym_chevron(0.732, 0.28, 4.5, x_start_sym=0.06)
     elif name == "ora_revelation":
-        # Mid-bulge cruiser: symmetrical forward shoulder chevron following the hull flare + crisp aft horizontal tick
-        sym_chevron(0.235, 0.24, 9.5, x_start_sym=0.10)
-        sym_chevron(0.278, 0.24, 3.8, x_start_sym=0.15)
-        h_band(0.755, 6.0)
+        sym_chevron(0.195, 0.26, 12.0, x_start_sym=0.08)
+        sym_chevron(0.250, 0.26, 4.5, x_start_sym=0.10)
+        sym_chevron(0.680, 0.22, 10.0, x_start_sym=0.08)
+        sym_chevron(0.728, 0.22, 4.0, x_start_sym=0.10)
     elif name == "ora_elevation":
-        # Hammerhead T-cruiser: crisp horizontal paired wing bands across the upper hammerhead ONLY
-        h_band(0.185, 11.0)
-        h_band(0.235, 4.5)
-        h_band(0.268, 8.5)
-    elif name in ("ora_harmony", "ora_sanctuary"):
-        # Elongated destroyers: clean horizontal twin shoulder bands (Storm style), leaving the rest solid oxide-red
-        h_band(0.22, 9.0)
-        h_band(0.275, 4.0)
+        # Clean 2-band hammerhead sweep + 2-band tail sweep
+        sym_chevron(0.160, 0.14, 12.0, x_start_sym=0.06)
+        sym_chevron(0.218, 0.14, 4.5, x_start_sym=0.06)
+        sym_chevron(0.655, 0.22, 9.5, x_start_sym=0.10)
+        sym_chevron(0.705, 0.22, 4.0, x_start_sym=0.12)
+    elif name in ("ora_harmony", "ora_sanctuary", "ora_bliss"):
+        sym_chevron(0.175, 0.26, 9.5, x_start_sym=0.06)
+        sym_chevron(0.240, 0.26, 4.0, x_start_sym=0.08)
+        sym_chevron(0.680, 0.22, 6.5, x_start_sym=0.08)
     elif name == "ora_communion":
-        # Twin-hull carrier: symmetrical horizontal launch-bay framing bands
-        h_band(0.30, 8.5)
-        h_band(0.41, 4.0)
-        h_band(0.62, 6.5)
+        sym_chevron(0.24, 0.22, 10.0, x_start_sym=0.12)
+        sym_chevron(0.36, 0.22, 4.0, x_start_sym=0.14)
+        h_band(0.68, 7.0, 0.0, 0.34)
+        h_band(0.68, 7.0, 0.66, 1.0)
     elif name == "ora_grace":
-        # Diamond destroyer: symmetrical 45-deg chevrons strictly parallel to its diamond leading edges (Hayle style!)
-        sym_chevron(0.11, 0.48, 9.5, x_start_sym=0.0)
-        sym_chevron(0.20, 0.48, 4.0, x_start_sym=0.0)
+        # Clean Hayle/Ashfall 45-deg leading-edge twin chevron
+        sym_chevron(0.12, 0.48, 10.5, x_start_sym=0.0)
+        sym_chevron(0.22, 0.48, 4.5, x_start_sym=0.0)
     elif name in ("ora_ascension", "ora_mirth"):
-        # Wide frigates: clean symmetrical horizontal outer-wing identification bands
-        h_band(0.34, 7.5, 0.0, 0.34)
-        h_band(0.34, 7.5, 0.66, 1.0)
-        h_band(0.48, 3.5, 0.0, 0.32)
-        h_band(0.48, 3.5, 0.68, 1.0)
-    elif name == "ora_bliss":
-        # Narrow frigate: crisp horizontal twin nose collar rings
-        h_band(0.21, 7.5)
-        h_band(0.28, 3.5)
+        sym_chevron(0.24, 0.24, 8.0, x_start_sym=0.22)
+        sym_chevron(0.38, 0.24, 3.5, x_start_sym=0.22)
     else:
-        # 4 Fighters (wisdom, fervor, awareness, allure): crisp symmetrical wingtip / leading-edge collar stripe
+        # 4 Fighters: single bold rose-chalk chevron or nose band
         if name in ("ora_awareness", "ora_allure"):
-            sym_chevron(0.20, 0.34, 4.2, x_start_sym=0.10)
+            sym_chevron(0.24, 0.34, 4.5, x_start_sym=0.08)
         else:
-            h_band(0.30, 4.5)
+            h_band(0.28, 4.5)
 
     stripe = np.array(s_img, dtype=np.float32).reshape(h, SS, w, SS).mean(axis=(1, 3)) / 255.0
-    # Break cleanly only at deep armor panel seams (zero blurry halo or speckled noise)
-    seam_break = smoothstep(105.0, 175.0, panel_crop.astype(np.float32))
-    w2 = np.clip(stripe * (0.55 + 0.45 * seam_break), 0.0, 1.0)
 
+    # ------------------------------------------------------------------
+    # Pass 3: Storm/Gust Bolted Raised Armor Plate Interruption (compact interior plates only)
+    # ------------------------------------------------------------------
+    if max_dim > 110 and n_plates > 0:
+        keep_red_mask = np.zeros((h, w), dtype=np.float32)
+        objs = ndimage.find_objects(plates)
+        for pid, sl in enumerate(objs, 1):
+            if sl is None:
+                continue
+            pm = plates[sl] == pid
+            area = int(pm.sum())
+            if 14 <= area <= total_px * 0.012:
+                s_cov = float(stripe[sl][pm].mean())
+                mean_ed = float(edge_dist[sl][pm].mean())
+                mean_y = float(ny[sl][pm].mean())
+                if s_cov > 0.35 and mean_ed > 5.0:
+                    key_hash = int(round(mean_y * 1000.0)) * 31 + int(round(float(nx_sym[sl][pm].mean()) * 100.0)) * 17
+                    if (key_hash % 3) == 0:
+                        keep_red_mask[sl] = np.where(pm, 1.0, keep_red_mask[sl])
+        keep_red_mask = np.maximum(keep_red_mask, keep_red_mask[:, ::-1])
+        stripe = stripe * (1.0 - keep_red_mask)
+
+    # ------------------------------------------------------------------
+    # Pass 4: Clean rose-chalk assembly (zero sticker outline, gentle seam modulation)
+    # ------------------------------------------------------------------
+    seam_break = smoothstep(105.0, 175.0, panel_crop.astype(np.float32))
+    w2 = np.clip(stripe * (0.72 + 0.28 * seam_break), 0.0, 1.0) * (1.0 - w1 * 0.90)
     w1 = w1 * (1.0 - w2)
     w0 = np.clip(1.0 - w1 - w2, 0.0, 1.0)
     return np.stack([w0, w1, w2], axis=0).astype(np.float32)
@@ -1315,123 +1631,330 @@ def gen_scy_aerospace(
     paintable_crop: np.ndarray,
     panel_crop: np.ndarray,
 ) -> np.ndarray:
-    """Scy Nation (SCY) architectural livery (SCY_lamia / SCY_nemeanLion / SCY_keto / SCY_alecto lineage):
-    ~70% unified sleek cool slate-blue hull, ~25% cohesive hull-conforming light cool-steel carapace/collar zone,
-    ~5% razor-thin precision ochre-gold seam pinstripe hugging that architectural boundary (zero hazard-tape wallpaper)."""
+    """Scy Nation (SCY) 5-channel architectural livery (SCY_nemeanLion / SCY_corocotta / SCY_dracanae / SCY_lamia / SCY_keto / SCY_alecto):
+    ch0: deep steel SCY slate-blue (~48-54%),
+    ch1: matte cool battleship-grey carapace + iconic 45-deg asymmetric diagonal wide sash (~22-26%),
+    ch2: burnt ochre-amber trailing/double pinstripes & intake cowlings (~2.5-4.5%),
+    ch3: bilaterally symmetric dark charcoal mechanical/intake exo-framing (~16-20%),
+    ch4: tight symmetric industrial terracotta-rust tactical warning tabs (~0.8-1.6%)."""
     h, w = hull_crop.shape
     W, H = w * SS, h * SS
     name = hull["name"]
+    max_dim = max(h, w)
     ny, nx_sym, edge_dist, in_hull = _hull_anatomy_fields(hull_crop, paintable_crop)
     p_bool = paintable_crop > 127
+    total_px = max(int(p_bool.sum()), 1)
     plates, n_plates = _segment_armor_plates(paintable_crop, panel_crop)
 
-    w0 = np.ones((h, w), dtype=np.float32)   # Unified sleek SCY cool slate-blue
-    w1 = np.zeros((h, w), dtype=np.float32)  # Cohesive light cool-steel architectural carapace / bow collar
-    w2 = np.zeros((h, w), dtype=np.float32)  # Razor-thin (2.5-3.5px) precision SCY ochre-gold edge trim
+    # ------------------------------------------------------------------
+    # Pass 1: Bilaterally Symmetric Dark Charcoal Mechanical Exo-Framing (ch3)
+    # ------------------------------------------------------------------
+    c_img = Image.new("L", (W, H), 0)
+    cd = ImageDraw.Draw(c_img)
 
-    # Draw cohesive architectural light-steel mask (channel 1) + precision thin ochre-gold seam pinstripe (channel 2)
-    # directly aligned to each hull's real geometry (wings, launch bay, diamond prow, hammerhead)
-    z_img = Image.new("L", (W, H), 0)
-    zd = ImageDraw.Draw(z_img)
-    cx = W * 0.5
+    def c_rect(y0_f: float, y1_f: float) -> None:
+        cd.rectangle([0, y0_f * H, W, y1_f * H], fill=255)
 
-    def h_zone_with_trim(y0_f: float, y1_f: float, trim_top: bool, trim_bot: bool, trim_px: float = 3.2) -> None:
-        y0, y1 = y0_f * H, y1_f * H
-        tw = trim_px * SS
-        zd.rectangle([0, y0, W, y1], fill=1)
-        if trim_top:
-            zd.rectangle([0, y0 - tw, W, y0], fill=2)
-        if trim_bot:
-            zd.rectangle([0, y1, W, y1 + tw], fill=2)
-
-    def chevron_zone_with_trim(y_top_f: float, y_bot_f: float, slope_dy_f: float, trim_px: float = 3.2, trim_top: bool = False, trim_bot: bool = True) -> None:
-        yt, yb = y_top_f * H, y_bot_f * H
-        dy = slope_dy_f * W
-        tw = trim_px * SS
-        zd.polygon([
-            (cx, yt), (W + 4, yt + dy), (W + 4, yb + dy), (cx, yb),
-            (-4, yb + dy), (-4, yt + dy),
-        ], fill=1)
-        if trim_top:
-            zd.polygon([
-                (cx, yt - tw), (W + 4, yt + dy - tw), (W + 4, yt + dy), (cx, yt),
-                (-4, yt + dy), (-4, yt + dy - tw),
-            ], fill=2)
-        if trim_bot:
-            zd.polygon([
-                (cx, yb), (W + 4, yb + dy), (W + 4, yb + dy + tw), (cx, yb + tw),
-                (-4, yb + dy + tw), (-4, yb + dy),
-            ], fill=2)
+    def c_sym_outer(y0_f: float, y1_f: float, inner_frac: float) -> None:
+        # inner_frac = fraction from hull edge inward (e.g. 0.22 covers nx_sym >= 0.56)
+        cd.rectangle([0, y0_f * H, inner_frac * W, y1_f * H], fill=255)
+        cd.rectangle([(1.0 - inner_frac) * W, y0_f * H, W, y1_f * H], fill=255)
 
     if name == "ora_enlightenment":
-        # Broad light-steel wing carapace across the flared diamond mid-wings + razor-thin ochre lower bevel pinstripe (SCY_lamia!)
-        chevron_zone_with_trim(0.28, 0.45, 0.28, trim_px=3.5, trim_top=False, trim_bot=True)
-        # Subtle light-steel bow prow cap
-        h_zone_with_trim(0.0, 0.11, trim_top=False, trim_bot=False)
+        c_rect(0.0, 0.065)
+        c_sym_outer(0.22, 0.28, 0.30)
+        c_sym_outer(0.45, 0.51, 0.18)
+        c_rect(0.89, 1.0)
     elif name == "ora_discernment":
-        # Clean SCY_keto-inspired light-steel forward launch-bay carapace bounded by ONE crisp 3.5px ochre bulkhead line
-        h_zone_with_trim(0.0, 0.265, trim_top=False, trim_bot=True, trim_px=3.5)
-        # Subtle symmetrical ochre intake tick along the mid-hull flare step
-        zd.rectangle([0, 0.34 * H, W * 0.18, 0.34 * H + 3.2 * SS], fill=2)
-        zd.rectangle([W * 0.82, 0.34 * H, W, 0.34 * H + 3.2 * SS], fill=2)
+        c_rect(0.0, 0.065)
+        c_sym_outer(0.14, 0.26, 0.13)
+        c_sym_outer(0.48, 0.55, 0.21)
+        c_rect(0.90, 1.0)
     elif name in ("ora_beatitude", "ora_felicity"):
-        # Sleek slate-blue long rails + crisp light-steel forward prow collar edged by a single 3px ochre pinstripe
-        h_zone_with_trim(0.0, 0.23, trim_top=False, trim_bot=True, trim_px=3.2)
+        c_rect(0.0, 0.060)
+        c_sym_outer(0.46, 0.54, 0.30)
+        c_rect(0.88, 1.0)
     elif name == "ora_revelation":
-        # Cohesive light-steel mid-bulge carapace framed by razor-thin ochre fore & aft seam pinstripes
-        h_zone_with_trim(0.24, 0.44, trim_top=True, trim_bot=True, trim_px=2.8)
+        c_rect(0.0, 0.065)
+        c_sym_outer(0.42, 0.54, 0.11)
+        c_rect(0.88, 1.0)
     elif name == "ora_elevation":
-        # Light-steel hammerhead upper wing carapace edged cleanly along the hammerhead underside by ONE 3.2px ochre line
-        h_zone_with_trim(0.0, 0.31, trim_top=False, trim_bot=True, trim_px=3.2)
+        c_rect(0.0, 0.060)
+        c_sym_outer(0.07, 0.28, 0.09)
+        c_sym_outer(0.36, 0.44, 0.30)
+        c_rect(0.87, 1.0)
     elif name in ("ora_harmony", "ora_sanctuary"):
-        # Clean light-steel forward bow carapace + crisp 2.8px ochre bulkhead separator
-        h_zone_with_trim(0.0, 0.27, trim_top=False, trim_bot=True, trim_px=2.8)
+        c_rect(0.0, 0.075)
+        c_sym_outer(0.45, 0.56, 0.26)
+        c_rect(0.86, 1.0)
     elif name == "ora_communion":
-        # Twin-hull carrier: light-steel inner bay cheeks flanking the hangar + vertical 3px ochre bay-lip pinstripe
-        zd.rectangle([W * 0.16, 0, W * 0.84, H], fill=1)
-        tw = 3.0 * SS
-        zd.rectangle([W * 0.16 - tw, 0, W * 0.16, H], fill=2)
-        zd.rectangle([W * 0.84, 0, W * 0.84 + tw, H], fill=2)
+        c_sym_outer(0.0, 0.14, 0.14)
+        c_sym_outer(0.44, 0.56, 0.10)
+        c_rect(0.82, 1.0)
     elif name == "ora_grace":
-        # Diamond destroyer: light-steel forward diamond prow chevron + crisp 3px ochre bevel line parallel to its wings!
-        chevron_zone_with_trim(-0.08, 0.19, 0.48, trim_px=3.2, trim_top=False, trim_bot=True)
+        c_rect(0.0, 0.080)
+        c_sym_outer(0.38, 0.55, 0.08)
+        c_rect(0.82, 1.0)
     elif name in ("ora_ascension", "ora_mirth"):
-        # Wide frigates (SCY_alecto style!): light-steel upper prow brow + neat symmetrical ochre aft intake bars
-        h_zone_with_trim(0.0, 0.30, trim_top=False, trim_bot=False)
-        tw = 3.0 * SS
-        zd.rectangle([0, 0.72 * H, W * 0.30, 0.72 * H + tw], fill=2)
-        zd.rectangle([W * 0.70, 0.72 * H, W, 0.72 * H + tw], fill=2)
+        c_rect(0.0, 0.12)
+        c_sym_outer(0.24, 0.62, 0.08)
+        c_rect(0.80, 1.0)
     elif name == "ora_bliss":
-        h_zone_with_trim(0.0, 0.28, trim_top=False, trim_bot=True, trim_px=2.8)
+        c_rect(0.0, 0.090)
+        c_sym_outer(0.48, 0.58, 0.26)
+        c_rect(0.84, 1.0)
     else:
-        # 4 Fighters (SCY_alecto style): light-steel forward nose carapace + razor-thin 2px symmetrical ochre collar/intake trim
-        h_zone_with_trim(0.0, 0.34, trim_top=False, trim_bot=True, trim_px=2.0)
+        c_rect(0.0, 0.14)
+        c_rect(0.78, 1.0)
 
-    raw_w = labels_to_one_hot_ss(z_img, w, h)
-    w1 = raw_w[1]
-    w2 = raw_w[2]
-
-    # Snap small plate slivers cleanly to their majority steel/slate tone so panel lines act as true architectural borders!
-    if max(h, w) > 60 and n_plates > 0:
+    w3_geo = np.array(c_img, dtype=np.float32).reshape(h, SS, w, SS).mean(axis=(1, 3)) / 255.0
+    w3 = w3_geo.copy()
+    if max_dim > 60 and n_plates > 0:
         objs = ndimage.find_objects(plates)
-        total_px = max(int(p_bool.sum()), 1)
         for pid, sl in enumerate(objs, 1):
             if sl is None:
                 continue
             pm = plates[sl] == pid
             area = int(pm.sum())
-            if 4 <= area <= total_px * 0.035:
-                # Only snap base/light-steel transition; keep the razor-thin ochre trim intact
-                if float(w2[sl][pm].mean()) < 0.08:
+            if area < 6:
+                continue
+            cov = float(w3_geo[sl][pm].mean())
+            if area <= total_px * 0.045:
+                if cov >= 0.42:
+                    w3[sl] = np.where(pm, 1.0, w3[sl])
+                elif cov < 0.20:
+                    w3[sl] = np.where(pm, 0.0, w3[sl])
+            if 8 <= area <= total_px * 0.016:
+                mean_ed = float(edge_dist[sl][pm].mean())
+                mean_nx = float(nx_sym[sl][pm].mean())
+                if mean_ed <= 4.0 and mean_nx >= 0.58:
+                    w3[sl] = np.where(pm, 1.0, w3[sl])
+        w3 = np.maximum(w3, w3[:, ::-1]) * p_bool.astype(np.float32)
+    else:
+        w3 = np.maximum(w3, w3[:, ::-1]) * p_bool.astype(np.float32)
+
+    # ------------------------------------------------------------------
+    # Pass 2 & 3: Matte Light Battleship-Grey Carapace + 45-deg Diagonal Sash (1) & Burnt Ochre Stripes (2)
+    # ------------------------------------------------------------------
+    z_arr = np.zeros((H, W), dtype=np.uint8)
+    z_img = Image.fromarray(z_arr, mode="L")
+    zd = ImageDraw.Draw(z_img)
+    cx = W * 0.5
+    yy_ss, xx_ss = np.mgrid[0:H, 0:W].astype(np.float32)
+    inv_sqrt2 = 0.70710678
+
+    def add_diag_sash(
+        y_center_f: float,
+        width_px: float,
+        trail_ochre_px: float = 4.0,
+        tracer_px: float = 0.0,
+        lead_ochre_px: float = 0.0,
+        gap_px: float = 2.2,
+        x_only_starboard: bool = False,
+    ) -> None:
+        # 45-deg asymmetric sash running port-aft to starboard-bow (SCY_nemeanLion / SCY_corocotta / SCY_lamia!)
+        yc = y_center_f * H
+        d = ((yy_ss - yc) + (xx_ss - cx)) * inv_sqrt2
+        half_w = 0.5 * width_px * SS
+        x_ok = (xx_ss >= cx - 0.12 * W) if x_only_starboard else np.ones((H, W), dtype=bool)
+        sash_m = (np.abs(d) <= half_w) & x_ok
+        z_arr[sash_m] = 1
+        if trail_ochre_px > 0.0:
+            t_m = (d > half_w) & (d <= half_w + trail_ochre_px * SS) & x_ok
+            z_arr[t_m] = 2
+            if tracer_px > 0.0:
+                g0 = half_w + (trail_ochre_px + gap_px) * SS
+                tr_m = (d > g0) & (d <= g0 + tracer_px * SS) & x_ok
+                z_arr[tr_m] = 2
+        if lead_ochre_px > 0.0:
+            l_m = (d < -half_w) & (d >= -half_w - lead_ochre_px * SS) & x_ok
+            z_arr[l_m] = 2
+
+    def add_chevron_carapace(
+        y_top_f: float,
+        y_bot_f: float,
+        slope_dy_f: float,
+        trail_ochre_px: float = 3.5,
+        tracer_px: float = 0.0,
+    ) -> None:
+        nonlocal z_img, zd
+        z_img = Image.fromarray(z_arr, mode="L")
+        zd = ImageDraw.Draw(z_img)
+        yt, yb = y_top_f * H, y_bot_f * H
+        dy = slope_dy_f * W
+        tw = trail_ochre_px * SS
+        zd.polygon([(cx, yt), (W + 6, yt + dy), (W + 6, yb + dy), (cx, yb), (-6, yb + dy), (-6, yt + dy)], fill=1)
+        if trail_ochre_px > 0.0:
+            zd.polygon(
+                [(cx, yb), (W + 6, yb + dy), (W + 6, yb + dy + tw), (cx, yb + tw), (-6, yb + dy + tw), (-6, yb + dy)],
+                fill=2,
+            )
+            if tracer_px > 0.0:
+                off = tw + 2.0 * SS
+                ptw = tracer_px * SS
+                zd.polygon(
+                    [
+                        (cx, yb + off), (W + 6, yb + dy + off), (W + 6, yb + dy + off + ptw),
+                        (cx, yb + off + ptw), (-6, yb + dy + off + ptw), (-6, yb + dy + off),
+                    ],
+                    fill=2,
+                )
+        z_arr[:] = np.array(z_img, dtype=np.uint8)
+
+    def add_sym_bar(y0_f: float, h_px: float, x_start_sym: float = 0.0, x_end_sym: float = 1.0, label: int = 1) -> None:
+        y0 = int(round(y0_f * H))
+        y1 = min(H, max(y0 + 1, int(round(y0 + h_px * SS))))
+        for sign in (1, -1):
+            xa = int(round(cx + sign * x_start_sym * cx))
+            xb = int(round(cx + sign * x_end_sym * cx))
+            x_lo, x_hi = max(0, min(xa, xb)), min(W, max(xa, xb))
+            z_arr[max(0, y0):y1, x_lo:x_hi] = label
+
+    is_diag_hull = False
+    if name == "ora_enlightenment":
+        is_diag_hull = True
+        add_diag_sash(0.32, 24.0, trail_ochre_px=5.5, tracer_px=2.2)
+        add_diag_sash(0.68, 18.0, trail_ochre_px=5.0, tracer_px=2.0)
+        add_sym_bar(0.81, 4.0, x_start_sym=0.52, x_end_sym=1.0, label=1)
+    elif name == "ora_discernment":
+        is_diag_hull = True
+        # Light-grey forward launch-bay carapace + 3.5px ochre bulkhead bar + 45-deg mid-deck sash + aft ticks
+        z_arr[int(0.065 * H):int(0.26 * H), :] = 1
+        add_sym_bar(0.26, 3.6, x_start_sym=0.0, x_end_sym=1.0, label=2)
+        add_diag_sash(0.47, 22.0, trail_ochre_px=5.2, tracer_px=1.8)
+        add_sym_bar(0.74, 4.5, x_start_sym=0.40, x_end_sym=1.0, label=1)
+        add_sym_bar(0.77, 2.4, x_start_sym=0.45, x_end_sym=1.0, label=2)
+    elif name in ("ora_beatitude", "ora_felicity"):
+        is_diag_hull = True
+        add_diag_sash(0.25, 18.0, trail_ochre_px=4.6)
+        add_diag_sash(0.66, 14.0, trail_ochre_px=3.6)
+        add_sym_bar(0.81, 4.0, x_start_sym=0.25, x_end_sym=1.0, label=1)
+    elif name == "ora_revelation":
+        is_diag_hull = True
+        add_diag_sash(0.33, 20.0, trail_ochre_px=5.2, lead_ochre_px=2.2)
+        add_sym_bar(0.78, 4.0, x_start_sym=0.35, x_end_sym=1.0, label=1)
+    elif name == "ora_elevation":
+        is_diag_hull = True
+        add_chevron_carapace(0.06, 0.305, 0.16, trail_ochre_px=4.6)
+        add_diag_sash(0.64, 14.0, trail_ochre_px=3.6)
+    elif name in ("ora_harmony", "ora_sanctuary"):
+        is_diag_hull = True
+        add_diag_sash(0.29, 16.0, trail_ochre_px=4.0)
+        add_sym_bar(0.76, 4.5, x_start_sym=0.20, x_end_sym=1.0, label=1)
+    elif name == "ora_communion":
+        # Twin-hull carrier: matte light-grey inner hangar deck lips + crisp 3px vertical ochre hangar lip pinstripe
+        z_arr[int(0.12 * H):int(0.82 * H), int(0.18 * W):int(0.34 * W)] = 1
+        z_arr[int(0.12 * H):int(0.82 * H), int(0.66 * W):int(0.82 * W)] = 1
+        tw_px = int(round(3.2 * SS))
+        z_arr[int(0.12 * H):int(0.82 * H), max(0, int(0.18 * W) - tw_px):int(0.18 * W)] = 2
+        z_arr[int(0.12 * H):int(0.82 * H), int(0.82 * W):min(W, int(0.82 * W) + tw_px)] = 2
+        add_sym_bar(0.24, 2.8, x_start_sym=0.58, x_end_sym=1.0, label=2)
+    elif name == "ora_grace":
+        is_diag_hull = True
+        add_chevron_carapace(-0.06, 0.18, 0.48, trail_ochre_px=3.8, tracer_px=1.6)
+        add_diag_sash(0.64, 12.0, trail_ochre_px=0.0, x_only_starboard=True)
+    elif name == "ora_ascension":
+        add_chevron_carapace(0.08, 0.31, 0.24, trail_ochre_px=0.0)
+        add_sym_bar(0.58, 3.5, x_start_sym=0.55, x_end_sym=1.0, label=1)
+        # Signature SCY_alecto symmetrical ochre aft mechanical intake cowlings
+        add_sym_bar(0.68, 4.0, x_start_sym=0.56, x_end_sym=0.92, label=2)
+    elif name == "ora_mirth":
+        add_chevron_carapace(0.08, 0.31, 0.24, trail_ochre_px=0.0)
+        add_sym_bar(0.54, 3.5, x_start_sym=0.45, x_end_sym=1.0, label=1)
+        add_sym_bar(0.62, 4.2, x_start_sym=0.44, x_end_sym=0.92, label=2)
+    elif name == "ora_bliss":
+        is_diag_hull = True
+        add_diag_sash(0.31, 12.0, trail_ochre_px=3.0)
+        add_sym_bar(0.76, 3.5, x_start_sym=0.20, x_end_sym=1.0, label=1)
+    else:
+        # 4 Fighters
+        if name in ("ora_wisdom", "ora_fervor"):
+            is_diag_hull = True
+            add_diag_sash(0.38, 7.0, trail_ochre_px=2.0)
+        else:
+            add_chevron_carapace(0.12, 0.34, 0.30, trail_ochre_px=2.0)
+
+    # ------------------------------------------------------------------
+    # Pass 4: Tight Bilaterally Symmetric Terracotta-Rust Warning Tabs (ch4, ~0.8-1.6%)
+    # ------------------------------------------------------------------
+    w4_img = Image.new("L", (W, H), 0)
+    w4d = ImageDraw.Draw(w4_img)
+
+    def warn_sym(y0_f: float, y1_f: float, x_start_sym: float, x_end_sym: float) -> None:
+        for sign in (1.0, -1.0):
+            xa = cx + sign * x_start_sym * cx
+            xb = cx + sign * x_end_sym * cx
+            w4d.rectangle([min(xa, xb), y0_f * H, max(xa, xb), y1_f * H], fill=255)
+
+    if name == "ora_enlightenment":
+        warn_sym(0.215, 0.238, 0.34, 0.56)
+        warn_sym(0.760, 0.785, 0.32, 0.54)
+    elif name == "ora_discernment":
+        warn_sym(0.274, 0.292, 0.44, 0.64)
+        warn_sym(0.858, 0.878, 0.54, 0.74)
+    elif name in ("ora_beatitude", "ora_felicity"):
+        warn_sym(0.490, 0.512, 0.54, 0.82)
+    elif name == "ora_revelation":
+        warn_sym(0.230, 0.252, 0.64, 0.84)
+        warn_sym(0.540, 0.562, 0.64, 0.84)
+    elif name == "ora_elevation":
+        warn_sym(0.370, 0.392, 0.52, 0.76)
+        warn_sym(0.140, 0.160, 0.72, 0.82)
+    elif name in ("ora_harmony", "ora_sanctuary"):
+        warn_sym(0.505, 0.528, 0.58, 0.82)
+    elif name == "ora_communion":
+        warn_sym(0.150, 0.185, 0.36, 0.54)
+    elif name == "ora_grace":
+        warn_sym(0.460, 0.490, 0.58, 0.78)
+    elif name in ("ora_ascension", "ora_mirth"):
+        warn_sym(0.450, 0.485, 0.64, 0.80)
+    elif name == "ora_bliss":
+        warn_sym(0.515, 0.545, 0.58, 0.78)
+    elif name in ("ora_awareness", "ora_allure"):
+        warn_sym(0.480, 0.540, 0.52, 0.68)
+
+    w4 = np.array(w4_img, dtype=np.float32).reshape(h, SS, w, SS).mean(axis=(1, 3)) / 255.0
+    w4 = np.maximum(w4, w4[:, ::-1]) * p_bool.astype(np.float32)
+
+    raw_w = labels_to_one_hot_ss(Image.fromarray(z_arr, mode="L"), w, h, n_classes=3)
+    w1 = raw_w[1]
+    w2 = raw_w[2]
+
+    # Snap small plate slivers on non-diagonal carapace hulls; on capitals/cruisers add subtle bolted-plate depth
+    if max_dim > 60 and n_plates > 0:
+        objs = ndimage.find_objects(plates)
+        if not is_diag_hull:
+            for pid, sl in enumerate(objs, 1):
+                if sl is None:
+                    continue
+                pm = plates[sl] == pid
+                area = int(pm.sum())
+                if 4 <= area <= total_px * 0.035 and float(w2[sl][pm].mean()) < 0.08:
                     dom_light = float(w1[sl][pm].mean()) >= 0.50
                     w1[sl] = np.where(pm, 1.0 if dom_light else 0.0, w1[sl])
+        elif max_dim >= 180:
+            # SCY layered armor: select compact bolted interior plates stand proud in slate over the diagonal sash
+            keep_slate = np.zeros((h, w), dtype=np.float32)
+            for pid, sl in enumerate(objs, 1):
+                if sl is None:
+                    continue
+                pm = plates[sl] == pid
+                area = int(pm.sum())
+                if 14 <= area <= total_px * 0.011:
+                    if float(w1[sl][pm].mean()) > 0.45 and float(w2[sl][pm].mean()) < 0.12 and float(edge_dist[sl][pm].mean()) > 5.0:
+                        kh = int(round(float(ny[sl][pm].mean()) * 1000.0)) * 29 + int(round(float(nx_sym[sl][pm].mean()) * 100.0)) * 13
+                        if (kh % 4) == 0:
+                            keep_slate[sl] = np.where(pm, 1.0, keep_slate[sl])
+            w1 = w1 * (1.0 - keep_slate)
 
-    # Crisp panel-seam break on the razor-thin ochre trim
+    # Crisp panel-seam break on burnt ochre & terracotta warning markings; dark charcoal mechanical bays stay clean
     seam_break = smoothstep(105.0, 175.0, panel_crop.astype(np.float32))
-    w2 = np.clip(w2 * (0.55 + 0.45 * seam_break), 0.0, 1.0)
-    w1 = w1 * (1.0 - w2)
-    w0 = np.clip(1.0 - w1 - w2, 0.0, 1.0)
-    return np.stack([w0, w1, w2], axis=0).astype(np.float32)
+    w4 = np.clip(w4 * (0.65 + 0.35 * seam_break), 0.0, 1.0)
+    w3 = w3 * (1.0 - w4)
+    w2 = np.clip(w2 * (0.58 + 0.42 * seam_break), 0.0, 1.0) * (1.0 - w3 * 0.90) * (1.0 - w4)
+    w1 = np.clip(w1, 0.0, 1.0) * (1.0 - w2) * (1.0 - w3 * 0.90) * (1.0 - w4)
+    w0 = np.clip(1.0 - w1 - w2 - w3 - w4, 0.0, 1.0)
+    return np.stack([w0, w1, w2, w3, w4], axis=0).astype(np.float32)
 
 
 ANATOMY_PATTERN_GENERATORS = {
@@ -1466,12 +1989,15 @@ def build_pattern_weights(
     hull_mask: np.ndarray | None = None,
     unpainted_mask: np.ndarray | None = None,
     panel_l: np.ndarray | None = None,
+    highlight_l: np.ndarray | None = None,
 ) -> np.ndarray:
     H, W = sheet_shape
-    weights = np.zeros((3, H, W), dtype=np.float32)
+    n_ch = 5 if pattern_name == "scy_aerospace" else 3
+    weights = np.zeros((n_ch, H, W), dtype=np.float32)
     weights[0] = 1.0
     gen_fn = PATTERN_GENERATORS[pattern_name]
     is_anat = pattern_name in ANATOMY_PATTERN_GENERATORS
+    wants_hi = pattern_name in ("equinox_aggressor", "boreal_digital")
     for i, hull in enumerate(hulls):
         x0, y0, x1, y1 = hull["bbox"]
         rng = np.random.default_rng(seed * 3137 + i * 9103)
@@ -1480,7 +2006,11 @@ def build_pattern_weights(
             hc = hull_mask[y0:y1, x0:x1]
             pc = ((hull_mask[y0:y1, x0:x1] > 127) & (unpainted_mask[y0:y1, x0:x1] > 127)).astype(np.uint8) * 255
             pl = panel_l[y0:y1, x0:x1]
-            weights[:, y0:y1, x0:x1] = gen_fn(hull, rng, hc, pc, pl)
+            if wants_hi:
+                hi_c = highlight_l[y0:y1, x0:x1] if highlight_l is not None else None
+                weights[:, y0:y1, x0:x1] = gen_fn(hull, rng, hc, pc, pl, hi_c)
+            else:
+                weights[:, y0:y1, x0:x1] = gen_fn(hull, rng, hc, pc, pl)
         else:
             weights[:, y0:y1, x0:x1] = gen_fn(hull, rng)
     return weights
@@ -1591,6 +2121,8 @@ def build_plate_variation(
     unpainted_mask: np.ndarray,
     panel_l: np.ndarray,
     seed: int = 42,
+    val_amp: float = 0.065,
+    warm_amp: float = 0.035,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Per-armor-plate subtle value & temperature variation bounded by panel seams."""
     H, W = hull_mask.shape
@@ -1601,8 +2133,8 @@ def build_plate_variation(
     val_map = np.zeros((H, W), dtype=np.float32)
     warm_map = np.zeros((H, W), dtype=np.float32)
     if n > 0:
-        vals = rng.uniform(-0.065, 0.065, size=n + 1).astype(np.float32)
-        warms = rng.uniform(-0.035, 0.035, size=n + 1).astype(np.float32)
+        vals = rng.uniform(-val_amp, val_amp, size=n + 1).astype(np.float32)
+        warms = rng.uniform(-warm_amp, warm_amp, size=n + 1).astype(np.float32)
         vals[0] = 0.0
         warms[0] = 0.0
         val_map = vals[lbl]
@@ -1610,6 +2142,306 @@ def build_plate_variation(
     val_map = ndimage.gaussian_filter(val_map, sigma=0.7)
     warm_map = ndimage.gaussian_filter(warm_map, sigma=0.7)
     return val_map, warm_map
+
+
+def _build_bridge_mask(shape: tuple[int, int], hulls: list[dict] | None) -> np.ndarray:
+    """Soft-feathered mask isolating ORA's white command bridge islands so dark oiled spines keep bright bridges."""
+    mask = np.zeros(shape, dtype=np.float32)
+    for hull in hulls or []:
+        box = ORA_BRIDGE_BOXES.get(hull["name"])
+        if box is None:
+            continue
+        x0, y0, x1, y1 = hull["bbox"]
+        hw, hh = max(x1 - x0, 1), max(y1 - y0, 1)
+        bx0 = x0 + int(round(box[0] * hw))
+        by0 = y0 + int(round(box[1] * hh))
+        bx1 = x0 + int(round(box[2] * hw))
+        by1 = y0 + int(round(box[3] * hh))
+        mask[max(0, by0):min(shape[0], by1), max(0, bx0):min(shape[1], bx1)] = 1.0
+    if mask.any():
+        mask = np.clip(ndimage.gaussian_filter(mask, sigma=1.2), 0.0, 1.0)
+    return mask
+
+
+def _find_clean_patch_center(
+    valid_mask: np.ndarray,
+    radius_y: int,
+    radius_x: int,
+    target_ny: float,
+    target_nx: float,
+    ny: np.ndarray,
+    nx_sym: np.ndarray,
+) -> tuple[int, int] | None:
+    """Find the cleanest flat-interior pixel whose full (2*ry+1)x(2*rx+1) box sits inside valid_mask."""
+    if not valid_mask.any():
+        return None
+    clean = ndimage.minimum_filter(valid_mask.astype(np.uint8), size=(2 * radius_y + 1, 2 * radius_x + 1)) > 0
+    ys, xs = np.where(clean)
+    if len(ys) == 0:
+        return None
+    score = (ny[ys, xs] - target_ny) ** 2 + 0.55 * (nx_sym[ys, xs] - target_nx) ** 2
+    idx = int(np.argmin(score))
+    return int(ys[idx]), int(xs[idx])
+
+
+def _apply_diable_pat_details(
+    pat_rgb: np.ndarray,
+    pattern_weights: np.ndarray,
+    hull_mask: np.ndarray,
+    unpainted_mask: np.ndarray,
+    panel_l: np.ndarray,
+    hulls: list[dict] | None,
+    weather_seed: int,
+) -> np.ndarray:
+    """Authentic Diable Avionics surface detailing: 4-step edge->center elevation darkening, discrete brick-maroon
+    vs terracotta plate stepping, stern exhaust-soot patina, and symmetric DA micro-decals & flank radiator slits."""
+    H, W = hull_mask.shape
+    out = pat_rgb.copy()
+
+    for hull in hulls or []:
+        x0, y0, x1, y1 = hull["bbox"]
+        hc = hull_mask[y0:y1, x0:x1]
+        pc = ((hc > 127) & (unpainted_mask[y0:y1, x0:x1] > 127)).astype(np.uint8) * 255
+        pl = panel_l[y0:y1, x0:x1]
+        hh, hw = hc.shape
+        max_dim = max(hh, hw)
+        p_bool = pc > 127
+        if not p_bool.any():
+            continue
+
+        ny, nx_sym, edge_dist, _ = _hull_anatomy_fields(hc, pc)
+        w0_c = pattern_weights[0, y0:y1, x0:x1]
+        w1_c = pattern_weights[1, y0:y1, x0:x1]
+        w2_c = pattern_weights[2, y0:y1, x0:x1]
+        pat_c = out[y0:y1, x0:x1].copy()
+
+        # 1) 4-step edge-to-center sculptural elevation darkening + dove-mauve outer bevel on white stripes
+        ed_r = 0.64 + 0.36 * smoothstep(1.5, 11.5, edge_dist)
+        ed_w = 0.74 + 0.26 * smoothstep(2.0, 10.0, edge_dist)
+        ed_d = 0.86 + 0.14 * smoothstep(1.5, 8.0, edge_dist)
+        pat_c = pat_c * (w0_c * ed_r + w1_c * ed_d + w2_c * ed_w)[..., None]
+        mauve_w = (1.0 - smoothstep(2.0, 7.5, edge_dist)) * w2_c
+        pat_c = pat_c + mauve_w[..., None] * np.array([-4.0, -2.0, 2.0], dtype=np.float32).reshape(1, 1, 3)
+
+        # 2) 2-tier bilaterally symmetric brick-maroon (0.78x) vs warm terracotta (1.10x) discrete plate stepping
+        plates, n_plates = _segment_armor_plates(pc, pl)
+        total_px = max(int(p_bool.sum()), 1)
+        if max_dim > 70 and n_plates > 0:
+            step_map = np.ones((hh, hw), dtype=np.float32)
+            objs = ndimage.find_objects(plates)
+            for pid, sl in enumerate(objs, 1):
+                if sl is None:
+                    continue
+                pm = plates[sl] == pid
+                area = int(pm.sum())
+                if 10 <= area <= total_px * 0.048 and float(w0_c[sl][pm].mean()) > 0.72:
+                    mean_ny = float(ny[sl][pm].mean())
+                    mean_nx = float(nx_sym[sl][pm].mean())
+                    mean_ed = float(edge_dist[sl][pm].mean())
+                    kh = int(round(mean_ny * 100.0)) * 31 + int(round(mean_nx * 100.0)) * 17
+                    if (mean_ed < 8.5 and (kh % 3) == 0) or (kh % 10) in (0, 1):
+                        step_map[sl] = np.where(pm, 0.78, step_map[sl])
+                    elif mean_ed >= 8.0 and (kh % 9) in (3, 4):
+                        step_map[sl] = np.where(pm, 1.10, step_map[sl])
+            step_sym = np.where(step_map != 1.0, step_map, step_map[:, ::-1])
+            pat_c = pat_c * (1.0 + (step_sym - 1.0) * w0_c)[..., None]
+
+        # 3) Smooth stern exhaust-soot patina (ny = 0.78 -> 1.00, -18%)
+        soot = smoothstep(0.78, 0.98, ny) * (0.65 + 0.35 * (1.0 - nx_sym))
+        pat_c = pat_c * (1.0 - 0.18 * soot[..., None]) + soot[..., None] * np.array([-6.0, -4.0, -3.0], dtype=np.float32).reshape(1, 1, 3)
+
+        # 4) Programmatic DA Micro-Decals & Flank Radiator Slit Ladders (strictly inside flat panel interiors)
+        if max_dim >= 120:
+            half_x = hw // 2
+            port_mask = np.zeros((hh, hw), dtype=bool)
+            port_mask[:, :max(half_x - 2, 1)] = True
+
+            def _put_sym(cy: int, cx_p: int, dy: int, dx: int, col: np.ndarray | float, mode: str = "set") -> None:
+                for px_c, sx in ((cx_p, 1), (hw - 1 - cx_p, -1)):
+                    yy_i, xx_i = cy + dy, px_c + sx * dx
+                    if 0 <= yy_i < hh and 0 <= xx_i < hw and p_bool[yy_i, xx_i] and pl[yy_i, xx_i] > 168:
+                        if mode == "mul":
+                            pat_c[yy_i, xx_i] = pat_c[yy_i, xx_i] * col
+                        elif mode == "add":
+                            pat_c[yy_i, xx_i] = np.clip(pat_c[yy_i, xx_i] + col, 0.0, 255.0)
+                        else:
+                            pat_c[yy_i, xx_i] = col
+
+            # Stamp 1: Opposing-triangle hourglass (><, 7x7, dark oxblood 0.50x) on bow red shoulder plate
+            bow_red = port_mask & p_bool & (pl > 182) & (edge_dist >= 5.0) & (w0_c > 0.85) & (ny >= 0.05) & (ny <= 0.20)
+            c1 = _find_clean_patch_center(bow_red, 3, 3, 0.11, 0.48, ny, nx_sym)
+            if c1 is not None:
+                cy1, cx1 = c1
+                for dy in range(-3, 4):
+                    span = abs(dy)
+                    for dx in range(-3, -span):
+                        _put_sym(cy1, cx1, dy, dx, 0.50, mode="mul")
+                    for dx in range(span + 1, 4):
+                        _put_sym(cy1, cx1, dy, dx, 0.50, mode="mul")
+                # Center pinch dots
+                _put_sym(cy1, cx1, 0, -1, 0.55, mode="mul")
+                _put_sym(cy1, cx1, 0, 1, 0.55, mode="mul")
+
+            # Stamp 2: Opposing-triangle split-square (Z-box, 6x6, hull red) inside primary white stripe
+            white_flat = port_mask & p_bool & (pl > 190) & (edge_dist >= 5.0) & (w2_c > 0.86)
+            c2 = _find_clean_patch_center(white_flat, 3, 3, 0.34, 0.52, ny, nx_sym)
+            if c2 is not None:
+                cy2, cx2 = c2
+                z_red = np.array([154.0, 68.0, 64.0], dtype=np.float32)
+                for dy in range(-2, 4):
+                    for dx in range(-2, 4):
+                        # Two opposing right-triangles separated by crisp 1px diagonal white gap (dx + dy == 1)
+                        if (dx + dy) != 1:
+                            _put_sym(cy2, cx2, dy, dx, z_red, mode="set")
+
+            # Stamp 3: 3-slash diagonal micro-louvers (///, 1x4 at 45 deg, rose-taupe 0.73x) inside broad white stripe
+            louver_valid = white_flat.copy()
+            if c2 is not None:
+                yy_g, xx_g = np.mgrid[0:hh, 0:hw]
+                louver_valid &= ((yy_g - c2[0]) ** 2 + (xx_g - c2[1]) ** 2) >= 169
+            c3 = _find_clean_patch_center(louver_valid, 3, 4, 0.65, 0.52, ny, nx_sym)
+            if c3 is None:
+                c3 = _find_clean_patch_center(louver_valid, 3, 4, 0.16, 0.52, ny, nx_sym)
+            if c3 is not None:
+                cy3, cx3 = c3
+                for k in (-2, 0, 2):
+                    for t in range(-1, 3):
+                        _put_sym(cy3, cx3, t, t + k, 0.73, mode="mul")
+
+            # Capitals & cruisers only: Stamp 4 (3-dot inspection triangles) & Stamp 5 (flank radiator slit ladders)
+            if max_dim >= 260:
+                for y_lo, y_hi, ty in ((0.42, 0.56, 0.49), (0.60, 0.75, 0.67)):
+                    mid_red = port_mask & p_bool & (pl > 186) & (edge_dist >= 6.0) & (w0_c > 0.85) & (ny >= y_lo) & (ny <= y_hi)
+                    c4 = _find_clean_patch_center(mid_red, 2, 2, ty, 0.46, ny, nx_sym)
+                    if c4 is not None:
+                        cy4, cx4 = c4
+                        for dy, dx in ((-2, 0), (-2, 1), (1, -2), (1, -1), (1, 1), (1, 2)):
+                            _put_sym(cy4, cx4, dy, dx, 0.52, mode="mul")
+
+                slit_dark = np.array([32.0, 22.0, 20.0], dtype=np.float32)
+                for y_lo, y_hi, ty in ((0.22, 0.34, 0.27), (0.58, 0.71, 0.64)):
+                    flank_ok = (
+                        port_mask & p_bool & (pl > 170)
+                        & (edge_dist >= 3.0) & (edge_dist <= 8.0)
+                        & (w2_c < 0.20) & (ny >= y_lo) & (ny <= y_hi)
+                    )
+                    c5 = _find_clean_patch_center(flank_ok, 4, 2, ty, 0.78, ny, nx_sym)
+                    if c5 is not None:
+                        cy5, cx5 = c5
+                        for dy in (-3, -1, 1, 3):
+                            for dx in (-1, 0, 1, 2):
+                                _put_sym(cy5, cx5, dy, dx, slit_dark, mode="set")
+                                _put_sym(cy5, cx5, dy + 1, dx, 14.0, mode="add")
+
+        out[y0:y1, x0:x1] = np.clip(pat_c, 0.0, 255.0)
+
+    # Subtle gritty forged-metal micro-speckle
+    drng = np.random.default_rng(weather_seed + 709)
+    grit = _value_noise_2d(H, W, 2, drng)
+    return np.clip(out * (1.0 + 0.038 * grit[..., None]), 0.0, 255.0)
+
+
+def _apply_scy_pat_details(
+    pat_rgb: np.ndarray,
+    pattern_weights: np.ndarray,
+    hull_mask: np.ndarray,
+    unpainted_mask: np.ndarray,
+    panel_l: np.ndarray,
+    hulls: list[dict] | None,
+    weather_seed: int,
+) -> np.ndarray:
+    """SCY Nation aerospace detailing: 1px machined hairline borders on ochre/grey markings, matte aerospace grain,
+    symmetric flank cooling louver slit banks, and terracotta micro warning ticks."""
+    H, W = hull_mask.shape
+    out = pat_rgb.copy()
+
+    w1_2d = pattern_weights[1]
+    w2_2d = pattern_weights[2]
+    w3_2d = pattern_weights[3] if pattern_weights.shape[0] >= 4 else np.zeros((H, W), dtype=np.float32)
+
+    # 1) Crisp 1px machined hairline seams along ochre stripes (0.74x) and light-grey sash/carapace edges (0.86x)
+    w2_edge = np.clip(ndimage.maximum_filter(w2_2d, size=3) - ndimage.minimum_filter(w2_2d, size=3), 0.0, 1.0)
+    w1_edge = np.clip(ndimage.maximum_filter(w1_2d, size=3) - ndimage.minimum_filter(w1_2d, size=3), 0.0, 1.0)
+    out = out * (1.0 - 0.26 * (w2_edge * (1.0 - w2_2d))[..., None])
+    out = out * (1.0 - 0.14 * (w1_edge * (1.0 - w1_2d) * (1.0 - w2_2d))[..., None])
+
+    # 2) Sleek matte aerospace micro-grain (slightly grittier on dark charcoal composite bays)
+    srng = np.random.default_rng(weather_seed + 811)
+    grain = _value_noise_2d(H, W, 2, srng)
+    grain_amp = 0.030 + 0.015 * w3_2d
+    out = np.clip(out * (1.0 + (grain * grain_amp)[..., None]), 0.0, 255.0)
+
+    # 3) Symmetric flank cooling louver slit banks + crisp terracotta micro warning ticks
+    slit_col = np.array([24.0, 28.0, 33.0], dtype=np.float32)
+    tick_col = np.array([146.0, 56.0, 46.0], dtype=np.float32)
+    for hull in hulls or []:
+        x0, y0, x1, y1 = hull["bbox"]
+        hc = hull_mask[y0:y1, x0:x1]
+        pc = ((hc > 127) & (unpainted_mask[y0:y1, x0:x1] > 127)).astype(np.uint8) * 255
+        pl = panel_l[y0:y1, x0:x1]
+        hh, hw = hc.shape
+        max_dim = max(hh, hw)
+        p_bool = pc > 127
+        if max_dim < 110 or not p_bool.any():
+            continue
+
+        ny, nx_sym, edge_dist, _ = _hull_anatomy_fields(hc, pc)
+        w2_c = pattern_weights[2, y0:y1, x0:x1]
+        w4_c = pattern_weights[4, y0:y1, x0:x1] if pattern_weights.shape[0] >= 5 else np.zeros((hh, hw), dtype=np.float32)
+        pat_c = out[y0:y1, x0:x1].copy()
+
+        port_mask = np.zeros((hh, hw), dtype=bool)
+        port_mask[:, :max(hw // 2 - 2, 1)] = True
+
+        def _put_sym_scy(cy: int, cx_p: int, dy: int, dx: int, col: np.ndarray | float, mode: str = "set") -> None:
+            for px_c, sx in ((cx_p, 1), (hw - 1 - cx_p, -1)):
+                yy_i, xx_i = cy + dy, px_c + sx * dx
+                if 0 <= yy_i < hh and 0 <= xx_i < hw and p_bool[yy_i, xx_i] and pl[yy_i, xx_i] > 168:
+                    if mode == "add":
+                        pat_c[yy_i, xx_i] = np.clip(pat_c[yy_i, xx_i] + col, 0.0, 255.0)
+                    else:
+                        pat_c[yy_i, xx_i] = col
+
+        # Cooling louver banks (3-4 parallel 1x4px recessed dark slits + 1px bottom catch-lip)
+        louver_bands = [(0.36, 0.50, 0.43), (0.71, 0.84, 0.77)]
+        if max_dim >= 380:
+            louver_bands.insert(0, (0.15, 0.25, 0.20))
+        n_slits = 4 if max_dim >= 240 else 3
+        slit_ys = (-3, -1, 1, 3) if n_slits == 4 else (-2, 0, 2)
+        for y_lo, y_hi, ty in louver_bands:
+            ok = (
+                port_mask & p_bool & (pl > 170)
+                & (edge_dist >= 3.0) & (edge_dist <= 9.5)
+                & (w2_c < 0.20) & (w4_c < 0.20) & (ny >= y_lo) & (ny <= y_hi)
+            )
+            c = _find_clean_patch_center(ok, 4, 2, ty, 0.76, ny, nx_sym)
+            if c is not None:
+                cy_s, cx_s = c
+                for dy in slit_ys:
+                    for dx in (-1, 0, 1, 2):
+                        _put_sym_scy(cy_s, cx_s, dy, dx, slit_col, mode="set")
+                        _put_sym_scy(cy_s, cx_s, dy + 1, dx, 18.0, mode="add")
+
+        # Crisp bilaterally symmetric 2x1 / 2x2 terracotta micro warning dots along corners & waist steps
+        dot_bands = [(0.13, 0.23, 0.18, 0.52), (0.52, 0.62, 0.57, 0.45)]
+        if max_dim >= 260:
+            dot_bands.append((0.76, 0.85, 0.80, 0.54))
+        for y_lo, y_hi, ty, tx in dot_bands:
+            ok_d = (
+                port_mask & p_bool & (pl > 185)
+                & (edge_dist >= 4.0) & (w2_c < 0.25) & (w4_c < 0.20)
+                & (ny >= y_lo) & (ny <= y_hi)
+            )
+            cd = _find_clean_patch_center(ok_d, 2, 2, ty, tx, ny, nx_sym)
+            if cd is not None:
+                cy_d, cx_d = cd
+                for dx in (0, 1):
+                    _put_sym_scy(cy_d, cx_d, 0, dx, tick_col, mode="set")
+                    if max_dim >= 260:
+                        _put_sym_scy(cy_d, cx_d, 1, dx, tick_col, mode="set")
+
+        out[y0:y1, x0:x1] = np.clip(pat_c, 0.0, 255.0)
+    return out
 
 
 def composite_ora_weathered(
@@ -1630,6 +2462,10 @@ def composite_ora_weathered(
     line_border_boost: float = 0.0,
     highlight_opacity: float = 0.35,
     deck_target_lum: float = 52.0,
+    plate_val_amp: float = 0.065,
+    plate_warm_amp: float = 0.035,
+    spine_gunmetal: float = 0.0,
+    detail_style: str | None = None,
 ) -> np.ndarray:
     """6-layer ORA template composite with per-plate depth, cool shadow floor, bevel-preserve v2, and Screen lights."""
     H, W = hull_mask.shape
@@ -1641,6 +2477,62 @@ def composite_ora_weathered(
     base_rgb, deck_glow_boost = lift_flight_decks_diffuse(
         raw_base_rgb, deck_mask, hull_mask, target_p50=deck_target_lum, max_gain=1.45
     )
+
+    # Optional oiled-gunmetal toning on unpainted mechanical decking (preserves white command bridges!)
+    if spine_gunmetal > 0.0:
+        unp_mech = (hull_mask > 127) & (unpainted_mask < 127) & (~deck_mask)
+        if unp_mech.any():
+            u_lum = 0.2126 * base_rgb[..., 0] + 0.7152 * base_rgb[..., 1] + 0.0722 * base_rgb[..., 2]
+            if detail_style == "diable":
+                # Diable Avionics DNA: dark oiled charcoal-bronze mechanical spine + isolated bright ivory bridge island
+                bridge_m = _build_bridge_mask((H, W), hulls)
+                u01 = np.clip(base_rgb / 255.0, 0.0, 1.0)
+                oiled = np.power(u01, 1.38) * np.array([0.66, 0.61, 0.56], dtype=np.float32).reshape(1, 1, 3) * 255.0
+                spec_keep = 0.35 * smoothstep(195.0, 225.0, u_lum)[..., None]
+                oiled = oiled * (1.0 - spec_keep) + base_rgb * spec_keep
+                oiled = np.maximum(oiled, np.array([20.0, 17.0, 16.0], dtype=np.float32).reshape(1, 1, 3))
+                ivory_bridge = np.clip(base_rgb * np.array([1.04, 1.03, 1.00], dtype=np.float32).reshape(1, 1, 3), 0.0, 250.0)
+                bm3 = bridge_m[..., None]
+                target_spine = oiled * (1.0 - bm3) + ivory_bridge * bm3
+                unp_w = unp_mech.astype(np.float32)[..., None]
+                base_rgb = base_rgb * (1.0 - unp_w) + target_spine * unp_w
+            elif detail_style in ("scy", "boreal"):
+                # Cool oiled graphite/polar-slate machinery + bright matte-white command bridge island
+                bridge_m = _build_bridge_mask((H, W), hulls)
+                keep_bridge = smoothstep(178.0, 224.0, u_lum)
+                tone_w = (unp_mech.astype(np.float32) * (1.0 - bridge_m) * (1.0 - 0.78 * keep_bridge))[..., None]
+                oil_mul = np.array(
+                    [1.0 - 1.08 * spine_gunmetal, 1.0 - 0.96 * spine_gunmetal, 1.0 - 0.84 * spine_gunmetal],
+                    dtype=np.float32,
+                ).reshape(1, 1, 3)
+                toned_spine = np.maximum(
+                    np.clip(base_rgb * oil_mul, 0.0, 255.0),
+                    np.array([18.0, 20.0, 23.0], dtype=np.float32).reshape(1, 1, 3),
+                )
+                base_rgb = base_rgb * (1.0 - tone_w) + toned_spine * tone_w
+            elif detail_style == "equinox":
+                # Subtle warm smoked-bronze spine harmonization while keeping ORA's bright silver spine & ivory bridges luminous
+                bridge_m = _build_bridge_mask((H, W), hulls)
+                keep_bridge = smoothstep(175.0, 222.0, u_lum)
+                tone_w = (unp_mech.astype(np.float32) * (1.0 - bridge_m) * (1.0 - 0.78 * keep_bridge))[..., None]
+                oil_mul = np.array(
+                    [1.0 - 0.72 * spine_gunmetal, 1.0 - 0.96 * spine_gunmetal, 1.0 - 1.16 * spine_gunmetal],
+                    dtype=np.float32,
+                ).reshape(1, 1, 3)
+                toned_spine = np.maximum(
+                    np.clip(base_rgb * oil_mul, 0.0, 255.0),
+                    np.array([20.0, 17.0, 15.0], dtype=np.float32).reshape(1, 1, 3),
+                )
+                base_rgb = base_rgb * (1.0 - tone_w) + toned_spine * tone_w
+            else:
+                keep_bridge = smoothstep(188.0, 232.0, u_lum)
+                tone_w = (unp_mech.astype(np.float32) * (1.0 - 0.65 * keep_bridge))[..., None]
+                warm_oil = np.array(
+                    [1.0 - 0.78 * spine_gunmetal, 1.0 - 0.96 * spine_gunmetal, 1.0 - 1.12 * spine_gunmetal],
+                    dtype=np.float32,
+                ).reshape(1, 1, 3)
+                toned_spine = np.clip(base_rgb * warm_oil, 0.0, 255.0)
+                base_rgb = base_rgb * (1.0 - tone_w) + toned_spine * tone_w
 
     hull_f = hull_mask.astype(np.float32) / 255.0
     unp_f = unpainted_mask.astype(np.float32) / 255.0
@@ -1666,15 +2558,37 @@ def composite_ora_weathered(
     c1 = np.array(palette["dark"], dtype=np.float32).reshape(1, 1, 3)
     c2 = np.array(palette["accent"], dtype=np.float32).reshape(1, 1, 3)
     pat_rgb = w0 * c0 + w1 * c1 + w2 * c2
+    if pattern_weights.shape[0] >= 5:
+        c3 = np.array(palette["charcoal"], dtype=np.float32).reshape(1, 1, 3)
+        c4 = np.array(palette["warning"], dtype=np.float32).reshape(1, 1, 3)
+        pat_rgb = pat_rgb + pattern_weights[3][..., None] * c3 + pattern_weights[4][..., None] * c4
 
     # Per-armor-plate subtle tonal & color-temperature variation (breaks flat digital fill cleanly inside seams)
-    plate_val, plate_warm = build_plate_variation(hull_mask, unpainted_mask, panel_l, seed=weather_seed + 17)
+    plate_val, plate_warm = build_plate_variation(
+        hull_mask, unpainted_mask, panel_l, seed=weather_seed + 17, val_amp=plate_val_amp, warm_amp=plate_warm_amp
+    )
     pat_rgb = pat_rgb * (1.0 + plate_val[..., None])
     pat_rgb = np.clip(
         pat_rgb + plate_warm[..., None] * np.array([18.0, 6.0, -14.0], dtype=np.float32).reshape(1, 1, 3),
         0.0,
         255.0,
     )
+
+    # Style-specific architectural & micro-detail surface passes
+    if detail_style == "diable":
+        pat_rgb = _apply_diable_pat_details(
+            pat_rgb, pattern_weights, hull_mask, unpainted_mask, panel_l, hulls, weather_seed
+        )
+    elif detail_style == "scy":
+        pat_rgb = _apply_scy_pat_details(
+            pat_rgb, pattern_weights, hull_mask, unpainted_mask, panel_l, hulls, weather_seed
+        )
+    elif detail_style == "solstice":
+        w2_2d = pattern_weights[2]
+        w2_edge = np.clip(ndimage.maximum_filter(w2_2d, size=3) - ndimage.minimum_filter(w2_2d, size=3), 0.0, 1.0)
+        # Subtle 1px deep-navy hairline immediately bordering sailcloth ivory fractal shards
+        trim_groove = w2_edge * (1.0 - w2_2d)
+        pat_rgb = pat_rgb * (1.0 - 0.18 * trim_groove[..., None])
 
     # Subtle fore-to-aft spatial tonal gradient per hull (like Tartiflette's non-flat capital/cruiser shading)
     if hulls:
@@ -1705,6 +2619,12 @@ def composite_ora_weathered(
     ao_light = (0.54 + 0.44 * np.clip(ao_ratio, 0.38, 1.15))[..., None]
     pat_shaded = pat_rgb * (ao_dark * (1.0 - light_paint) + ao_light * light_paint)
 
+    if detail_style == "solstice":
+        # Two-value maritime steel-cerulean + deep-sea navy recessed outer flank armor plates
+        recess_w = smoothstep(0.92, 0.62, ao_ratio) * pattern_weights[0]
+        navy_mul = np.array([0.76, 0.82, 0.90], dtype=np.float32).reshape(1, 1, 3)
+        pat_shaded = pat_shaded * (1.0 - recess_w[..., None] * (1.0 - navy_mul))
+
     # Cool metallic ambient bounce in deep shadows so dark stealth armor never crushes to flat void-black
     dark_ambient = np.array([12.0, 14.0, 19.0], dtype=np.float32).reshape(1, 1, 3)
     shadow_t = (1.0 - smoothstep(0.55, 0.95, ao_ratio))[..., None] * (1.0 - light_paint)
@@ -1717,16 +2637,31 @@ def composite_ora_weathered(
         grime_mul = 1.0 - (0.10 + 0.06 * line_border_boost) * (1.0 - panel_blur)
         seam_depth = np.power(np.clip(1.0 - panel_f, 0.0, 1.0), 0.82)
         eff_panel_op = np.clip(panel_opacity + 0.10 * light_paint[..., 0], 0.0, 0.90)
-        seam_mul = (1.0 - eff_panel_op * seam_depth) * grime_mul
+        if detail_style == "diable":
+            # Authentic DA dusty-rose seams inside white stripes (capped <= 0.42, warm rosy groove tint)
+            w2_2d = pattern_weights[2]
+            eff_panel_op = eff_panel_op * (1.0 - w2_2d) + np.minimum(eff_panel_op, 0.42) * w2_2d
+            seam_mul = ((1.0 - eff_panel_op * seam_depth) * grime_mul)[..., None]
+            rosy_groove = np.array([0.88, 0.72, 0.72], dtype=np.float32).reshape(1, 1, 3)
+            rose_w = (seam_depth * w2_2d)[..., None]
+            seam_mul_rgb = seam_mul * (1.0 - 0.35 * rose_w + 0.35 * rose_w * rosy_groove)
+        else:
+            seam_mul_rgb = ((1.0 - eff_panel_op * seam_depth) * grime_mul)[..., None]
 
         # Tight 1px crisp dark machined edge hugging outer hull silhouette & unpainted spine boundary
         hull_ed = ndimage.distance_transform_edt(hull_mask > 127).astype(np.float32)
         unp_ed = ndimage.distance_transform_edt((hull_mask > 127) & (unpainted_mask > 127)).astype(np.float32)
-        outer_rim = (1.0 - smoothstep(0.6, 1.55, hull_ed)) * (0.36 * line_border_boost)
+        outer_str = 0.15 if detail_style == "diable" else (0.36 * line_border_boost)
+        outer_rim = (1.0 - smoothstep(0.6, 1.55, hull_ed)) * outer_str
         spine_rim = (1.0 - smoothstep(0.6, 1.45, unp_ed)) * (0.22 * line_border_boost)
 
         border_mul = np.clip(1.0 - np.maximum(outer_rim, spine_rim), 0.60, 1.0)
-        pat_lined = pat_shaded * (seam_mul * border_mul)[..., None]
+        pat_lined = pat_shaded * seam_mul_rgb * border_mul[..., None]
+        if detail_style == "diable":
+            # Warm oxblood-charcoal black floor so pure black stays <= 1.8% and 1px silhouette rims stay L=20-27
+            warm_floor = np.array([21.0, 15.0, 14.0], dtype=np.float32).reshape(1, 1, 3)
+            in_solid = (hull_f > 0.80)[..., None]
+            pat_lined = np.where(in_solid, np.maximum(pat_lined, warm_floor), pat_lined)
     else:
         panel_blur = ndimage.gaussian_filter(panel_f, sigma=1.25)
         grime_mul = 1.0 - 0.11 * (1.0 - panel_blur)
@@ -1735,24 +2670,118 @@ def composite_ora_weathered(
 
     # Bevel-preserve v2 + crisp cool metallic specular rim & subtle exposed-ridge scuffing
     hi_raw = (highlight_l.astype(np.float32) / 255.0)[..., None]
-    gain_dark = 1.0 + (highlight_opacity * 1.85) * hi_raw
-    lifted_dark = pat_lined * gain_dark
-    over_d = np.maximum(lifted_dark - 200.0, 0.0)
-    lifted_dark = np.where(lifted_dark > 200.0, 200.0 + 46.0 * np.tanh(over_d / 65.0), lifted_dark)
-    dark_w = np.clip(1.0 - (pat_lined.max(axis=2, keepdims=True) / 140.0), 0.0, 1.0)
-    rim = np.maximum(hi_raw - 0.48, 0.0) / 0.52
-    rim_tint = np.array([0.92, 0.96, 1.06], dtype=np.float32).reshape(1, 1, 3)
-    out_dark = lifted_dark + rim * dark_w * (highlight_opacity * 74.0) * rim_tint
+    if detail_style == "diable":
+        # Crisp 1-2px warm vermilion leading catch-bevels ONLY (keeps weathered oxide S~55-58% like Pandemonium)
+        hi_crisp = np.power(np.clip((hi_raw - 0.18) / 0.82, 0.0, 1.0), 1.65)
+        v_gain = np.array([0.42, 0.40, 0.38], dtype=np.float32).reshape(1, 1, 3) * (highlight_opacity / 0.34)
+        lifted_dark = pat_lined * (1.0 + hi_crisp * v_gain)
+        over_d = np.maximum(lifted_dark - 196.0, 0.0)
+        lifted_dark = np.where(lifted_dark > 196.0, 196.0 + 42.0 * np.tanh(over_d / 60.0), lifted_dark)
+        dark_w = np.clip(1.0 - (pat_lined.max(axis=2, keepdims=True) / 165.0), 0.0, 1.0)
+        rim = np.maximum(hi_raw - 0.60, 0.0) / 0.40
+        v_rim = np.array([1.04, 0.78, 0.74], dtype=np.float32).reshape(1, 1, 3)
+        out_dark = lifted_dark + rim * dark_w * (highlight_opacity * 54.0) * v_rim
 
-    a = np.clip(pat_lined / 255.0, 0.0, 1.0)
-    s = np.clip(0.50 + (hi_raw - 0.22) * np.clip(highlight_opacity * 1.25, 0.25, 0.78), 0.0, 1.0)
-    soft_light = (1.0 - 2.0 * s) * (a * a) + 2.0 * s * a
-    cur_lum = 0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]
-    blend_if = (1.0 - 0.45 * smoothstep(0.68, 0.95, cur_lum))[..., None]
-    out_light = np.clip(a + (soft_light - a) * blend_if + rim * 0.14 * blend_if, 0.0, 0.95) * 255.0
+        a = np.clip(pat_lined / 255.0, 0.0, 1.0)
+        s = np.clip(0.50 + (hi_crisp - 0.16) * np.clip(highlight_opacity * 1.15, 0.25, 0.72), 0.0, 1.0)
+        soft_light = (1.0 - 2.0 * s) * (a * a) + 2.0 * s * a
+        cur_lum = 0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]
+        blend_if = (1.0 - 0.50 * smoothstep(0.70, 0.94, cur_lum))[..., None]
+        out_light = np.clip(a + (soft_light - a) * blend_if + rim * 0.10 * blend_if, 0.0, 0.93) * 255.0
+        pat_hi = out_dark * (1.0 - light_paint) + out_light * light_paint
+    else:
+        gain_dark = 1.0 + (highlight_opacity * 1.85) * hi_raw
+        lifted_dark = pat_lined * gain_dark
+        over_d = np.maximum(lifted_dark - 200.0, 0.0)
+        lifted_dark = np.where(lifted_dark > 200.0, 200.0 + 46.0 * np.tanh(over_d / 65.0), lifted_dark)
+        dark_w = np.clip(1.0 - (pat_lined.max(axis=2, keepdims=True) / 140.0), 0.0, 1.0)
+        rim = np.maximum(hi_raw - 0.48, 0.0) / 0.52
+        rim_tint = np.array([0.92, 0.96, 1.06], dtype=np.float32).reshape(1, 1, 3)
+        out_dark = lifted_dark + rim * dark_w * (highlight_opacity * 74.0) * rim_tint
 
-    pat_hi = out_dark * (1.0 - light_paint) + out_light * light_paint
-    scuff = rim * np.clip(0.55 + 0.45 * n_med[..., None], 0.0, 1.0) * 0.13
+        a = np.clip(pat_lined / 255.0, 0.0, 1.0)
+        s = np.clip(0.50 + (hi_raw - 0.22) * np.clip(highlight_opacity * 1.25, 0.25, 0.78), 0.0, 1.0)
+        soft_light = (1.0 - 2.0 * s) * (a * a) + 2.0 * s * a
+        cur_lum = 0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]
+        blend_if = (1.0 - 0.45 * smoothstep(0.68, 0.95, cur_lum))[..., None]
+        out_light = np.clip(a + (soft_light - a) * blend_if + rim * 0.14 * blend_if, 0.0, 0.95) * 255.0
+
+        pat_hi = out_dark * (1.0 - light_paint) + out_light * light_paint
+
+        if detail_style == "scy":
+            # Anti-blowout soft-knee highlight compression across slate (w0), light-grey (w1), and ochre (w2)
+            p_lum = (0.2126 * pat_hi[..., 0] + 0.7152 * pat_hi[..., 1] + 0.0722 * pat_hi[..., 2])[..., None]
+            w0_3 = pattern_weights[0][..., None]
+            l_s = np.where(p_lum > 106.0, 106.0 + 34.0 * np.tanh((p_lum - 106.0) / 55.0), p_lum)
+            slate_comp = pat_hi * (l_s / np.maximum(p_lum, 1.0))
+            ti_grey = np.concatenate([l_s * 0.95, l_s * 0.99, l_s * 1.04], axis=2)
+            s_desat = smoothstep(102.0, 132.0, p_lum) * w0_3 * 0.28
+            slate_fixed = slate_comp * (1.0 - s_desat) + ti_grey * s_desat
+            pat_hi = pat_hi * (1.0 - w0_3) + slate_fixed * w0_3
+
+            w1_3 = pattern_weights[1][..., None]
+            p_lum2 = (0.2126 * pat_hi[..., 0] + 0.7152 * pat_hi[..., 1] + 0.0722 * pat_hi[..., 2])[..., None]
+            l_g = np.where(p_lum2 > 164.0, 164.0 + 24.0 * np.tanh((p_lum2 - 164.0) / 45.0), p_lum2)
+            grey_fixed = pat_hi * (l_g / np.maximum(p_lum2, 1.0))
+            pat_hi = pat_hi * (1.0 - w1_3) + grey_fixed * w1_3
+
+            w2_3 = pattern_weights[2][..., None]
+            p_lum3 = (0.2126 * pat_hi[..., 0] + 0.7152 * pat_hi[..., 1] + 0.0722 * pat_hi[..., 2])[..., None]
+            l_o = np.where(p_lum3 > 136.0, 136.0 + 34.0 * np.tanh((p_lum3 - 136.0) / 55.0), p_lum3)
+            ochre_comp = pat_hi * (l_o / np.maximum(p_lum3, 1.0))
+            amber_ref = np.concatenate(
+                [np.minimum(l_o * 1.24, 224.0), np.minimum(l_o * 0.92, 184.0), np.minimum(l_o * 0.54, 118.0)],
+                axis=2,
+            )
+            o_lock = smoothstep(126.0, 162.0, p_lum3) * w2_3 * 0.42
+            ochre_fixed = ochre_comp * (1.0 - o_lock) + amber_ref * o_lock
+            pat_hi = pat_hi * (1.0 - w2_3) + ochre_fixed * w2_3
+        elif detail_style == "solstice":
+            # Raised-deck electric-cyan & butter-yellow roll-off -> sculpted sunlit maritime steel-cerulean
+            p_lum = (0.2126 * pat_hi[..., 0] + 0.7152 * pat_hi[..., 1] + 0.0722 * pat_hi[..., 2])[..., None]
+            w0_3 = pattern_weights[0][..., None]
+            steel_ref = np.concatenate(
+                [np.minimum(p_lum * 0.88, 220.0), np.minimum(p_lum * 0.98, 228.0), np.minimum(p_lum * 1.08, 236.0)],
+                axis=2,
+            )
+            hi_desat = smoothstep(104.0, 165.0, p_lum) * w0_3 * 0.36
+            pat_hi = pat_hi * (1.0 - hi_desat) + steel_ref * hi_desat
+            blue_cap = smoothstep(145.0, 210.0, pat_hi[..., 2:3]) * w0_3
+            pat_hi = pat_hi * (1.0 - 0.14 * blue_cap)
+            # Keep sandstone gold warm antique brass on raised inner bevels so it never washes into sailcloth ivory
+            w1_3 = pattern_weights[1][..., None]
+            p_lum2 = (0.2126 * pat_hi[..., 0] + 0.7152 * pat_hi[..., 1] + 0.0722 * pat_hi[..., 2])[..., None]
+            l_sand = np.where(p_lum2 > 162.0, 162.0 + 34.0 * np.tanh((p_lum2 - 162.0) / 55.0), p_lum2)
+            sand_fixed = pat_hi * (l_sand / np.maximum(p_lum2, 1.0))
+            pat_hi = pat_hi * (1.0 - w1_3) + sand_fixed * w1_3
+        elif detail_style == "equinox":
+            # Prevent chalky parchment washout on raised inner decks (w0) and keep russet rich & non-neon (w1)
+            w0_3 = pattern_weights[0][..., None]
+            p_lum0 = (0.2126 * pat_hi[..., 0] + 0.7152 * pat_hi[..., 1] + 0.0722 * pat_hi[..., 2])[..., None]
+            l_pa = np.where(p_lum0 > 142.0, 142.0 + 30.0 * np.tanh((p_lum0 - 142.0) / 50.0), p_lum0)
+            pa_fixed = pat_hi * (l_pa / np.maximum(p_lum0, 1.0))
+            pat_hi = pat_hi * (1.0 - w0_3) + pa_fixed * w0_3
+            w1_3 = pattern_weights[1][..., None]
+            p_lum = (0.2126 * pat_hi[..., 0] + 0.7152 * pat_hi[..., 1] + 0.0722 * pat_hi[..., 2])[..., None]
+            l_cu = np.where(p_lum > 116.0, 116.0 + 34.0 * np.tanh((p_lum - 116.0) / 52.0), p_lum)
+            cu_comp = pat_hi * (l_cu / np.maximum(p_lum, 1.0))
+            cu_ref = np.concatenate(
+                [np.minimum(l_cu * 1.24, 214.0), np.minimum(l_cu * 0.90, 174.0), np.minimum(l_cu * 0.74, 148.0)],
+                axis=2,
+            )
+            cu_lock = smoothstep(92.0, 144.0, p_lum) * w1_3 * 0.36
+            cu_fixed = cu_comp * (1.0 - cu_lock) + cu_ref * cu_lock
+            pat_hi = pat_hi * (1.0 - w1_3) + cu_fixed * w1_3
+        elif detail_style == "boreal":
+            # Matte arctic snow anti-whiteout soft-knee (w0) so snow blocks never out-glare ORA's silver spine & bridge
+            w0_3 = pattern_weights[0][..., None]
+            p_lum = (0.2126 * pat_hi[..., 0] + 0.7152 * pat_hi[..., 1] + 0.0722 * pat_hi[..., 2])[..., None]
+            l_fr = np.where(p_lum > 176.0, 176.0 + 22.0 * np.tanh((p_lum - 176.0) / 42.0), p_lum)
+            frost_fixed = pat_hi * (l_fr / np.maximum(p_lum, 1.0))
+            pat_hi = pat_hi * (1.0 - w0_3) + frost_fixed * w0_3
+
+    scuff_str = 0.08 if detail_style == "diable" else 0.13
+    scuff = rim * np.clip(0.55 + 0.45 * n_med[..., None], 0.0, 1.0) * scuff_str
     hi_lum = (0.2126 * pat_hi[..., 0] + 0.7152 * pat_hi[..., 1] + 0.0722 * pat_hi[..., 2])[..., None]
     pat_hi = pat_hi * (1.0 - scuff) + np.minimum(hi_lum + 16.0, 228.0) * scuff
 
@@ -1967,6 +2996,58 @@ def _build_weapon_crown_mask(wmask: np.ndarray, trim_w: np.ndarray, gf_lum: np.n
     return cf * (wmask > 0.1).astype(np.float32)
 
 
+def _build_weapon_recessed_rear_mask(wmask: np.ndarray, ratio: np.ndarray) -> np.ndarray:
+    """Bilaterally symmetrical recessed rear-collar / shadow housing mask (Diable oxide-iron weapon DNA)."""
+    H, W = wmask.shape
+    paintable = wmask > 0.35
+    ys, xs = np.where(paintable)
+    if len(xs) == 0:
+        return np.zeros((H, W), dtype=np.float32)
+    x0, x1, y0, y1 = int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
+    span_y = max(float(y1 - y0), 1.0)
+    yy = np.arange(H, dtype=np.float32)[:, None]
+    ny = (yy - y0) / span_y
+    rear = paintable & ((ny >= 0.74) | (ratio < 0.62))
+    rf = rear.astype(np.float32)
+    sub = rf[y0:y1 + 1, x0:x1 + 1]
+    rf[y0:y1 + 1, x0:x1 + 1] = np.maximum(sub, sub[:, ::-1])
+    return rf * (wmask > 0.1).astype(np.float32)
+
+
+def _build_weapon_stripe_mask(
+    wmask: np.ndarray,
+    gf_lum: np.ndarray,
+    ratio: np.ndarray,
+    core_protect: np.ndarray,
+    is_diable: bool,
+) -> np.ndarray:
+    """Crisp bilaterally symmetrical narrow transverse identification band across weapon breech/shroud."""
+    H, W = wmask.shape
+    paintable = wmask > 0.45
+    ys, xs = np.where(paintable)
+    if len(xs) == 0:
+        return np.zeros((H, W), dtype=np.float32)
+    x0, x1, y0, y1 = int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
+    span_y = max(float(y1 - y0), 1.0)
+    yy = np.arange(H, dtype=np.float32)[:, None]
+
+    if is_diable:
+        # Authentic DA narrow rose-chalk transverse band (3px small/med, 4px large; ~8-14% area, zero giant blob)
+        band_h = 4.0 if span_y >= 36.0 else 3.0
+        y_mid = y0 + 0.44 * span_y
+        band = paintable & (yy >= y_mid - 0.5 * band_h) & (yy < y_mid + 0.5 * band_h) & (gf_lum >= 90.0) & (core_protect < 0.20)
+    else:
+        # Authentic SCY 2px burnt ochre-amber transverse breech band (~4.5-7.5% area)
+        band_h = 2.4 if span_y >= 24.0 else 1.8
+        y_mid = y0 + (0.51 if span_y >= 24.0 else 0.55) * span_y
+        band = paintable & (yy >= y_mid - 0.5 * band_h) & (yy < y_mid + 0.5 * band_h) & (ratio > 0.55) & (core_protect < 0.20)
+
+    sf = band.astype(np.float32)
+    sub = sf[y0:y1 + 1, x0:x1 + 1]
+    sf[y0:y1 + 1, x0:x1 + 1] = np.maximum(sub, sub[:, ::-1])
+    return sf * (wmask > 0.2).astype(np.float32)
+
+
 def recolor_ora_weapons(
     profile_name: str,
     out_weapons_dir: Path,
@@ -1981,8 +3062,13 @@ def recolor_ora_weapons(
     t_main = np.array(prof["main"], dtype=np.float32).reshape(1, 1, 3)
     acc_val = accent_override if accent_override is not None else prof["accent"]
     t_acc = np.array(acc_val, dtype=np.float32).reshape(1, 1, 3) if acc_val is not None else None
+    accent_mode = prof.get("accent_mode")
     crown_val = crown_override if crown_override is not None else prof.get("crown")
     t_crown = np.array(crown_val, dtype=np.float32).reshape(1, 1, 3) if crown_val is not None else None
+    stripe_val = prof.get("stripe")
+    t_stripe = np.array(stripe_val, dtype=np.float32).reshape(1, 1, 3) if stripe_val is not None else None
+    unp_gunmetal = float(prof.get("unpainted_gunmetal", 0.0) or 0.0)
+    unp_style = str(prof.get("unpainted_style") or "warm")
     t_base = np.array(prof["base"], dtype=np.float32).reshape(1, 1, 3)
     rim_str = float(prof["rim_strength"])
     border_boost = float(prof.get("border_boost", 0.0)) if border_boost_override is None else float(border_boost_override)
@@ -2004,6 +3090,25 @@ def recolor_ora_weapons(
 
         gf_rgb = gf_arr[..., :3].astype(np.float32)
         base_weapon_rgb = gf_rgb * (1.0 - core_protect[..., None]) + gm_rgb * core_protect[..., None]
+
+        # Optional oiled-gunmetal toning on unpainted bare-metal barrels & turret cradles (preserves glowing cores!)
+        if unp_gunmetal > 0.0:
+            bare_w = ((1.0 - wmask) * (1.0 - core_protect) * (gf_arr[..., 3] > 20).astype(np.float32))
+            if bare_w.any():
+                u_lum = 0.2126 * base_weapon_rgb[..., 0] + 0.7152 * base_weapon_rgb[..., 1] + 0.0722 * base_weapon_rgb[..., 2]
+                u01 = np.clip(base_weapon_rgb / 255.0, 0.0, 1.0)
+                if unp_style == "cool":
+                    oiled = np.power(u01, 1.18) * np.array([0.70, 0.74, 0.79], dtype=np.float32).reshape(1, 1, 3) * 255.0
+                    spec_keep = 0.45 * smoothstep(195.0, 225.0, u_lum)[..., None]
+                    floor_rgb = np.array([18.0, 20.0, 23.0], dtype=np.float32).reshape(1, 1, 3)
+                else:
+                    oiled = np.power(u01, 1.32) * np.array([0.64, 0.58, 0.54], dtype=np.float32).reshape(1, 1, 3) * 255.0
+                    spec_keep = 0.40 * smoothstep(195.0, 225.0, u_lum)[..., None]
+                    floor_rgb = np.array([20.0, 17.0, 16.0], dtype=np.float32).reshape(1, 1, 3)
+                oiled = np.maximum(oiled * (1.0 - spec_keep) + base_weapon_rgb * spec_keep, floor_rgb)
+                bw3 = bare_w[..., None]
+                base_weapon_rgb = base_weapon_rgb * (1.0 - bw3) + oiled * bw3
+
         gf_lum = 0.2126 * gf_rgb[..., 0] + 0.7152 * gf_rgb[..., 1] + 0.0722 * gf_rgb[..., 2]
         m_bool = wmask > 0.65
         med = float(np.median(gf_lum[m_bool])) if m_bool.sum() > 10 else 195.0
@@ -2024,7 +3129,10 @@ def recolor_ora_weapons(
         recolored = steel_rgb
         trim_w = np.zeros_like(wmask)
         if t_acc is not None and not is_under:
-            trim_w = _build_weapon_trim_mask(wmask, gf_lum)
+            if accent_mode == "recessed_rear":
+                trim_w = _build_weapon_recessed_rear_mask(wmask, ratio)
+            else:
+                trim_w = _build_weapon_trim_mask(wmask, gf_lum)
             acc_ratio = np.where(ratio <= 1.18, ratio, 1.18 + 0.32 * np.tanh((ratio - 1.18) / 0.45))
             acc_rgb = np.clip(t_acc * acc_ratio[..., None], 0.0, 250.0)
             recolored = recolored * (1.0 - trim_w[..., None]) + acc_rgb * trim_w[..., None]
@@ -2034,6 +3142,14 @@ def recolor_ora_weapons(
             c_ratio = np.where(ratio <= 1.12, ratio, 1.12 + 0.22 * np.tanh((ratio - 1.12) / 0.35))
             crown_rgb_img = np.clip(t_crown * c_ratio[..., None], 0.0, 248.0)
             recolored = recolored * (1.0 - crown_w) + crown_rgb_img * crown_w
+
+        stripe_w = np.zeros_like(wmask)
+        if t_stripe is not None and not is_under:
+            is_diable_wpn = (profile_name == "diable_oxide_iron")
+            stripe_w = _build_weapon_stripe_mask(wmask, gf_lum, ratio, core_protect, is_diable=is_diable_wpn)
+            s_ratio = np.where(ratio <= 1.10, np.maximum(ratio, 0.72), 1.10 + 0.18 * np.tanh((ratio - 1.10) / 0.35))
+            stripe_rgb_img = np.clip(t_stripe * s_ratio[..., None], 0.0, 242.0)
+            recolored = recolored * (1.0 - stripe_w[..., None]) + stripe_rgb_img * stripe_w[..., None]
 
         out = gf_arr.copy()
         wm3 = wmask[..., None]
@@ -2450,6 +3566,7 @@ def main() -> None:
             hull_mask=hull_mask,
             unpainted_mask=unp_mask,
             panel_l=panel_l,
+            highlight_l=hi_l,
         )
         eff_panel_op = float(cfg.get("panel_opacity", 0.56)) if args.panel_opacity is None else float(args.panel_opacity)
         eff_border = float(cfg.get("line_border_boost", 0.0)) if args.line_border_boost is None else float(args.line_border_boost)
@@ -2473,6 +3590,10 @@ def main() -> None:
             line_border_boost=eff_border,
             highlight_opacity=eff_hi_op,
             deck_target_lum=args.deck_target_lum,
+            plate_val_amp=float(cfg.get("plate_val_amp", 0.065)),
+            plate_warm_amp=float(cfg.get("plate_warm_amp", 0.035)),
+            spine_gunmetal=float(cfg.get("spine_gunmetal", 0.0)),
+            detail_style=cfg.get("detail_style"),
         )
         Image.fromarray(comp, mode="RGBA").save(pkg_dir / f"{pid}_sheet.png")
         Image.fromarray(over_dark_bg(comp), mode="RGBA").save(pkg_dir / f"{pid}_on_dark.png")
