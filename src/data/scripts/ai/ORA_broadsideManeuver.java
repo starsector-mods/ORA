@@ -94,9 +94,9 @@ final class ORA_broadsideManeuver {
 
     private boolean armorMaskBuilt = false, useLeftArmorMask = false, useRightArmorMask = false;
     private boolean[][] armorInteriorMask = null;
-    private boolean nudgeActive = false, cachedAllyRisk = false;
+    private boolean nudgeActive = false, cachedAllyRisk = false, cachedCorridorRisk = false;
     private int nudgeSide = 0;
-    private float nextAllyRiskCheckTime = -1f;
+    private float nextAllyRiskCheckTime = -1f, nextCorridorRiskCheckTime = -1f, cachedCorridorAngle = 0f;
 
     ORA_broadsideManeuver(ShipAPI ship) {
         this.ship = ship;
@@ -105,7 +105,9 @@ final class ORA_broadsideManeuver {
     void resetTransientState() {
         resetNudge();
         nextAllyRiskCheckTime = -1f;
+        nextCorridorRiskCheckTime = -1f;
         cachedAllyRisk = false;
+        cachedCorridorRisk = false;
     }
 
     void resetNudge() {
@@ -523,6 +525,122 @@ final class ORA_broadsideManeuver {
         return false;
     }
 
+    /**
+     * Aligns ship bow along crossingAngle before weapon aiming kicks in during transit or approach,
+     * damping sideways drift and holding forward thrust once roughly aligned. Yields cleanly on
+     * escape, border, real mine threat, or close forward obstacle collision risk.
+     */
+    boolean applyCrossingSteering(CombatEngineAPI engine, ShipwideAIFlags flags, float now,
+            float crossingAngle, ShipAPI ignoreTarget, float fluxLevel, float stopCheckDist) {
+        if (ship == null || flags == null || Float.isNaN(crossingAngle)) return false;
+        boolean mineDanger = flags.hasFlag(AIFlags.HAS_POTENTIAL_MINE_TRIGGER_NEARBY)
+                && (flags.hasFlag(AIFlags.HAS_INCOMING_DAMAGE) || fluxLevel > 0.35f || ship.getHullLevel() < 0.75f);
+        if (mineDanger || flags.hasFlag(AIFlags.BACK_OFF) || flags.hasFlag(AIFlags.BACKING_OFF)
+                || flags.hasFlag(AIFlags.RUN_QUICKLY) || flags.hasFlag(AIFlags.AVOIDING_BORDER)
+                || hasNearbyAllyCollisionRisk(engine, now)
+                || hasForwardCorridorCollisionRisk(engine, now, crossingAngle, ignoreTarget)) {
+            return false;
+        }
+
+        resetNudge();
+        float yawErr = MathUtils.getShortestRotation(ship.getFacing(), crossingAngle);
+        float angVel = ship.getAngularVelocity();
+        float turnAccel = Math.max(5f, ship.getTurnAcceleration());
+        float turnDecel = Math.max(5f, ship.getTurnDeceleration());
+        float brakeTol = Math.max(2.5f, Math.min(7.0f, turnAccel * 0.14f));
+        float stoppingAngle = (angVel * Math.abs(angVel)) / (2f * turnDecel);
+        float predictedErr = yawErr - stoppingAngle;
+
+        if (predictedErr > brakeTol) {
+            issueTurn(true);
+        } else if (predictedErr < -brakeTol) {
+            issueTurn(false);
+        } else if (Math.abs(angVel) > 3.5f) {
+            issueTurn(angVel < 0f);
+        } else {
+            // Hold deadband so StrafeTargetManeuverV2 cannot twist nose toward weapon aim on idle frames
+            ship.blockCommandForOneFrame(ShipCommand.TURN_LEFT);
+            ship.blockCommandForOneFrame(ShipCommand.TURN_RIGHT);
+        }
+
+        boolean jetActive = ship.getSystem() != null
+                && (ship.getSystem().isActive() || ship.getSystem().isChargeup());
+        if (jetActive || Math.abs(yawErr) <= 55f) {
+            float latVel = 0f;
+            if (ship.getVelocity() != null) {
+                double fRad = Math.toRadians(ship.getFacing());
+                float leftX = -(float) Math.sin(fRad);
+                float leftY = (float) Math.cos(fRad);
+                latVel = ship.getVelocity().x * leftX + ship.getVelocity().y * leftY;
+            }
+            if (latVel > 8f) {
+                ship.blockCommandForOneFrame(ShipCommand.STRAFE_LEFT);
+                ship.giveCommand(ShipCommand.STRAFE_RIGHT, null, 0);
+            } else if (latVel < -8f) {
+                ship.blockCommandForOneFrame(ShipCommand.STRAFE_RIGHT);
+                ship.giveCommand(ShipCommand.STRAFE_LEFT, null, 0);
+            } else {
+                ship.blockCommandForOneFrame(ShipCommand.STRAFE_LEFT);
+                ship.blockCommandForOneFrame(ShipCommand.STRAFE_RIGHT);
+            }
+        }
+
+        float curSpeed = (ship.getVelocity() != null) ? ship.getVelocity().length() : 0f;
+        float decel = Math.max(8f, ship.getDeceleration());
+        float stopDist = (curSpeed * curSpeed) / (2f * decel);
+        boolean allowAccel = Float.isNaN(stopCheckDist) || stopCheckDist > stopDist + 220f;
+        if (Math.abs(yawErr) > 95f) {
+            // Avoid thrusting in the wrong direction while turning nose onto crossing course
+            ship.blockCommandForOneFrame(ShipCommand.ACCELERATE);
+        } else if (Math.abs(yawErr) <= 45f && allowAccel) {
+            ship.blockCommandForOneFrame(ShipCommand.DECELERATE);
+            ship.blockCommandForOneFrame(ShipCommand.ACCELERATE_BACKWARDS);
+            ship.giveCommand(ShipCommand.ACCELERATE, null, 0);
+        }
+        return true;
+    }
+
+    private boolean hasForwardCorridorCollisionRisk(CombatEngineAPI engine, float now,
+            float worldAngleDeg, ShipAPI ignoreTarget) {
+        if (now < nextCorridorRiskCheckTime
+                && Math.abs(MathUtils.getShortestRotation(cachedCorridorAngle, worldAngleDeg)) < 12f) {
+            return cachedCorridorRisk;
+        }
+        nextCorridorRiskCheckTime = now + COLLISION_SCAN_INTERVAL;
+        cachedCorridorAngle = worldAngleDeg;
+        List<ShipAPI> ships = (engine != null) ? engine.getShips() : null;
+        if (ships == null || ships.isEmpty() || ship.getLocation() == null) {
+            cachedCorridorRisk = false;
+            return false;
+        }
+        double rad = Math.toRadians(worldAngleDeg);
+        float dirX = (float) Math.cos(rad), dirY = (float) Math.sin(rad);
+        float perpX = -dirY, perpY = dirX;
+        float curSpeed = (ship.getVelocity() != null) ? ship.getVelocity().length() : 0f;
+        float decel = Math.max(8f, ship.getDeceleration());
+        float lookahead = Math.max(150f, Math.min(480f, (curSpeed * curSpeed) / (2f * decel) + 120f));
+        float sx = ship.getLocation().x, sy = ship.getLocation().y;
+        float ownR = ship.getCollisionRadius();
+
+        for (int i = 0, size = ships.size(); i < size; i++) {
+            ShipAPI other = ships.get(i);
+            if (other == null || other == ship || other == ignoreTarget || other.isFighter()) continue;
+            if (!other.isAlive() && !other.isHulk()) continue;
+            if (other.getLocation() == null) continue;
+            float otherR = other.getCollisionRadius();
+            float dx = other.getLocation().x - sx, dy = other.getLocation().y - sy;
+            float along = dx * dirX + dy * dirY;
+            if (along < 0f || along > lookahead + ownR + otherR) continue;
+            float perp = Math.abs(dx * perpX + dy * perpY);
+            if (perp < ownR * 0.70f + otherR * 0.85f + 35f) {
+                cachedCorridorRisk = true;
+                return true;
+            }
+        }
+        cachedCorridorRisk = false;
+        return false;
+    }
+
     private void issueTurn(boolean left) {
         ship.blockCommandForOneFrame(left ? ShipCommand.TURN_RIGHT : ShipCommand.TURN_LEFT);
         ship.giveCommand(left ? ShipCommand.TURN_LEFT : ShipCommand.TURN_RIGHT, null, 0);
@@ -640,6 +758,19 @@ final class ORA_broadsideManeuver {
         flags.unsetFlag(AIFlags.PREFER_RIGHT_BROADSIDE);
         flags.unsetFlag(AIFlags.BACK_OFF_MIN_RANGE);
         flags.unsetFlag(AIFlags.BACK_OFF_MAX_RANGE);
+    }
+
+    static void applyCrossingFlags(ShipwideAIFlags flags, float crossingAngle) {
+        flags.unsetFlag(AIFlags.PREFER_LEFT_BROADSIDE);
+        flags.unsetFlag(AIFlags.PREFER_RIGHT_BROADSIDE);
+        flags.unsetFlag(AIFlags.BACK_OFF_MIN_RANGE);
+        flags.unsetFlag(AIFlags.BACK_OFF_MAX_RANGE);
+        if (!Float.isNaN(crossingAngle)) {
+            flags.setFlag(AIFlags.FACING_OVERRIDE_FOR_MOVE_AND_ESCORT_MANEUVERS, FLAG_DURATION,
+                    Float.valueOf(Misc.normalizeAngle(crossingAngle)));
+        } else {
+            flags.unsetFlag(AIFlags.FACING_OVERRIDE_FOR_MOVE_AND_ESCORT_MANEUVERS);
+        }
     }
 
     static void applyClampedBackOff(ShipwideAIFlags flags, float range, float minMult, float maxMult, float duration) {

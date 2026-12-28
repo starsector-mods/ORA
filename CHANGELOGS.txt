@@ -21,6 +21,9 @@ PAINTJOBS & VISUALS:
 VARIANTS & WEAPON INTEGRATION:
   - Incorporated vanilla High-Tech energy projectile weapons and DEM missiles into select ORA stock variants while maintaining exact ORA_design OP budgets and mirrored broadside discipline
 
+COMBAT AI & SHIP SYSTEMS:
+  - Fixed broadsiders equipped with Attitude Thrusters (ora_attitude: Enlightenment, Beatitude) trying to aim broadside weapons before crossing during waypoint transit and distant closing approaches: ORA_broadsideShipAI / ORA_broadsideManeuver now steer bow-first along the crossing vector (CROSSING / APPROACH), disable offensive broadside strafe and block conflicting turns while clearing weapon range, and ORA_attitudeAI aligns TRANSIT / CLOSE_GAP / LONG_GAP_SPRINT within <= 45 deg of the crossing heading while suppressing spurious URGENT_YAW / REALIGN_YAW / SNAP_YAW activations outside combat range
+
 1.0
 
 STARSECTOR 0.98.5a-RC10 & COMPATIBILITY:

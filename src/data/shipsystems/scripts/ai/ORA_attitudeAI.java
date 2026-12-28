@@ -93,36 +93,57 @@ public class ORA_attitudeAI implements ShipSystemAIScript {
             activate("HAZARD_DODGE", ammo, flux, 0f, now); return;
         }
 
-        ShipAPI effTarget = (target != null && target.isAlive() && !target.isHulk()) ? target : ship.getShipTarget();
-        if (incoming && effTarget != null && effTarget.isAlive() && !effTarget.isHulk() && (shieldsOff || flux > 0.45f)) {
-            float emergDist = MathUtils.getDistance(ship, effTarget);
-            if (emergDist < 1000f) {
-                float rb = MathUtils.getShortestRotation(ship.getFacing(),
-                        VectorUtils.getAngle(ship.getLocation(), effTarget.getLocation()));
-                float pref = flags.hasFlag(AIFlags.PREFER_LEFT_BROADSIDE) ? 90f
-                        : (flags.hasFlag(AIFlags.PREFER_RIGHT_BROADSIDE) ? -90f : (rb >= 0f ? 90f : -90f));
-                float emergYaw = Math.abs(MathUtils.getShortestRotation(pref, rb));
-                if (emergYaw > 100f) { activate("URGENT_YAW", ammo, flux, emergYaw, now); return; }
+        float moveDestDist = Float.NaN;
+        float moveDestAngle = Float.NaN;
+        if (flags.hasFlag(AIFlags.MOVEMENT_DEST)) {
+            Object dest = flags.getCustom(AIFlags.MOVEMENT_DEST);
+            if (dest instanceof Vector2f && ship.getLocation() != null) {
+                Vector2f destVec = (Vector2f) dest;
+                moveDestDist = MathUtils.getDistance(ship.getLocation(), destVec);
+                if (moveDestDist > 10f) moveDestAngle = VectorUtils.getAngle(ship.getLocation(), destVec);
             }
+        }
+        boolean hasTransit = !Float.isNaN(moveDestDist) && moveDestDist > ORA_broadsideShipAI.WAYPOINT_TRANSIT_MIN_DIST;
+        boolean hasDest = !Float.isNaN(moveDestDist) && moveDestDist > ORA_broadsideShipAI.WAYPOINT_HOLD_RADIUS;
+        boolean isBroadsider = ship.getVariant() != null && ship.getVariant().hasHullMod("ora_shield");
+        float crossingAngle = isBroadsider ? ORA_broadsideShipAI.getCrossingAngle(engine, ship)
+                : (hasTransit ? moveDestAngle : Float.NaN);
+        boolean isCrossing = !Float.isNaN(crossingAngle);
+
+        ShipAPI effTarget = (target != null && target.isAlive() && !target.isHulk()) ? target : ship.getShipTarget();
+        if (!isCrossing && incoming && !backingOff && effTarget != null && effTarget.isAlive() && !effTarget.isHulk()
+                && (flux > 0.45f || ship.getHullLevel() < 0.78f
+                || (shieldsOff && (flux >= 0.15f || ship.getHullLevel() < 0.88f) && MathUtils.getDistance(ship, effTarget) < 850f))) {
+            float rb = MathUtils.getShortestRotation(ship.getFacing(),
+                    VectorUtils.getAngle(ship.getLocation(), effTarget.getLocation()));
+            float pref = flags.hasFlag(AIFlags.PREFER_LEFT_BROADSIDE) ? 90f
+                    : (flags.hasFlag(AIFlags.PREFER_RIGHT_BROADSIDE) ? -90f : (rb >= 0f ? 90f : -90f));
+            float emergYaw = Math.abs(MathUtils.getShortestRotation(pref, rb));
+            if (emergYaw > 100f) { activate("URGENT_YAW", ammo, flux, emergYaw, now); return; }
         }
 
         // Everything below preserves ammo == 1 reserve and enforces non-emergency cooldown
         if (ammo < reserveMin || now < nextNonEmergAllowedTime) return;
 
-        float moveDestDist = Float.NaN;
-        if (flags.hasFlag(AIFlags.MOVEMENT_DEST)) {
-            Object dest = flags.getCustom(AIFlags.MOVEMENT_DEST);
-            if (dest instanceof Vector2f && ship.getLocation() != null) {
-                moveDestDist = MathUtils.getDistance(ship.getLocation(), (Vector2f) dest);
-            }
-        }
-        boolean hasTransit = !Float.isNaN(moveDestDist) && moveDestDist > ORA_broadsideShipAI.WAYPOINT_TRANSIT_MIN_DIST;
-        boolean hasDest = !Float.isNaN(moveDestDist) && moveDestDist > ORA_broadsideShipAI.WAYPOINT_HOLD_RADIUS;
+        boolean pursuing = flags.hasFlag(AIFlags.PURSUING) || flags.hasFlag(AIFlags.HARASS_MOVE_IN);
+        boolean anchored = !Float.isNaN(moveDestDist) && moveDestDist <= ORA_broadsideShipAI.WAYPOINT_HOLD_RADIUS && !pursuing;
+        boolean heavyThreat = ORA_broadsideShipAI.isUnderHeavyThreat(engine, ship)
+                || ORA_broadsideShipAI.isInCrossfire(engine, ship);
 
-        if (effTarget == null || !effTarget.isAlive() || effTarget.isHulk()) {
-            if (ammo >= maxAmmo && hasTransit && flux < 0.45f) activate("TRANSIT", ammo, flux, 0f, now);
-            return;
+        float sprintAngle = !Float.isNaN(crossingAngle) ? crossingAngle : moveDestAngle;
+        if (Float.isNaN(sprintAngle) && effTarget != null && effTarget.isAlive() && !effTarget.isHulk() && ship.getLocation() != null) {
+            sprintAngle = VectorUtils.getAngle(ship.getLocation(), effTarget.getLocation());
         }
+        float noseErr = !Float.isNaN(sprintAngle)
+                ? Math.abs(MathUtils.getShortestRotation(ship.getFacing(), sprintAngle)) : 0f;
+        boolean noseAligned = !Float.isNaN(sprintAngle) && noseErr <= 45f;
+
+        if (hasTransit && !heavyThreat && !backingOff && flux < 0.45f && ship.getHullLevel() > 0.50f && noseAligned
+                && (ammo >= maxAmmo || (moveDestDist > 1400f && flux < 0.35f))) {
+            activate("TRANSIT", ammo, flux, noseErr, now); return;
+        }
+
+        if (effTarget == null || !effTarget.isAlive() || effTarget.isHulk()) return;
 
         float dist = MathUtils.getDistance(ship, effTarget);
         float gunRange = ORA_broadsideShipAI.getBroadsideGunRange(engine, ship);
@@ -132,21 +153,19 @@ public class ORA_attitudeAI implements ShipSystemAIScript {
                 : (flags.hasFlag(AIFlags.PREFER_RIGHT_BROADSIDE) ? -90f : (relBearing >= 0f ? 90f : -90f));
         float yawErr = Math.abs(MathUtils.getShortestRotation(desiredOffset, relBearing));
 
-        boolean pursuing = flags.hasFlag(AIFlags.PURSUING) || flags.hasFlag(AIFlags.HARASS_MOVE_IN);
-        boolean anchored = !Float.isNaN(moveDestDist) && moveDestDist <= ORA_broadsideShipAI.WAYPOINT_HOLD_RADIUS && !pursuing;
-        boolean heavyThreat = ORA_broadsideShipAI.isUnderHeavyThreat(engine, ship)
-                || ORA_broadsideShipAI.isInCrossfire(engine, ship);
         boolean capVsFrig = ship.isCapital() && effTarget.isFrigate() && !hasTransit;
         boolean cautiousHold = ORA_broadsideShipAI.getCaptainAggression(ship) < -0.2f && !pursuing && !hasDest;
         boolean allowGap = !heavyThreat && !capVsFrig && !cautiousHold
                 && !backingOff && !anchored && ship.getHullLevel() > 0.55f && gunRange > 0f && flux < 0.50f;
 
-        // Gap-closing gated to full rack (>1.35x range) or reserve-safe pursuit (>1.55x range); never ammo==1
-        if (allowGap && ammo >= maxAmmo && dist > gunRange * 1.35f) {
-            activate("CLOSE_GAP", ammo, flux, yawErr, now); return;
-        }
-        if (allowGap && pursuing && dist > gunRange * 1.55f) {
-            activate("LONG_GAP_SPRINT", ammo, flux, yawErr, now); return;
+        // Gap-closing sprints only fire once aligned bow-first along crossing course; never while broadside-locked
+        if (allowGap && (!isBroadsider || isCrossing) && noseAligned) {
+            if (ammo >= maxAmmo && dist > gunRange * 1.28f) {
+                activate("CLOSE_GAP", ammo, flux, noseErr, now); return;
+            }
+            if (pursuing && dist > gunRange * 1.48f) {
+                activate("LONG_GAP_SPRINT", ammo, flux, noseErr, now); return;
+            }
         }
 
         boolean strafeL = engines != null && engines.isStrafingLeft();
@@ -158,6 +177,7 @@ public class ORA_attitudeAI implements ShipSystemAIScript {
             float lat = ship.getVelocity().x * (-(float) FastTrig.sin(rad)) + ship.getVelocity().y * (float) FastTrig.cos(rad);
             alignedLatVel = strafeL ? lat : -lat;
         }
+        boolean allowBroadsideYaw = !isCrossing && !hasTransit && dist <= Math.max(900f, gunRange * 1.15f);
 
         if (collisionDangerDir != null && (backingOff || shieldsOff || flux > 0.55f)) {
             activate("COLLISION", ammo, flux, yawErr, now);
@@ -166,15 +186,15 @@ public class ORA_attitudeAI implements ShipSystemAIScript {
         } else if (isStrafing && incoming && (flux > 0.45f
                 || (shieldsOff && (flux >= 0.15f || ship.getHullLevel() <= 0.85f)) || (dist < 850f && flux > 0.25f))) {
             activate("STRAFE_EVADE", ammo, flux, yawErr, now);
-        } else if (isStrafing && dist < 1500f && alignedLatVel < -Math.max(1f, ship.getMaxSpeed()) * 0.15f) {
+        } else if (!isCrossing && isStrafing && dist < 1500f && alignedLatVel < -Math.max(1f, ship.getMaxSpeed()) * 0.15f) {
             activate("STRAFE_REVERSAL", ammo, flux, yawErr, now);
-        } else if (dist < 1200f && yawErr > 60f) {
+        } else if (allowBroadsideYaw && dist < 1200f && yawErr > 60f) {
             activate("REALIGN_YAW", ammo, flux, yawErr, now);
         } else if (backingOff && flux > 0.58f) {
             activate("PRESSURED_BACKOFF", ammo, flux, yawErr, now);
-        } else if (ammo >= maxAmmo && isStrafing && incoming && dist < 1600f && flux < 0.60f) {
+        } else if (!isCrossing && ammo >= maxAmmo && isStrafing && incoming && dist < 1600f && flux < 0.60f) {
             activate("STRAFE_BURST", ammo, flux, yawErr, now);
-        } else if (ammo >= maxAmmo && dist < 1300f && yawErr > 45f) {
+        } else if (allowBroadsideYaw && ammo >= maxAmmo && dist < 1300f && yawErr > 45f) {
             activate("SNAP_YAW", ammo, flux, yawErr, now);
         }
     }

@@ -11,6 +11,7 @@ import com.fs.starfarer.api.util.Misc;
 import data.shipsystems.scripts.ai.ORA_solidAI;
 import org.lazywizard.lazylib.MathUtils;
 import org.lazywizard.lazylib.VectorUtils;
+import org.lwjgl.util.vector.Vector2f;
 
 /**
  * Zero-allocation broadside tactics + missile fire discipline coordinator attached per ORA ship
@@ -36,11 +37,13 @@ public class ORA_broadsideShipAI {
         ShipAPI primaryTarget, biggestThreat, facingTarget;
         boolean isBroadsider, isCarrier, shieldsOff, inCrossfire, overwhelmed;
         boolean portMostlyEnergy, stbdMostlyEnergy, isAICore;
+        boolean hasTransit, hasDest, crossingActive, crossingViaWaypoint;
         float captainAgg, energyFluxBonusMag, hardFluxDiss, shieldDmgMult = 1f, armorDmgMult = 1f;
         float now, fluxLevel, hardFluxLevel, maxOffensiveRange, effectiveBroadsideRange, desiredEngageRange;
         float portEffectiveRange, stbdEffectiveRange, defensiveRange;
         float maxMissileEngageRange, projectedMissileRange, projectedNonLrmRange;
         float bowHardpointRange, bowHardpointAngle, targetDist, angleToTarget;
+        float moveDestDist = Float.NaN, moveDestAngle = Float.NaN, crossingAngle = Float.NaN;
         float preferEnvelope, facingEnvelope, targetRelBearing, biggestThreatBearing;
         float portAvailablePower, stbdAvailablePower, portExclusivePower, stbdExclusivePower, sharedPower;
         float leftArmor = 1f, rightArmor = 1f;
@@ -94,6 +97,10 @@ public class ORA_broadsideShipAI {
     public static boolean isUnderHeavyThreat(CombatEngineAPI engine, ShipAPI ship) {
         ORA_broadsideShipAI c = getController(engine, ship);
         return c != null && (c.bb.inCrossfire || c.bb.threatRatio >= 1.15f);
+    }
+    public static float getCrossingAngle(CombatEngineAPI engine, ShipAPI ship) {
+        ORA_broadsideShipAI c = getController(engine, ship);
+        return (c != null && c.bb.crossingActive) ? c.bb.crossingAngle : Float.NaN;
     }
 
     static String resolvePersonalityId(ShipAPI ship) {
@@ -156,6 +163,8 @@ public class ORA_broadsideShipAI {
     private void resetTransientState() {
         aiControlActive = false; engagedCommitted = false; breakawayActive = false;
         lockedSide = 0; lockRemaining = 0f; flipShieldUntil = 0f; breakawayUntil = 0f;
+        bb.crossingActive = false; bb.crossingViaWaypoint = false; bb.crossingAngle = Float.NaN;
+        bb.hasTransit = false; bb.hasDest = false; bb.moveDestDist = Float.NaN; bb.moveDestAngle = Float.NaN;
         maneuver.resetTransientState();
         if (missileDiscipline != null) missileDiscipline.restoreAutoToggledGroups();
         bb.primaryTarget = null; bb.biggestThreat = null; bb.facingTarget = null;
@@ -181,22 +190,33 @@ public class ORA_broadsideShipAI {
             refreshBlackboard(engine, ai, flags, isBroadsider);
             if (isBroadsider) evaluateTactics(bb, recovering);
             else if (bb.bowHardpointRange > 0f) { ensureAIConfig(ai, false); applyBowHardpointFlags(bb, recovering); }
-        } else if (isBroadsider && lockedSide != 0 && !recovering) {
-            ShipAPI fTgt = isLiveShip(bb.facingTarget) ? bb.facingTarget : bb.primaryTarget;
-            float fAng = (fTgt != null) ? VectorUtils.getAngle(ship.getLocation(), fTgt.getLocation()) : bb.angleToTarget;
-            float fDist = (fTgt != null) ? MathUtils.getDistance(ship, fTgt) : bb.targetDist;
-            ORA_broadsideManeuver.applyBroadsideFlags(flags, lockedSide, fTgt, fDist, bb.preferEnvelope, bb.facingEnvelope, fAng);
-            if (now < flipShieldUntil && bb.fluxLevel < getKeepShieldsCutoff(bb) && !flags.hasFlag(AIFlags.SAFE_VENT)) {
-                flags.setFlag(AIFlags.KEEP_SHIELDS_ON, 0.35f);
+        } else if (isBroadsider && !recovering) {
+            if (bb.crossingActive && !breakawayActive) {
+                refreshLiveMoveDest(flags, bb);
+                bb.crossingAngle = resolveLiveCrossingAngle(bb);
+                ORA_broadsideManeuver.applyCrossingFlags(flags, bb.crossingAngle);
+            } else if (lockedSide != 0) {
+                ShipAPI fTgt = isLiveShip(bb.facingTarget) ? bb.facingTarget : bb.primaryTarget;
+                float fAng = (fTgt != null) ? VectorUtils.getAngle(ship.getLocation(), fTgt.getLocation()) : bb.angleToTarget;
+                float fDist = (fTgt != null) ? MathUtils.getDistance(ship, fTgt) : bb.targetDist;
+                ORA_broadsideManeuver.applyBroadsideFlags(flags, lockedSide, fTgt, fDist, bb.preferEnvelope, bb.facingEnvelope, fAng);
+                if (now < flipShieldUntil && bb.fluxLevel < getKeepShieldsCutoff(bb) && !flags.hasFlag(AIFlags.SAFE_VENT)) {
+                    flags.setFlag(AIFlags.KEEP_SHIELDS_ON, 0.35f);
+                }
             }
         } else if (!isBroadsider && bb.bowHardpointRange > 0f) {
             applyBowHardpointFlags(bb, recovering);
         }
 
-        if (isBroadsider && lockedSide != 0 && !recovering && !breakawayActive) {
-            ShipAPI steerTarget = isLiveShip(bb.facingTarget) ? bb.facingTarget : bb.primaryTarget;
-            if (maneuver.applySoftBroadsideHeadingNudge(engine, flags, now, lockedSide, steerTarget, bb.facingEnvelope, bb.isCarrier)) {
-                telemetry.recordNudgeFrame();
+        if (isBroadsider && !recovering && !breakawayActive) {
+            if (bb.crossingActive && !Float.isNaN(bb.crossingAngle)) {
+                float stopDist = resolveCrossingStopDist(bb);
+                maneuver.applyCrossingSteering(engine, flags, now, bb.crossingAngle, bb.primaryTarget, bb.fluxLevel, stopDist);
+            } else if (lockedSide != 0) {
+                ShipAPI steerTarget = isLiveShip(bb.facingTarget) ? bb.facingTarget : bb.primaryTarget;
+                if (maneuver.applySoftBroadsideHeadingNudge(engine, flags, now, lockedSide, steerTarget, bb.facingEnvelope, bb.isCarrier)) {
+                    telemetry.recordNudgeFrame();
+                }
             }
         }
         if (missileDiscipline != null) missileDiscipline.enforce(engine, now, overloadedOrVenting, bb.primaryTarget, telemetry);
@@ -217,6 +237,52 @@ public class ORA_broadsideShipAI {
             cfg.alwaysStrafeOffensively = true;
         }
         if (isBroadsider) cfg.turnToFaceWithUndamagedArmor = false;
+    }
+
+    private void syncStrafeConfig(Blackboard b) {
+        if (b == null || b.ai == null || !b.isBroadsider) return;
+        ShipAIConfig cfg = b.ai.getConfig();
+        if (cfg == null) return;
+        cfg.alwaysStrafeOffensively = !b.isCarrier && !b.crossingActive && b.captainAgg >= 0f;
+    }
+
+    private void refreshLiveMoveDest(ShipwideAIFlags flags, Blackboard b) {
+        b.moveDestDist = Float.NaN;
+        b.moveDestAngle = Float.NaN;
+        b.hasTransit = false;
+        b.hasDest = false;
+        if (flags != null && flags.hasFlag(AIFlags.MOVEMENT_DEST) && ship.getLocation() != null) {
+            Object dest = flags.getCustom(AIFlags.MOVEMENT_DEST);
+            if (dest instanceof Vector2f) {
+                Vector2f destVec = (Vector2f) dest;
+                b.moveDestDist = MathUtils.getDistance(ship.getLocation(), destVec);
+                if (b.moveDestDist > 10f) b.moveDestAngle = VectorUtils.getAngle(ship.getLocation(), destVec);
+                b.hasTransit = b.moveDestDist > WAYPOINT_TRANSIT_MIN_DIST;
+                b.hasDest = b.moveDestDist > WAYPOINT_HOLD_RADIUS;
+            }
+        }
+    }
+
+    private float resolveLiveCrossingAngle(Blackboard b) {
+        if (b.crossingViaWaypoint || (b.hasDest && !Float.isNaN(b.moveDestAngle))) {
+            if (!Float.isNaN(b.moveDestAngle)) return b.moveDestAngle;
+        }
+        if (isLiveShip(b.primaryTarget) && ship.getLocation() != null) {
+            return VectorUtils.getAngle(ship.getLocation(), b.primaryTarget.getLocation());
+        }
+        return !Float.isNaN(b.moveDestAngle) ? b.moveDestAngle : Float.NaN;
+    }
+
+    private float resolveCrossingStopDist(Blackboard b) {
+        if (b.crossingViaWaypoint || (b.hasDest && !Float.isNaN(b.moveDestDist))) {
+            return b.moveDestDist;
+        }
+        if (isLiveShip(b.primaryTarget)) {
+            float desired = b.desiredEngageRange;
+            float enterRange = (desired > 0f) ? (desired * 1.28f) : (b.maxOffensiveRange * 1.05f);
+            return Math.max(0f, MathUtils.getDistance(ship, b.primaryTarget) - enterRange);
+        }
+        return Float.NaN;
     }
 
     private void applyBowHardpointFlags(Blackboard b, boolean recovering) {
@@ -243,6 +309,7 @@ public class ORA_broadsideShipAI {
         bb.maxMissileEngageRange = (missileDiscipline != null) ? missileDiscipline.getMaxCachedMissileRange(true) : 0f;
         bb.captainAgg = getCaptainAggression(ship);
         bb.isAICore = isAICoreCaptain(ship);
+        refreshLiveMoveDest(flags, bb);
         maneuver.refreshStatsAndTarget(bb, engine);
         maneuver.refreshFlankArmor(bb);
         if (isBroadsider) {
@@ -254,8 +321,11 @@ public class ORA_broadsideShipAI {
         maneuver.scanCrossfireThreats(bb, flags);
     }
 
-    // Flat priority evaluation: YIELD -> BREAKAWAY -> SYS_ACTIVE -> SURVIVAL_OR_CD -> CARRIER -> APPROACH_OR_ENGAGE
+    // Flat priority evaluation: YIELD -> BREAKAWAY -> SYS_ACTIVE -> SURVIVAL_OR_CD -> CARRIER -> CROSSING / APPROACH_OR_ENGAGE
     private void evaluateTactics(Blackboard b, boolean recovering) {
+        b.crossingActive = false;
+        b.crossingViaWaypoint = false;
+        b.crossingAngle = Float.NaN;
         if (recovering) {
             if (breakawayActive) telemetry.logBreakawayEnd(b.engine, "recovering", 0f, false, b.fluxLevel, ship.getHullLevel());
             telemetry.setActiveBranch("YIELD");
@@ -263,16 +333,18 @@ public class ORA_broadsideShipAI {
             breakawayActive = false; breakawayUntil = 0f; flipShieldUntil = 0f;
             maneuver.resetNudge(); ship.removeCustomData(FLANK_FLIP_KEY);
             ORA_broadsideManeuver.clearManeuverOverrides(b.flags);
+            syncStrafeConfig(b);
             return;
         }
-        if (b.overwhelmed || (breakawayActive && b.now < breakawayUntil && b.threatRatio >= 0.90f)) { runBreakaway(b); return; }
+        if (b.overwhelmed || (breakawayActive && b.now < breakawayUntil && b.threatRatio >= 0.90f)) { runBreakaway(b); syncStrafeConfig(b); return; }
         if (breakawayActive) {
             telemetry.logBreakawayEnd(b.engine, null, b.totalThreat, true, b.fluxLevel, ship.getHullLevel());
             lockRemaining = Math.max(lockRemaining, 1.5f); breakawayActive = false; breakawayUntil = 0f;
         }
-        if (tryActiveSystemCommit(b) || trySurvivalOrCooldown(b)) return;
-        if (b.isCarrier) { runCarrierStandoff(b); return; }
+        if (tryActiveSystemCommit(b) || trySurvivalOrCooldown(b)) { syncStrafeConfig(b); return; }
+        if (b.isCarrier) { runCarrierStandoff(b); syncStrafeConfig(b); return; }
         runApproachOrEngage(b);
+        syncStrafeConfig(b);
     }
 
     private void runBreakaway(Blackboard b) {
@@ -403,9 +475,29 @@ public class ORA_broadsideShipAI {
     private void runApproachOrEngage(Blackboard b) {
         boolean hasWeapons = b.portAvailablePower > 0.1f || b.stbdAvailablePower > 0.1f;
         float desired = b.desiredEngageRange;
-        float enterRange = (desired > 0f) ? (desired * 1.32f) : (b.maxOffensiveRange * 1.10f);
-        float exitRange = (desired > 0f) ? (desired * 1.55f) : (b.maxOffensiveRange * 1.30f);
-        float preferRange = (desired > 0f) ? (desired * 1.45f) : (b.maxOffensiveRange * 1.25f);
+        float enterRange = (desired > 0f) ? (desired * 1.28f) : (b.maxOffensiveRange * 1.05f);
+        float exitRange = (desired > 0f) ? (desired * 1.45f) : (b.maxOffensiveRange * 1.25f);
+
+        float minArmor = Math.min(b.leftArmor, b.rightArmor);
+        boolean waypointPressure = b.inCrossfire || b.threatRatio >= 1.15f
+                || b.flags.hasFlag(AIFlags.IN_CRITICAL_DPS_DANGER)
+                || b.fluxLevel >= 0.55f || b.hardFluxLevel >= 0.35f || minArmor < 0.55f;
+        float waypointBreakDist = Math.max(800f, (desired > 0f ? desired : b.maxOffensiveRange) * 0.85f);
+        boolean waypointTransit = b.hasTransit && !Float.isNaN(b.moveDestAngle)
+                && !waypointPressure && (b.primaryTarget == null || b.targetDist > waypointBreakDist);
+
+        if (waypointTransit) {
+            telemetry.setActiveBranch("CROSSING");
+            lockedSide = 0; engagedCommitted = false; flipShieldUntil = 0f;
+            maneuver.resetNudge(); ship.removeCustomData(FLANK_FLIP_KEY);
+            b.crossingActive = true;
+            b.crossingViaWaypoint = true;
+            b.crossingAngle = b.moveDestAngle;
+            b.flags.unsetFlag(AIFlags.PURSUING);
+            b.flags.unsetFlag(AIFlags.HARASS_MOVE_IN);
+            ORA_broadsideManeuver.applyCrossingFlags(b.flags, b.crossingAngle);
+            return;
+        }
 
         if (b.primaryTarget == null || !hasWeapons || enterRange <= 0f) {
             telemetry.setActiveBranch("APPROACH");
@@ -415,7 +507,7 @@ public class ORA_broadsideShipAI {
             return;
         }
 
-        // Hysteresis: enter ENGAGE <= 1.32x desired (or 1.10x maxOff), stay until > 1.55x desired
+        // Hysteresis: enter ENGAGE <= 1.28x desired (or 1.05x maxOff), stay until > 1.45x desired
         if (!engagedCommitted && b.targetDist <= enterRange) engagedCommitted = true;
         else if (engagedCommitted && b.targetDist > exitRange) engagedCommitted = false;
 
@@ -423,9 +515,19 @@ public class ORA_broadsideShipAI {
             telemetry.setActiveBranch("APPROACH");
             lockedSide = 0; flipShieldUntil = 0f;
             maneuver.resetNudge(); ship.removeCustomData(FLANK_FLIP_KEY);
-            b.flags.unsetFlag(AIFlags.BACK_OFF_MIN_RANGE);
-            b.flags.unsetFlag(AIFlags.BACK_OFF_MAX_RANGE);
-            setBroadsidePosture(b, b.desiredSide, b.primaryTarget, b.targetDist, preferRange, 0f, b.angleToTarget);
+            boolean capVsFrig = ship.isCapital() && b.primaryTarget.isFrigate() && !b.hasDest;
+            boolean cautiousHold = b.captainAgg < -0.2f && !b.hasDest;
+            boolean hasAttitudeSys = ship.getSystem() != null && "ora_attitude".equals(ship.getSystem().getId());
+            if ((!capVsFrig && !cautiousHold) || hasAttitudeSys || b.hasDest) {
+                b.crossingActive = true;
+                b.crossingViaWaypoint = b.hasDest && !Float.isNaN(b.moveDestAngle);
+                b.crossingAngle = resolveLiveCrossingAngle(b);
+                ORA_broadsideManeuver.applyCrossingFlags(b.flags, b.crossingAngle);
+            } else {
+                b.flags.unsetFlag(AIFlags.BACK_OFF_MIN_RANGE);
+                b.flags.unsetFlag(AIFlags.BACK_OFF_MAX_RANGE);
+                ORA_broadsideManeuver.clearManeuverOverrides(b.flags);
+            }
             applyClosingCoach(b);
             return;
         }
@@ -440,7 +542,7 @@ public class ORA_broadsideShipAI {
             updateLockWithFlipCheck(b, HYSTERESIS_SECONDS, false);
         }
 
-        float liveExit = (b.desiredEngageRange > 0f) ? (b.desiredEngageRange * 1.55f) : exitRange;
+        float liveExit = (b.desiredEngageRange > 0f) ? (b.desiredEngageRange * 1.45f) : exitRange;
         setBroadsidePosture(b, lockedSide, b.primaryTarget, b.targetDist, liveExit, liveExit, b.angleToTarget);
         applyClosingCoach(b);
         if (ship.isCapital() && b.primaryTarget.isFrigate() && b.targetDist > b.effectiveBroadsideRange * 0.85f) {
@@ -449,7 +551,7 @@ public class ORA_broadsideShipAI {
     }
 
     private void applyClosingCoach(Blackboard b) {
-        if (b.isCarrier || b.primaryTarget == null || b.effectiveBroadsideRange <= 0f || b.desiredEngageRange <= 0f) return;
+        if (b.isCarrier || b.hasTransit || b.primaryTarget == null || b.effectiveBroadsideRange <= 0f || b.desiredEngageRange <= 0f) return;
         if ((ship.isCapital() && b.primaryTarget.isFrigate()) || b.inCrossfire || b.overwhelmed
                 || breakawayActive || b.threatRatio >= 1.10f) return;
         if (b.flags.hasFlag(AIFlags.BACK_OFF) || b.flags.hasFlag(AIFlags.BACKING_OFF)
