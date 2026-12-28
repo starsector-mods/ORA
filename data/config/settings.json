@@ -29,7 +29,8 @@
         },
 
         "terrain": {
-            "ora_nebula": "graphics/terrain/dust_cloud00_sheet.png"
+            "ora_nebula": "graphics/terrain/dust_cloud00_sheet.png",
+            "ora_nebula_map": "graphics/terrain/dust_cloud01_sheet.png"
         },
 
         "illustrations": {
