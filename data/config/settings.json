@@ -1,11 +1,20 @@
 {
     "plugins": {},
 
+    "ruleCommandPackages": [
+        "data.scripts.campaign.rulecmd"
+    ],
+
     "designTypeColors": {
         "Outer Rim Alliance": [75, 50, 225, 255]
     },
 
     "graphics": {
+        "intel": {
+            "ora_internal": "graphics/ORA/icons/intel/ora_internal.png",
+            "ora_external": "graphics/ORA/icons/intel/ora_external.png"
+        },
+
         "misc": {
             "ora_ringsD": "graphics/planets/US_rings_special2.png",
             "ora_ringsR": "graphics/planets/US_rings_special3.png",

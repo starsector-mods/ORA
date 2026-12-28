@@ -226,6 +226,9 @@ public class ORA_ClinicBarEvent extends BaseBarEventWithPerson {
                 break;
             }
             case PROBE_IMPLANTS: {
+                if (Global.getSector() != null) {
+                    Global.getSector().getPlayerMemoryWithoutUpdate().set("$ora_heard_maal_rumors", true);
+                }
                 text.addPara("The technician pauses, eyes flicking toward the bar's security chime before "
                         + "returning to the matte-grey wafers on the table. \"Officially? Anti-trauma and "
                         + "spatial-orientation aids—adapted straight from the Third Assembly's old Haven Fleet "

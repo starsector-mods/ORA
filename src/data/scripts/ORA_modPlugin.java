@@ -26,8 +26,10 @@ import data.scripts.ai.ORA_invocationAI;
 import data.scripts.ai.ORA_missileAutofireAI;
 import data.scripts.ai.ORA_missileDiscipline;
 import data.scripts.ai.ORA_prayerAI;
+import data.scripts.campaign.ORA_People;
 import data.scripts.campaign.bar.ORA_ArchivistBarEvent;
 import data.scripts.campaign.bar.ORA_ClinicBarEvent;
+import data.scripts.campaign.crisis.ORA_CrisisSetupListener;
 import data.scripts.util.ORA_PaintjobUtil;
 import data.scripts.world.ORA_gen;
 import java.util.Set;
@@ -110,9 +112,22 @@ public class ORA_modPlugin extends BaseModPlugin {
             }
         }
 
-        // Immediate check + transient daily script for progression paintjob unlocks
-        boolean allUnlocked = checkAndUnlockProgressionPaintjobs();
-        if (!allUnlocked && !sector.hasTransientScript(ORA_PaintjobUnlockScript.class)) {
+        // Idempotently register named ORA VIP contacts and backfill custom lore market conditions
+        ORA_People.ensurePeopleCreated();
+        ORA_People.ensureMarketConditionsAttached();
+
+        // Register transient Colony Crisis setup listener and attach to existing intel if already active
+        if (sector.getListenerManager() != null
+                && !sector.getListenerManager().hasListenerOfClass(ORA_CrisisSetupListener.class)) {
+            sector.getListenerManager().addListener(new ORA_CrisisSetupListener(), true);
+        }
+        ORA_CrisisSetupListener.attachToExistingIntelIfNeeded();
+
+        // Immediate check + transient daily script for progression paintjobs & bounty-to-contact handshakes
+        boolean allPaintjobsUnlocked = checkAndUnlockProgressionPaintjobs();
+        boolean bountyHandshakeDone = ORA_People.checkBountyContactHandshakes();
+        if ((!allPaintjobsUnlocked || !bountyHandshakeDone)
+                && !sector.hasTransientScript(ORA_PaintjobUnlockScript.class)) {
             sector.addTransientScript(new ORA_PaintjobUnlockScript());
         }
     }
@@ -162,6 +177,9 @@ public class ORA_modPlugin extends BaseModPlugin {
                 person.getStats().setSkillLevel(Skills.INDUSTRIAL_PLANNING, 1);
             }
         }
+
+        ORA_People.ensurePeopleCreated();
+        ORA_People.ensureMarketConditionsAttached();
     }
 
     /**
@@ -239,7 +257,9 @@ public class ORA_modPlugin extends BaseModPlugin {
                 return;
             }
             daysElapsed -= 1.0f;
-            if (checkAndUnlockProgressionPaintjobs()) {
+            boolean allPaintjobsUnlocked = checkAndUnlockProgressionPaintjobs();
+            boolean bountyHandshakeDone = ORA_People.checkBountyContactHandshakes();
+            if (allPaintjobsUnlocked && bountyHandshakeDone) {
                 done = true;
             }
         }

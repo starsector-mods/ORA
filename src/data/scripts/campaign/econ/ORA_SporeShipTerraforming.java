@@ -1,0 +1,69 @@
+package data.scripts.campaign.econ;
+
+import com.fs.starfarer.api.campaign.econ.MarketAPI;
+import com.fs.starfarer.api.impl.campaign.econ.BaseMarketConditionPlugin;
+import com.fs.starfarer.api.impl.campaign.ids.Conditions;
+import com.fs.starfarer.api.ui.TooltipMakerAPI;
+import com.fs.starfarer.api.util.Misc;
+
+/**
+ * Custom lore market condition for Marble (Malachite):
+ * Under Outer Rim Alliance control, the orbital Spore-ship actively scrubs Marble's
+ * acid-moss pollution, boosts stability, and feeds orbital logistics into the starport.
+ * If another faction holds Marble, only passive residual bio-scrubbing remains active.
+ */
+public class ORA_SporeShipTerraforming extends BaseMarketConditionPlugin {
+
+    public static final String CONDITION_ID = "ora_sporeship_terraforming";
+    private static final String ORA_FACTION_ID = "ORA";
+    private static final float STABILITY_BONUS = 1f;
+    private static final float ACCESSIBILITY_BONUS = 0.10f;
+    private static final float DORMANT_HAZARD_REDUCTION = -0.10f;
+
+    @Override
+    public void apply(String id) {
+        if (market == null) {
+            return;
+        }
+        if (isAllianceControlled(market)) {
+            market.suppressCondition(Conditions.POLLUTION);
+            market.getStability().modifyFlat(id, STABILITY_BONUS, "Spore-ship reconstruction support");
+            market.getAccessibilityMod().modifyFlat(id, ACCESSIBILITY_BONUS, "Spore-ship orbital logistics");
+        } else {
+            market.getHazard().modifyFlat(id, DORMANT_HAZARD_REDUCTION, "Residual Spore-ship bio-scrubbers");
+        }
+    }
+
+    @Override
+    public void unapply(String id) {
+        if (market == null) {
+            return;
+        }
+        market.unsuppressCondition(Conditions.POLLUTION);
+        market.getStability().unmodifyFlat(id);
+        market.getAccessibilityMod().unmodifyFlat(id);
+        market.getHazard().unmodifyFlat(id);
+    }
+
+    @Override
+    protected void createTooltipAfterDescription(TooltipMakerAPI tooltip, boolean expanded) {
+        float opad = 10f;
+        if (market != null && isAllianceControlled(market)) {
+            tooltip.addPara("Under active Outer Rim Alliance oversight, the Spore-ship counters the effects of %s, "
+                    + "increases stability by %s, and improves colony accessibility by %s.",
+                    opad, Misc.getHighlightColor(),
+                    "Pollution",
+                    "+" + (int) STABILITY_BONUS,
+                    "+" + Math.round(ACCESSIBILITY_BONUS * 100f) + "%");
+        } else {
+            tooltip.addPara("Without Outer Rim Alliance Directorate authorization, the Spore-ship's primary "
+                    + "atmospheric scrubbers remain locked. Passive bio-filters still reduce hazard rating by %s.",
+                    opad, Misc.getHighlightColor(),
+                    Math.round(DORMANT_HAZARD_REDUCTION * 100f) + "%");
+        }
+    }
+
+    private static boolean isAllianceControlled(MarketAPI market) {
+        return market != null && ORA_FACTION_ID.equals(market.getFactionId());
+    }
+}

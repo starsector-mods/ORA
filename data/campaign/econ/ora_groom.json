@@ -11,7 +11,8 @@
                 "ore_sparse",
                 "rare_ore_sparse",
                 "high_gravity",
-                "population_3"
+                "population_3",
+                "ora_reconstruction_evacuation"
             ],
             "industries": [
                 "population",

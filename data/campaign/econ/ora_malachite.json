@@ -13,7 +13,8 @@
                 "organics_common",
                 "thin_atmosphere",
                 "pollution",
-                "extreme_weather"
+                "extreme_weather",
+                "ora_sporeship_terraforming"
             ],
             "industries": [
                 "population",
