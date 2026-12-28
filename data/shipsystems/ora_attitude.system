@@ -12,7 +12,7 @@
 	
 	"flameoutOnImpactChance":0,
 
-	"clampTurnRateAfter":false,
+	"clampTurnRateAfter":true,
 	"clampMaxSpeedAfter":false,
 
 	"useSound":"system_maneuvering_jets",

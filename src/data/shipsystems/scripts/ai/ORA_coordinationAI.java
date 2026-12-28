@@ -1,77 +1,73 @@
 package data.shipsystems.scripts.ai;
 
 import com.fs.starfarer.api.combat.CombatEngineAPI;
-import com.fs.starfarer.api.combat.FogOfWarAPI;
+import com.fs.starfarer.api.combat.FighterWingAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipSystemAIScript;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
-import com.fs.starfarer.api.combat.ShipSystemAPI.SystemState;
 import com.fs.starfarer.api.combat.ShipwideAIFlags;
+import com.fs.starfarer.api.combat.ShipwideAIFlags.AIFlags;
+import com.fs.starfarer.api.loading.FighterWingSpecAPI;
+import com.fs.starfarer.api.loading.WingRole;
 import com.fs.starfarer.api.util.IntervalUtil;
+import data.scripts.ai.ORA_combatAIUtil;
 import data.shipsystems.scripts.ORA_coordinationStats;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.lazywizard.lazylib.combat.AIUtils;
 import org.lwjgl.util.vector.Vector2f;
 
 /**
  * Custom AI for ORA Coordinated Engagement (ora_coordination on ora_discernment,
  * ora_felicity, and ora_communion).
- * ORA_coordinationStats projects a hull-size-scaled fleet aura (900/1200/1500su,
- * tiers 1/2/3 granting weapon damage, damage reduction, speed, flux dissipation,
- * and halting CR decay/malfunctions).
  * Staggers across sibling carriers of equal or higher tier using both State.IN
- * charge-up checks and same-frame activation reservations, allows higher-tier
- * carriers to upgrade lower-tier auras, scores friendly fighters for solo carriers,
- * and avoids wasting the 43s cooldown before allies are actively engaged.
+ * charge-up checks and same-frame activation reservations, tracks lower-tier
+ * charging/reserved sibling carriers as pending tier so higher-tier carriers apply
+ * upgradeMult instead of double-firing, weights fighters by role, and avoids wasting
+ * the 43s cooldown before allies are actively engaged.
  */
 public class ORA_coordinationAI implements ShipSystemAIScript {
 
     private static final String RESERVATIONS_KEY = "ORA_coordination_ai_reservations";
     private static final float RESERVE_DURATION = 1.5f;
     private static final float COMBAT_PROXIMITY = 2600f;
-    private static final float ALLY_ENGAGE_RANGE = 2000f;
-    private static final float FIGHTER_ENGAGE_RANGE = 1600f;
-    private static final float FIGHTER_WEIGHT = 0.25f;
+    private static final float ALLY_ENGAGE_RANGE = 1350f;
+    private static final float FIGHTER_ENGAGE_RANGE = 1100f;
+    private static final float BOMBER_WEIGHT = 0.45f;
+    private static final float FIGHTER_WEIGHT = 0.28f;
+    private static final float INTERCEPTOR_WEIGHT = 0.18f;
 
     private CombatEngineAPI engine;
     private ShipAPI ship;
     private ShipSystemAPI system;
+    private ShipwideAIFlags flags;
     private final IntervalUtil timer = new IntervalUtil(0.40f, 0.70f);
     private final ArrayList<ShipAPI> visibleEnemies = new ArrayList<>(32);
+    private final ArrayList<ShipAPI> pendingLowerCarriers = new ArrayList<>(4);
 
     @Override
     public void init(ShipAPI ship, ShipSystemAPI system, ShipwideAIFlags flags, CombatEngineAPI engine) {
         this.ship = ship;
         this.system = system;
+        this.flags = flags;
         this.engine = engine;
     }
 
     @Override
     public void advance(float amount, Vector2f missileDangerDir, Vector2f collisionDangerDir, ShipAPI target) {
-        if (engine == null || engine.isPaused() || ship == null || system == null) {
-            return;
-        }
-        if (!ship.isAlive() || ship.isHulk() || ship.isRetreating() || system.isActive()) {
-            return;
-        }
+        if (engine == null || engine.isPaused() || ship == null || system == null) return;
+        if (!ORA_combatAIUtil.isLiveShip(ship) || ship.isRetreating() || system.isActive()) return;
 
         timer.advance(amount);
-        if (!timer.intervalElapsed()) {
-            return;
-        }
-        if (system.getState() != SystemState.IDLE
-                || system.isOutOfAmmo() || system.getAmmo() <= 0 || !system.canBeActivated()
-                || ship.isShipSystemDisabled() || ship.controlsLocked()
-                || (ship.getTravelDrive() != null && ship.getTravelDrive().isActive())
-                || !AIUtils.canUseSystemThisFrame(ship)) {
-            return;
-        }
-        if (ship.getFluxTracker() != null && ship.getFluxTracker().isOverloadedOrVenting()) {
-            return;
-        }
+        if (!timer.intervalElapsed()) return;
+        if (!ORA_combatAIUtil.canActivateSystem(ship, system, false)) return;
+        if (ORA_combatAIUtil.isOverloadedOrVenting(ship)) return;
+        if (ship.getHullLevel() < 0.20f && flags != null
+                && (flags.hasFlag(AIFlags.RUN_QUICKLY) || flags.hasFlag(AIFlags.BACKING_OFF))) return;
+
+        Vector2f shipLoc = ship.getLocation();
+        if (shipLoc == null) return;
 
         float now = engine.getTotalElapsedTime(false);
         int myTier = ORA_coordinationStats.getTierForShip(ship);
@@ -80,123 +76,76 @@ public class ORA_coordinationAI implements ShipSystemAIScript {
 
         List<ShipAPI> ships = engine.getShips();
         int shipOwner = ship.getOwner();
-        Vector2f shipLoc = ship.getLocation();
-        float shipRadius = ship.getCollisionRadius();
+        Map<String, Float> reservations = getReservationsMap(engine, false);
 
-        // Pass 1: gather visible enemies and check whether the carrier itself is in combat proximity
+        // Pass 1: gather visible enemies, detect sibling carrier charge-up/reservations, and check carrier combat proximity
         visibleEnemies.clear();
-        boolean carrierInCombat = (target != null && target.isAlive() && !target.isHulk()
-                && target.getOwner() != shipOwner && isWithinRange(ship, target, COMBAT_PROXIMITY))
-                || (ship.getShipTarget() != null && ship.getShipTarget().isAlive() && !ship.getShipTarget().isHulk()
-                && ship.getShipTarget().getOwner() != shipOwner
-                && isWithinRange(ship, ship.getShipTarget(), COMBAT_PROXIMITY));
+        pendingLowerCarriers.clear();
+        boolean carrierInCombat = isEngagedEnemyTarget(target, shipOwner)
+                || isEngagedEnemyTarget(ship.getShipTarget(), shipOwner);
 
         for (int i = 0, size = ships.size(); i < size; i++) {
             ShipAPI s = ships.get(i);
-            if (s == null || s.getOwner() == shipOwner || !s.isAlive() || s.isHulk() || s.isShuttlePod()) {
+            if (s == null || s == ship || !s.isAlive() || s.isHulk() || s.isShuttlePod() || s.getLocation() == null) {
                 continue;
             }
-            if (!isVisibleToSide(engine, s, shipOwner)) {
-                continue;
-            }
-            visibleEnemies.add(s);
-            if (!carrierInCombat && !s.isFighter()) {
-                float maxDist = COMBAT_PROXIMITY + shipRadius + s.getCollisionRadius();
-                Vector2f sLoc = s.getLocation();
-                float dx = sLoc.x - shipLoc.x;
-                if (dx <= maxDist && dx >= -maxDist) {
-                    float dy = sLoc.y - shipLoc.y;
-                    if (dy <= maxDist && dy >= -maxDist && dx * dx + dy * dy <= maxDist * maxDist) {
-                        carrierInCombat = true;
+            if (s.getOwner() == shipOwner) {
+                if (!s.isFighter() && !s.isDrone() && isSiblingCoordinating(s, reservations, now)) {
+                    int otherTier = ORA_coordinationStats.getTierForShip(s);
+                    if (otherTier >= myTier) {
+                        if (ORA_combatAIUtil.isWithinRange(ship, s, auraRange + ORA_coordinationStats.getRangeForShip(s) * 0.5f)) {
+                            return;
+                        }
+                    } else {
+                        pendingLowerCarriers.add(s);
                     }
                 }
+                continue;
+            }
+            if (s.getOwner() == 100 || !ORA_combatAIUtil.isVisibleToSide(engine, s, shipOwner)) continue;
+            visibleEnemies.add(s);
+            if (!carrierInCombat && !s.isFighter() && ORA_combatAIUtil.isWithinRange(ship, s, COMBAT_PROXIMITY)) {
+                carrierInCombat = true;
             }
         }
 
-        Map<String, Float> reservations = getReservationsMap(engine, false);
+        // Pass 2: score engaged allies + role-weighted fighters inside aura range
         float totalBenefitScore = 0f;
-
-        // Pass 2: check equal/higher-tier sibling carrier overlap & score engaged allies + fighters
         for (int i = 0, size = ships.size(); i < size; i++) {
             ShipAPI s = ships.get(i);
             if (s == null || s == ship || s.getOwner() != shipOwner
-                    || !s.isAlive() || s.isHulk() || s.isShuttlePod() || s.isDrone()) {
+                    || !s.isAlive() || s.isHulk() || s.isShuttlePod() || s.isDrone()
+                    || s.getLocation() == null) {
                 continue;
             }
-
-            // Prevent same-frame and State.IN double-fire race across overlapping equal/higher-tier sibling carriers
-            if (!s.isFighter()) {
-                ShipSystemAPI otherSys = s.getSystem();
-                if (otherSys != null && "ora_coordination".equals(otherSys.getId())
-                        && ORA_coordinationStats.getTierForShip(s) >= myTier) {
-                    boolean otherCharging = otherSys.isChargeup();
-                    boolean otherReserved = false;
-                    if (!otherCharging && reservations != null) {
-                        Float reservedUntil = reservations.get(s.getId());
-                        if (reservedUntil != null && now <= reservedUntil) {
-                            otherReserved = true;
-                        }
-                    }
-                    if (otherCharging || otherReserved) {
-                        float overlapDist = auraRange + ORA_coordinationStats.getRangeForShip(s) * 0.5f
-                                + shipRadius + s.getCollisionRadius();
-                        Vector2f sLoc = s.getLocation();
-                        float dx = sLoc.x - shipLoc.x;
-                        float dy = sLoc.y - shipLoc.y;
-                        if (dx * dx + dy * dy <= overlapDist * overlapDist) {
-                            return;
-                        }
-                    }
-                }
-            }
-
-            // Only skip allies already covered by an equal or higher tier aura (allows tier upgrades)
             int activeTier = ORA_coordinationStats.getActiveTier(engine, s);
-            if (activeTier >= myTier) {
-                continue;
-            }
+            if (activeTier >= myTier || !ORA_combatAIUtil.isWithinRange(ship, s, auraRange)) continue;
 
-            float maxDist = auraRange + shipRadius + s.getCollisionRadius();
-            Vector2f sLoc = s.getLocation();
-            float dx = sLoc.x - shipLoc.x;
-            if (dx > maxDist || dx < -maxDist) continue;
-            float dy = sLoc.y - shipLoc.y;
-            if (dy > maxDist || dy < -maxDist) continue;
-            if (dx * dx + dy * dy > maxDist * maxDist) {
-                continue;
-            }
-
-            float upgradeMult = (activeTier > 0) ? 0.65f : 1.0f;
+            int effectiveTier = resolveEffectiveTier(s, activeTier);
+            float upgradeMult = (effectiveTier > 0) ? 0.65f : 1.0f;
 
             if (s.isFighter()) {
-                boolean fighterEngaged = carrierInCombat
-                        || hasAliveTarget(s, FIGHTER_ENGAGE_RANGE)
-                        || hasEnemyNear(s, FIGHTER_ENGAGE_RANGE);
-                if (fighterEngaged) {
-                    totalBenefitScore += FIGHTER_WEIGHT * upgradeMult;
-                }
+                boolean fighterEngaged = hasAliveTarget(s, FIGHTER_ENGAGE_RANGE)
+                        || hasEnemyNear(s, FIGHTER_ENGAGE_RANGE)
+                        || s.getSinceLastDamageTaken() < 2.5f;
+                if (fighterEngaged) totalBenefitScore += fighterWeight(s) * upgradeMult;
                 continue;
             }
 
+            float allyFlux = ORA_combatAIUtil.fluxLevel(s);
             boolean allyInCombat = hasAliveTarget(s, ALLY_ENGAGE_RANGE)
-                    || hasEnemyNear(s, ALLY_ENGAGE_RANGE);
+                    || hasEnemyNear(s, ALLY_ENGAGE_RANGE)
+                    || allyFlux > 0.08f
+                    || s.getSinceLastDamageTaken() < 3.0f;
             boolean activelyDecayingCR = s.losesCRDuringCombat() && s.getPeakTimeRemaining() <= 0f;
-            boolean decayingCR = activelyDecayingCR || s.getCurrentCR() < 0.70f;
+            boolean lowCR = s.getCurrentCR() < 0.70f;
             boolean allyEngaged = allyInCombat
-                    || (carrierInCombat && decayingCR)
-                    || (activelyDecayingCR && hasEnemyNear(s, COMBAT_PROXIMITY));
-            if (!allyEngaged) {
-                continue;
-            }
+                    || (activelyDecayingCR && (carrierInCombat || hasEnemyNear(s, COMBAT_PROXIMITY)));
+            if (!allyEngaged) continue;
 
-            float sizeWeight = allyWeight(s);
-            float urgencyMult = 1.0f;
-            if (decayingCR) {
-                urgencyMult = 1.50f;
-            } else if (s.getFluxTracker() != null && s.getFluxTracker().getFluxLevel() > 0.35f) {
-                urgencyMult = 1.20f;
-            }
-            totalBenefitScore += sizeWeight * urgencyMult * upgradeMult;
+            float urgencyMult = (activelyDecayingCR || (allyInCombat && lowCR)) ? 1.50f
+                    : (allyFlux > 0.35f ? 1.20f : 1.0f);
+            totalBenefitScore += allyWeight(s) * urgencyMult * upgradeMult;
         }
 
         if (totalBenefitScore >= benefitThreshold) {
@@ -205,43 +154,58 @@ public class ORA_coordinationAI implements ShipSystemAIScript {
         }
     }
 
-    private boolean hasAliveTarget(ShipAPI ally, float maxRange) {
-        ShipAPI t = ally.getShipTarget();
-        return t != null && t.isAlive() && !t.isHulk() && t.getOwner() != ally.getOwner()
-                && isWithinRange(ally, t, maxRange);
+    private boolean isEngagedEnemyTarget(ShipAPI t, int shipOwner) {
+        return ORA_combatAIUtil.isLiveShip(t) && t.getOwner() != shipOwner && t.getOwner() != 100
+                && ORA_combatAIUtil.isWithinRange(ship, t, COMBAT_PROXIMITY);
     }
 
-    private static boolean isWithinRange(ShipAPI a, ShipAPI b, float range) {
-        if (a == null || b == null || a.getLocation() == null || b.getLocation() == null) {
-            return false;
+    private static boolean isSiblingCoordinating(ShipAPI s, Map<String, Float> reservations, float now) {
+        ShipSystemAPI otherSys = s.getSystem();
+        if (otherSys == null || !"ora_coordination".equals(otherSys.getId())) return false;
+        if (otherSys.isChargeup()) return true;
+        if (reservations != null) {
+            Float reservedUntil = reservations.get(s.getId());
+            return reservedUntil != null && now <= reservedUntil;
         }
-        float maxDist = range + a.getCollisionRadius() + b.getCollisionRadius();
-        Vector2f aLoc = a.getLocation();
-        Vector2f bLoc = b.getLocation();
-        float dx = bLoc.x - aLoc.x;
-        if (dx > maxDist || dx < -maxDist) return false;
-        float dy = bLoc.y - aLoc.y;
-        if (dy > maxDist || dy < -maxDist) return false;
-        return dx * dx + dy * dy <= maxDist * maxDist;
+        return false;
+    }
+
+    private int resolveEffectiveTier(ShipAPI ally, int activeTier) {
+        int effectiveTier = activeTier;
+        if (effectiveTier == 0 && !pendingLowerCarriers.isEmpty()) {
+            for (int j = 0, pSize = pendingLowerCarriers.size(); j < pSize; j++) {
+                ShipAPI lc = pendingLowerCarriers.get(j);
+                if (lc != ally && ORA_combatAIUtil.isWithinRange(lc, ally, ORA_coordinationStats.getRangeForShip(lc))) {
+                    effectiveTier = Math.max(effectiveTier, ORA_coordinationStats.getTierForShip(lc));
+                }
+            }
+        }
+        return effectiveTier;
+    }
+
+    private boolean hasAliveTarget(ShipAPI ally, float maxRange) {
+        ShipAPI t = ally.getShipTarget();
+        return ORA_combatAIUtil.isLiveShip(t) && t.getOwner() != ally.getOwner() && t.getOwner() != 100
+                && ORA_combatAIUtil.isWithinRange(ally, t, maxRange);
+    }
+
+    private static float fighterWeight(ShipAPI fighter) {
+        FighterWingAPI wing = fighter.getWing();
+        FighterWingSpecAPI spec = (wing != null) ? wing.getSpec() : null;
+        if (spec != null) {
+            if (spec.isBomber()) return BOMBER_WEIGHT;
+            if (spec.isInterceptor()) return INTERCEPTOR_WEIGHT;
+            return FIGHTER_WEIGHT;
+        }
+        WingRole role = (wing != null) ? wing.getRole() : null;
+        if (role == WingRole.BOMBER) return BOMBER_WEIGHT;
+        if (role == WingRole.INTERCEPTOR) return INTERCEPTOR_WEIGHT;
+        return FIGHTER_WEIGHT;
     }
 
     private boolean hasEnemyNear(ShipAPI ally, float range) {
-        if (visibleEnemies.isEmpty()) {
-            return false;
-        }
-        Vector2f aLoc = ally.getLocation();
-        float aRad = ally.getCollisionRadius();
         for (int i = 0, size = visibleEnemies.size(); i < size; i++) {
-            ShipAPI e = visibleEnemies.get(i);
-            float maxDist = range + aRad + e.getCollisionRadius();
-            Vector2f eLoc = e.getLocation();
-            float dx = eLoc.x - aLoc.x;
-            if (dx > maxDist || dx < -maxDist) continue;
-            float dy = eLoc.y - aLoc.y;
-            if (dy > maxDist || dy < -maxDist) continue;
-            if (dx * dx + dy * dy <= maxDist * maxDist) {
-                return true;
-            }
+            if (ORA_combatAIUtil.isWithinRange(ally, visibleEnemies.get(i), range)) return true;
         }
         return false;
     }
@@ -249,23 +213,11 @@ public class ORA_coordinationAI implements ShipSystemAIScript {
     @SuppressWarnings("unchecked")
     private static Map<String, Float> getReservationsMap(CombatEngineAPI engine, boolean create) {
         Object existing = engine.getCustomData().get(RESERVATIONS_KEY);
-        if (existing instanceof Map) {
-            return (Map<String, Float>) existing;
-        }
-        if (!create) {
-            return null;
-        }
+        if (existing instanceof Map) return (Map<String, Float>) existing;
+        if (!create) return null;
         Map<String, Float> created = new HashMap<>();
         engine.getCustomData().put(RESERVATIONS_KEY, created);
         return created;
-    }
-
-    private static boolean isVisibleToSide(CombatEngineAPI engine, ShipAPI ship, int owner) {
-        if (owner + ship.getOwner() != 1) {
-            return true;
-        }
-        FogOfWarAPI fog = engine.getFogOfWar(owner);
-        return fog == null || fog.isVisible(ship.getLocation());
     }
 
     private static float allyWeight(ShipAPI s) {

@@ -457,6 +457,9 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
         if (system == null || ship == null || system.isCoolingDown() || system.isOutOfAmmo()) {
             return null;
         }
+        if (system.isChargeup()) {
+            return "CHARGING...";
+        }
         int tier = getTierForShip(ship);
         if (system.isActive()) {
             return "T" + tier + " +" + formatPct(TIER_DMG_PCT[tier]) + "% / +"
@@ -467,6 +470,10 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
 
     @Override
     public StatusData getStatusData(int index, State state, float effectLevel) {
+        if ((state != State.ACTIVE && state != State.OUT)
+                || (state == State.OUT && effectLevel <= 0f)) {
+            return null;
+        }
         CombatEngineAPI engine = Global.getCombatEngine();
         ShipAPI player = (engine != null) ? engine.getPlayerShip() : null;
         int tier = (player != null && player.getSystem() != null

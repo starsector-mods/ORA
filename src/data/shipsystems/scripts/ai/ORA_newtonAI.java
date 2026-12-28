@@ -1,7 +1,7 @@
 package data.shipsystems.scripts.ai;
 
 import com.fs.starfarer.api.combat.CombatEngineAPI;
-import com.fs.starfarer.api.combat.FogOfWarAPI;
+import com.fs.starfarer.api.combat.FluxTrackerAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipSystemAIScript;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
@@ -9,11 +9,13 @@ import com.fs.starfarer.api.combat.ShipSystemAPI.SystemState;
 import com.fs.starfarer.api.combat.ShipwideAIFlags;
 import com.fs.starfarer.api.combat.ShipwideAIFlags.AIFlags;
 import com.fs.starfarer.api.util.IntervalUtil;
+import data.scripts.ai.ORA_broadsideShipAI;
+import data.scripts.ai.ORA_combatAIUtil;
 import data.scripts.weapons.ORA_ascensionSystem;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import org.lazywizard.lazylib.combat.AIUtils;
+import org.lazywizard.lazylib.MathUtils;
 import org.lwjgl.util.vector.Vector2f;
 
 /**
@@ -44,123 +46,106 @@ public class ORA_newtonAI implements ShipSystemAIScript {
 
     @Override
     public void advance(float amount, Vector2f missileDangerDir, Vector2f collisionDangerDir, ShipAPI target) {
-        if (engine == null || engine.isPaused() || ship == null || system == null || flags == null) {
+        if (engine == null || engine.isPaused() || ship == null || system == null || flags == null) return;
+        if (!ORA_combatAIUtil.isLiveShip(ship) || ship.isRetreating()) return;
+
+        FluxTrackerAPI fluxTracker = ship.getFluxTracker();
+        float maxFlux = (fluxTracker != null) ? fluxTracker.getMaxFlux() : 0f;
+        float fluxLevel = (fluxTracker != null && maxFlux > 0f) ? fluxTracker.getFluxLevel() : 0f;
+        SystemState sysState = system.getState();
+
+        // Prevent wasting a 40s charge by venting mid-timeflow unless escaping critical danger
+        if (sysState == SystemState.IN || sysState == SystemState.ACTIVE) {
+            boolean criticalDanger = flags.hasFlag(AIFlags.IN_CRITICAL_DPS_DANGER)
+                    || (flags.hasFlag(AIFlags.RUN_QUICKLY) && fluxLevel >= 0.75f);
+            if (fluxTracker != null && !fluxTracker.isOverloadedOrVenting()
+                    && fluxLevel < 0.85f && !criticalDanger) {
+                ORA_combatAIUtil.setFlagFresh(flags, AIFlags.DO_NOT_VENT, 0.35f);
+            }
             return;
         }
-        // Do not trigger while dead, hulked, retreating (system cleans up on retreat), or already active
-        if (!ship.isAlive() || ship.isHulk() || ship.isRetreating() || system.isActive()) {
-            return;
-        }
+        if (system.isActive()) return;
 
         timer.advance(amount);
-        if (!timer.intervalElapsed()) {
-            return;
-        }
-        if (system.getState() != SystemState.IDLE
-                || system.isOutOfAmmo() || system.getAmmo() <= 0 || !system.canBeActivated()
-                || ship.isShipSystemDisabled() || ship.controlsLocked()
-                || (ship.getTravelDrive() != null && ship.getTravelDrive().isActive())
-                || !AIUtils.canUseSystemThisFrame(ship)) {
-            return;
-        }
-        if (ship.getFluxTracker() != null && ship.getFluxTracker().isOverloadedOrVenting()) {
-            return;
-        }
+        if (!timer.intervalElapsed()) return;
+        if (!ORA_combatAIUtil.canActivateSystem(ship, system, true)) return;
+        if (fluxTracker != null && fluxTracker.isOverloadedOrVenting()) return;
 
-        float fluxLevel = ship.getFluxTracker() != null ? ship.getFluxTracker().getFluxLevel() : 0f;
-        boolean escaping = flags.hasFlag(AIFlags.BACKING_OFF)
-                || flags.hasFlag(AIFlags.RUN_QUICKLY);
+        boolean escaping = flags.hasFlag(AIFlags.BACK_OFF)
+                || flags.hasFlag(AIFlags.BACKING_OFF)
+                || flags.hasFlag(AIFlags.RUN_QUICKLY)
+                || ORA_broadsideShipAI.isInCrossfire(engine, ship)
+                || ORA_broadsideShipAI.isUnderHeavyThreat(engine, ship);
 
-        if (!escaping && fluxLevel >= 0.80f) {
-            return;
-        }
-        if (escaping && fluxLevel >= 0.92f) {
-            return;
-        }
+        boolean hasSO = ship.getVariant() != null && ship.getVariant().hasHullMod("safetyoverrides");
+        float useFlux = (maxFlux > 0f) ? (system.getFluxPerUse() / maxFlux) : 0f;
+        float postFlux = fluxLevel + useFlux;
+        float normalCap = hasSO ? 0.75f : 0.82f;
+        if ((!escaping && postFlux >= normalCap) || (escaping && postFlux >= 0.90f)) return;
 
+        Vector2f shipLoc = ship.getLocation();
+        if (shipLoc == null) return;
         List<ShipAPI> ships = engine.getShips();
         int shipOwner = ship.getOwner();
-        Vector2f shipLoc = ship.getLocation();
-        float shipRadius = ship.getCollisionRadius();
+        float gunRange = ORA_broadsideShipAI.getBroadsideGunRange(engine, ship);
         float leechRange = ORA_ascensionSystem.getEffectiveRange(ship) * 0.95f;
+        float closeDuelRange = Math.max(600f, gunRange + 150f);
+        float engageRange = Math.max(700f, gunRange + 150f);
 
         countedRoots.clear();
         float leechWeight = 0f;
         boolean hasCloseNonFighter = false;
+        boolean hasCloseDuelEnemy = false;
         boolean hasAnyNonFighter = false;
 
         for (int i = 0, size = ships.size(); i < size; i++) {
             ShipAPI e = ships.get(i);
-            if (e == null || e.getOwner() == shipOwner || !e.isAlive() || e.isHulk()
-                    || e.isShuttlePod() || e.isFighter() || e.isDrone() || e.isPhased()) {
-                continue;
-            }
-            float eRadius = e.getCollisionRadius();
-            float maxDist = leechRange + shipRadius + eRadius;
-            Vector2f eLoc = e.getLocation();
-            float dx = eLoc.x - shipLoc.x;
-            if (dx > maxDist || dx < -maxDist) continue;
-            float dy = eLoc.y - shipLoc.y;
-            if (dy > maxDist || dy < -maxDist) continue;
-            float distSq = dx * dx + dy * dy;
-            if (distSq > maxDist * maxDist || !isVisibleToSide(engine, e, shipOwner)) {
-                continue;
-            }
+            if (!ORA_combatAIUtil.isValidCombatEnemy(ship, e, true)) continue;
+            if (!ORA_combatAIUtil.isWithinRange(ship, e, leechRange)
+                    || !ORA_combatAIUtil.isVisibleToSide(engine, e, shipOwner)) continue;
 
-            if (!hasCloseNonFighter) {
-                float closeMax = CLOSE_DUEL_RANGE + shipRadius + eRadius;
-                if (distSq <= closeMax * closeMax) {
-                    hasCloseNonFighter = true;
-                }
-            }
+            float actualDist = MathUtils.getDistance(ship, e);
+            if (!hasCloseNonFighter && actualDist <= CLOSE_DUEL_RANGE) hasCloseNonFighter = true;
+            if (!hasCloseDuelEnemy && actualDist <= closeDuelRange) hasCloseDuelEnemy = true;
 
-            // Deduplicate multi-module stations to match ORA_ascensionSystem
-            ShipAPI root = e;
-            while (root.getParentStation() != null) {
-                root = root.getParentStation();
-            }
-            if (!countedRoots.add(root)) {
-                continue;
-            }
+            ShipAPI root = ORA_combatAIUtil.resolveRootStation(e);
+            if (!countedRoots.add(root)) continue;
 
-            if (root.isCapital()) {
-                leechWeight += 30f;
-                hasAnyNonFighter = true;
-            } else if (root.isCruiser()) {
-                leechWeight += 15f;
-                hasAnyNonFighter = true;
-            } else if (root.isDestroyer()) {
-                leechWeight += 7f;
-                hasAnyNonFighter = true;
-            } else if (root.isFrigate()) {
-                leechWeight += 3f;
+            float weight = leechWeightForHull(root);
+            if (weight > 0f) {
+                leechWeight += weight;
                 hasAnyNonFighter = true;
             }
         }
 
         // Never pop Newton Slinger solely for fighters/drones
-        if (!hasAnyNonFighter) {
-            return;
-        }
+        if (!hasAnyNonFighter) return;
 
-        // Strong timeflow leech (cruiser+, or destroyer+escorts) in range
-        if (leechWeight >= 10f) {
+        ShipAPI effTarget = ORA_combatAIUtil.resolveCombatTarget(engine, ship, target, false);
+        float targetDist = (effTarget != null) ? MathUtils.getDistance(ship, effTarget) : Float.MAX_VALUE;
+        boolean incoming = flags.hasFlag(AIFlags.HAS_INCOMING_DAMAGE);
+        boolean activeCloseDuel = hasCloseNonFighter && hasCloseDuelEnemy
+                && effTarget != null && targetDist <= closeDuelRange;
+
+        // Reserve final charge (ammo == 1) strictly for escaping, missile danger, or active close duel
+        if (system.getAmmo() <= 1 && !escaping && missileDangerDir == null && !activeCloseDuel) return;
+
+        boolean engagedInCombat = escaping || incoming || missileDangerDir != null
+                || (effTarget != null && targetDist <= engageRange);
+        if (leechWeight >= 10f && engagedInCombat) {
             ship.useSystem();
             return;
         }
-
-        // Active close duel against frigate/destroyer or escaping under pressure
-        if (hasCloseNonFighter && (escaping || (target != null && target.isAlive() && !target.isHulk()
-                && !target.isFighter() && !target.isDrone()))) {
+        if (hasCloseNonFighter && (escaping || missileDangerDir != null || activeCloseDuel)) {
             ship.useSystem();
         }
     }
 
-    private static boolean isVisibleToSide(CombatEngineAPI engine, ShipAPI ship, int owner) {
-        if (owner + ship.getOwner() != 1) {
-            return true;
-        }
-        FogOfWarAPI fog = engine.getFogOfWar(owner);
-        return fog == null || fog.isVisible(ship.getLocation());
+    private static float leechWeightForHull(ShipAPI root) {
+        if (root.isCapital()) return 30f;
+        if (root.isCruiser()) return 15f;
+        if (root.isDestroyer()) return 7f;
+        if (root.isFrigate()) return 3f;
+        return 0f;
     }
 }

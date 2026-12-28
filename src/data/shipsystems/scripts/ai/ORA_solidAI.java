@@ -13,31 +13,40 @@ import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
 import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.util.IntervalUtil;
 import data.scripts.ai.ORA_broadsideShipAI;
+import data.scripts.ai.ORA_combatAIUtil;
 import data.scripts.ai.ORA_missileDiscipline;
 import data.shipsystems.scripts.ORA_solid;
 import java.util.List;
 import org.lazywizard.lazylib.MathUtils;
+import org.lazywizard.lazylib.VectorUtils;
 import org.lazywizard.lazylib.combat.AIUtils;
 import org.lwjgl.util.vector.Vector2f;
 
 public class ORA_solidAI implements ShipSystemAIScript {
 
     public static final float MAX_ACTIVATION_FLUX = 0.78f;
-    public static final float MAX_ACTIVATION_HARD_FLUX = 0.72f;
+    public static final float MAX_ACTIVATION_HARD_FLUX = ORA_combatAIUtil.SOLID_MAX_ACTIVATION_HARD_FLUX;
     private static final float BRIDGE_MIN_FLUX = 0.48f;
     private static final float BRIDGE_MAX_HARD_FLUX = 0.48f;
     private static final float BURST_HEADROOM_SECONDS = 2.0f;
     private static final float BASE_DISS_FRAC = 0.65f;
     private static final float HEADROOM_SAFETY_MULT = 1.05f;
-    private static final float CREDIBLE_ARC_DEG = 20f;
-    private static final float HEADROOM_ARC_DEG = 25f;
+    private static final float CREDIBLE_ARC_SLOP_DEG = 4f;
+    private static final float HEADROOM_ARC_SLOP_DEG = 10f;
     private static final float CREDIBLE_MAX_CD = 0.45f;
+    private static final float SEMPITERNAL_FPS_MULT = 1.4f;
 
     private CombatEngineAPI engine;
     private ShipAPI ship;
     private ShipSystemAPI system;
     private ShipwideAIFlags flags;
     private final IntervalUtil timer = new IntervalUtil(0.15f, 0.25f);
+
+    public static float computeMaxHardFlux(ShipAPI ship, float hardFluxDiss, float shieldDmgMult,
+            boolean isAICore, float captainAgg, float threatRatio) {
+        return ORA_combatAIUtil.computeSolidMaxHardFlux(
+                ship, hardFluxDiss, shieldDmgMult, isAICore, captainAgg, threatRatio);
+    }
 
     @Override
     public void init(ShipAPI ship, ShipSystemAPI system, ShipwideAIFlags flags, CombatEngineAPI engine) {
@@ -50,7 +59,7 @@ public class ORA_solidAI implements ShipSystemAIScript {
     @Override
     public void advance(float amount, Vector2f missileDangerDir, Vector2f collisionDangerDir, ShipAPI target) {
         if (ship == null || system == null || flags == null || engine == null || engine.isPaused()) return;
-        if (!ship.isAlive() || ship.isHulk() || ship.isRetreating()) return;
+        if (!ORA_combatAIUtil.isLiveShip(ship) || ship.isRetreating()) return;
 
         FluxTrackerAPI flux = ship.getFluxTracker();
         if (flux == null || flux.isOverloadedOrVenting() || flux.getMaxFlux() <= 0f) return;
@@ -58,51 +67,46 @@ public class ORA_solidAI implements ShipSystemAIScript {
         float fluxLevel = flux.getFluxLevel();
         float hardFluxLevel = flux.getHardFlux() / flux.getMaxFlux();
         SystemState state = system.getState();
-        boolean inCrossfire = ORA_broadsideShipAI.isInCrossfire(engine, ship);
-        boolean underHeavyThreat = ORA_broadsideShipAI.isUnderHeavyThreat(engine, ship);
 
-        float hardFluxDiss = 0f, shieldDmgMult = 1f;
-        if (ship.getMutableStats() != null) {
-            if (ship.getMutableStats().getHardFluxDissipationFraction() != null) {
-                hardFluxDiss = ship.getMutableStats().getHardFluxDissipationFraction().getModifiedValue();
+        if (state == SystemState.IN || state == SystemState.ACTIVE) {
+            boolean inCrossfire = ORA_broadsideShipAI.isInCrossfire(engine, ship);
+            float hardFluxDiss = ORA_combatAIUtil.getHardFluxDiss(ship);
+            float shieldDmgMult = ORA_combatAIUtil.getShieldDmgMult(ship);
+            float agg = ORA_broadsideShipAI.getCaptainAggression(ship);
+            boolean isCore = ORA_broadsideShipAI.isAICoreCaptain(ship);
+            float threatRatio = ORA_broadsideShipAI.getThreatRatio(engine, ship);
+            float maxHardFlux = computeMaxHardFlux(ship, hardFluxDiss, shieldDmgMult, isCore, agg, threatRatio);
+
+            ORA_combatAIUtil.setFlagFresh(flags, AIFlags.DO_NOT_VENT, 0.35f);
+            boolean cautiousBackoff = agg < -0.2f && (fluxLevel > 0.60f || flags.hasFlag(AIFlags.BACK_OFF));
+            if (!inCrossfire && !cautiousBackoff && fluxLevel < MAX_ACTIVATION_FLUX && hardFluxLevel < maxHardFlux
+                    && !flags.hasFlag(AIFlags.BACK_OFF) && !flags.hasFlag(AIFlags.BACKING_OFF)
+                    && !flags.hasFlag(AIFlags.RUN_QUICKLY) && !flags.hasFlag(AIFlags.IN_CRITICAL_DPS_DANGER)) {
+                ORA_combatAIUtil.setFlagFresh(flags, AIFlags.DO_NOT_BACK_OFF, 0.35f);
             }
-            if (ship.getMutableStats().getShieldDamageTakenMult() != null) {
-                shieldDmgMult = ship.getMutableStats().getShieldDamageTakenMult().getModifiedValue();
-            }
+            return;
         }
+
+        if (state != SystemState.IDLE || system.getCooldownRemaining() > 0f || system.isOutOfAmmo()
+                || ship.isShipSystemDisabled() || ship.controlsLocked()) return;
+
+        timer.advance(amount);
+        if (!timer.intervalElapsed()) return;
+
+        boolean inCrossfire = ORA_broadsideShipAI.isInCrossfire(engine, ship);
+        float hardFluxDiss = ORA_combatAIUtil.getHardFluxDiss(ship);
+        float shieldDmgMult = ORA_combatAIUtil.getShieldDmgMult(ship);
         float agg = ORA_broadsideShipAI.getCaptainAggression(ship);
         boolean isCore = ORA_broadsideShipAI.isAICoreCaptain(ship);
         float threatRatio = ORA_broadsideShipAI.getThreatRatio(engine, ship);
 
         float effDissFrac = Math.min(0.90f, BASE_DISS_FRAC + Math.max(0f, hardFluxDiss) * 0.5f);
-        float maxHardFlux = MAX_ACTIVATION_HARD_FLUX;
-        if (!underHeavyThreat && (shieldDmgMult < 0.95f || hardFluxDiss > 0.01f)) {
-            maxHardFlux = Math.min(0.78f, MAX_ACTIVATION_HARD_FLUX
-                    + Math.max(0f, 1f - shieldDmgMult) * 0.25f + Math.max(0f, hardFluxDiss) * 0.25f);
-        }
-        if ((isCore || agg >= 0.9f) && threatRatio > 1.0f) {
-            maxHardFlux = Math.min(maxHardFlux, 0.62f);
-        }
-
-        if (state == SystemState.IN || state == SystemState.ACTIVE) {
-            flags.setFlag(AIFlags.DO_NOT_VENT, 0.35f);
-            boolean cautiousBackoff = agg < -0.2f && (fluxLevel > 0.60f || flags.hasFlag(AIFlags.BACK_OFF));
-            if (!inCrossfire && !cautiousBackoff && fluxLevel < MAX_ACTIVATION_FLUX && hardFluxLevel < maxHardFlux
-                    && !flags.hasFlag(AIFlags.BACK_OFF) && !flags.hasFlag(AIFlags.BACKING_OFF)
-                    && !flags.hasFlag(AIFlags.RUN_QUICKLY) && !flags.hasFlag(AIFlags.IN_CRITICAL_DPS_DANGER)) {
-                flags.setFlag(AIFlags.DO_NOT_BACK_OFF, 0.35f);
-            }
-            return;
-        }
-
-        if (state != SystemState.IDLE || !system.canBeActivated()
-                || ship.isShipSystemDisabled() || ship.controlsLocked()) return;
+        float maxHardFlux = computeMaxHardFlux(ship, hardFluxDiss, shieldDmgMult, isCore, agg, threatRatio);
 
         boolean blocked = inCrossfire || flags.hasFlag(AIFlags.BACK_OFF) || flags.hasFlag(AIFlags.BACKING_OFF)
                 || flags.hasFlag(AIFlags.RUN_QUICKLY) || flags.hasFlag(AIFlags.IN_CRITICAL_DPS_DANGER)
                 || flags.hasFlag(AIFlags.SAFE_VENT);
-        ShipAPI effTarget = isValidTarget(target) ? target
-                : (isValidTarget(ship.getShipTarget()) ? ship.getShipTarget() : null);
+        ShipAPI effTarget = ORA_combatAIUtil.resolveCombatTarget(engine, ship, target, false);
 
         float now = engine.getTotalElapsedTime(false);
         // Bitmask: bit 0 = credible shot, bit 1 = flux headroom, bit 2 = actively firing primary energy
@@ -114,19 +118,19 @@ public class ORA_solidAI implements ShipSystemAIScript {
         if (!blocked && credibleShot) {
             boolean inMain = fluxLevel >= ORA_solid.MIN_ACTIVATION_FLUX
                     && fluxLevel < MAX_ACTIVATION_FLUX && hardFluxLevel < maxHardFlux && hasHeadroom;
-            boolean inBridge = fluxLevel >= BRIDGE_MIN_FLUX && fluxLevel < ORA_solid.MIN_ACTIVATION_FLUX
+            boolean inBridge = fluxLevel >= BRIDGE_MIN_FLUX && fluxLevel <= ORA_solid.MIN_ACTIVATION_FLUX
                     && hardFluxLevel < BRIDGE_MAX_HARD_FLUX && activelyFiring;
-            if (inMain || inBridge) flags.setFlag(AIFlags.DO_NOT_VENT, 0.35f);
+            if (inMain || inBridge) {
+                ORA_combatAIUtil.setFlagFresh(flags, AIFlags.DO_NOT_VENT, 0.40f);
+            }
         }
-
-        timer.advance(amount);
-        if (!timer.intervalElapsed() || !AIUtils.canUseSystemThisFrame(ship)) return;
 
         if (blocked || !credibleShot || !hasHeadroom) return;
         if (fluxLevel <= ORA_solid.MIN_ACTIVATION_FLUX || fluxLevel >= MAX_ACTIVATION_FLUX
                 || hardFluxLevel >= maxHardFlux) return;
+        if (!system.canBeActivated() || !AIUtils.canUseSystemThisFrame(ship)) return;
 
-        flags.setFlag(AIFlags.DO_NOT_VENT, 0.75f);
+        ORA_combatAIUtil.setFlagFresh(flags, AIFlags.DO_NOT_VENT, 0.75f);
         ship.useSystem();
     }
 
@@ -135,6 +139,7 @@ public class ORA_solidAI implements ShipSystemAIScript {
         if (weapons == null || weapons.isEmpty() || target.getLocation() == null) return 0;
 
         ORA_missileDiscipline disc = ORA_missileDiscipline.getForShip(engine, ship);
+        if (disc != null) disc.ensureCacheFresh(engine);
         float solidFluxMult = 1f - ORA_solid.ENERGY_FLUX_REDUCTION;
         Vector2f tgtLoc = target.getLocation();
         float tgtR = target.getCollisionRadius();
@@ -149,30 +154,41 @@ public class ORA_solidAI implements ShipSystemAIScript {
             boolean isDual = w.hasAIHint(AIHints.PD_ALSO);
             boolean isPrimary = !isDual && !w.hasAIHint(AIHints.PD) && !w.hasAIHint(AIHints.PD_ONLY);
             if (!isPrimary && !isDual) continue;
+            boolean hasAmmo = !w.usesAmmo() || w.getAmmo() > 0;
             if (isPrimary) {
                 primaryCount++;
-                if (w.isFiring() || w.getCooldownRemaining() > 0f) primaryFiring = true;
+                if (hasAmmo && (w.isFiring() || w.getCooldownRemaining() > 0f)) primaryFiring = true;
             }
+            if (!hasAmmo) continue;
             Vector2f wLoc = w.getLocation();
             if (wLoc == null) continue;
 
             boolean hasDiscProfile = disc != null && disc.hasMissileProfile(w);
             float wRange = hasDiscProfile ? disc.getLiveEffectiveRangeForWeapon(w) : w.getRange();
-            float edgeDist = Math.max(0f, MathUtils.getDistance(wLoc, tgtLoc) - tgtR);
+            float centerDist = MathUtils.getDistance(wLoc, tgtLoc);
+            float edgeDist = Math.max(0f, centerDist - tgtR);
+            float tgtAngDeg = (float) Math.toDegrees(Math.atan2(tgtR, Math.max(100f, centerDist)));
+            float aimAng = VectorUtils.getAngle(wLoc, tgtLoc);
             boolean doNotAim = w.hasAIHint(AIHints.DO_NOT_AIM);
+            boolean inCredibleArc = doNotAim || w.distanceFromArc(tgtLoc) <= (CREDIBLE_ARC_SLOP_DEG + tgtAngDeg);
+            boolean barrelReady = doNotAim
+                    || Math.abs(MathUtils.getShortestRotation(w.getCurrAngle(), aimAng))
+                            <= Math.max(35f, w.getTurnRate() * 1.2f + tgtAngDeg);
 
             if (hasDiscProfile) {
                 if (disc.isWeaponReadyAndAuthorizedForSystem(engine, w, target, now)) {
                     if (isPrimary) primaryCredible = true; else dualCredible = true;
                 }
             } else if ((w.isFiring() || w.isInBurst() || w.getCooldownRemaining() <= CREDIBLE_MAX_CD)
-                    && edgeDist <= wRange
-                    && (doNotAim || w.distanceFromArc(tgtLoc) <= CREDIBLE_ARC_DEG)) {
+                    && edgeDist <= wRange && inCredibleArc && barrelReady) {
                 if (isPrimary) primaryCredible = true; else dualCredible = true;
             }
 
-            if (edgeDist <= wRange && (doNotAim || w.distanceFromArc(tgtLoc) <= HEADROOM_ARC_DEG)) {
+            if (edgeDist <= wRange && (doNotAim || w.distanceFromArc(tgtLoc) <= (HEADROOM_ARC_SLOP_DEG + tgtAngDeg))) {
                 float rawFps = (w.getDerivedStats() != null) ? w.getDerivedStats().getFluxPerSecond() : 0f;
+                if ("ora_sempiternal".equals(w.getId()) && w.getChargeLevel() >= 0.8f) {
+                    rawFps *= SEMPITERNAL_FPS_MULT;
+                }
                 float shot = w.getFluxCostToFire();
                 float effFps = rawFps * solidFluxMult;
                 float effVolley = (shot > 0f ? shot : rawFps * 0.5f) * solidFluxMult;
@@ -197,10 +213,6 @@ public class ORA_solidAI implements ShipSystemAIScript {
             headroom = (flux.getMaxFlux() - flux.getCurrFlux()) >= required;
         }
         return (credible ? 1 : 0) | (headroom ? 2 : 0) | (primaryFiring ? 4 : 0);
-    }
-
-    private boolean isValidTarget(ShipAPI t) {
-        return t != null && t.isAlive() && !t.isHulk() && !t.isPhased() && t.getOwner() != ship.getOwner();
     }
 
     private static boolean isUsableEnergyWeapon(WeaponAPI w) {
