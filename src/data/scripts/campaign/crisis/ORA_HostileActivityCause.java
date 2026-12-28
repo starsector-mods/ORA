@@ -19,7 +19,7 @@ import java.awt.Color;
 /**
  * Colony Crisis cause for the Outer Rim Alliance:
  * Triggers when uncommissioned / unchartered player colonies encroach on ORA-claimed star systems,
- * export contraband (Harvested Organs / Recreational Drugs), or run large unregulated Free Ports
+ * export contraband (Harvested Organs), or run large unregulated Free Ports
  * near ORA territory without signing the Outer Rim Reconstruction Accord.
  */
 public class ORA_HostileActivityCause extends BaseHostileActivityCause2 {
@@ -40,14 +40,15 @@ public class ORA_HostileActivityCause extends BaseHostileActivityCause2 {
                 float opad = 10f;
                 FactionAPI ora = Global.getSector().getFaction(ORA_People.ORA_FACTION_ID);
                 Color oraColor = ora != null ? ora.getBaseUIColor() : Misc.getHighlightColor();
+                String kestrelMarket = ORA_People.getKestrelMarketDisplayName().replace("%", "%%");
 
                 tooltip.addPara("The Outer Rim Alliance Reconstruction Directorate monitors independent colonies "
-                        + "that settle inside %s, export %s or %s, or run large unregulated %s near Alliance space.",
+                        + "that settle inside %s, export %s, or run large unregulated %s near Alliance space.",
                         0f, Misc.getHighlightColor(),
-                        "Alliance-claimed star systems", "Harvested Organs", "Recreational Drugs", "Free Ports");
+                        "Alliance-claimed star systems", "Harvested Organs", "Free Ports");
 
                 tooltip.addPara("Holding an %s or negotiating the %s with Director Elaine Kestrel on "
-                        + "Poincaré / Devaney Trade Hub resolves this oversight pressure peacefully.",
+                        + kestrelMarket + " resolves this oversight pressure peacefully.",
                         opad, oraColor,
                         "Outer Rim Alliance Commission", "Reconstruction Accord");
             }
@@ -105,18 +106,14 @@ public class ORA_HostileActivityCause extends BaseHostileActivityCause2 {
             score += 8 + size * 2;
         }
 
-        // 2. Trafficking / exploitation exports (organs or drugs)
+        // 2. Trafficking / exploitation exports (Harvested Organs)
         boolean exportsOrgans = market.getCommodityData(Commodities.ORGANS).getMaxSupply() > 0;
-        boolean exportsDrugs = market.getCommodityData(Commodities.DRUGS).getMaxSupply() > 0;
         if (exportsOrgans) {
             score += 4 + size * 2;
         }
-        if (exportsDrugs) {
-            score += size * 2;
-        }
 
         // 3. Large unregulated Free Port within proximity of ORA territory (if not already scored above)
-        if (market.isFreePort() && size >= 4 && !exportsOrgans && !exportsDrugs
+        if (market.isFreePort() && size >= 4 && !exportsOrgans
                 && isNearOraSpace(market, NEAR_ORA_FREEPORT_LY)) {
             score += size;
         }

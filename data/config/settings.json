@@ -5,6 +5,10 @@
         "data.scripts.campaign.rulecmd"
     ],
 
+    "bonusXP": {
+        "ora_lumen_spoof": 0.75
+    },
+
     "designTypeColors": {
         "Outer Rim Alliance": [75, 50, 225, 255]
     },

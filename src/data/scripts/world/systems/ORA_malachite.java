@@ -235,13 +235,13 @@ public class ORA_malachite implements SectorGeneratorPlugin {
 
         PlanetAPI mlcht3 = system.addPlanet("mlcht_3", star, txt("mlct_planetD"), "rocky_ice", 290, 400, 13000, 4000);
         mlcht3.setCustomDescriptionId("ora_jade");
-        system.addRingBand(mlcht3, "misc", "ora_ringsI", 256, 2, Color.WHITE, 256f, 500, 3f, Terrain.RING, txt("mlct_ring2"));
-        system.addRingBand(mlcht3, "misc", "ora_ringsI", 256, 2, Color.WHITE, 256f, 425, 2f);
+        system.addRingBand(mlcht3, "misc", "ora_ringsI", 256, 2, Color.WHITE, 220f, 700f, 35f, Terrain.RING, txt("mlct_ring2"));
+        system.addRingBand(mlcht3, "misc", "ora_ringsI", 256, 2, Color.WHITE, 180f, 580f, 25f);
         SectorEntityToken mlcht_station3 = system.addCustomEntity("ora_collector",
                 txt("mlct_stationD"),
                 "station_pirate_type",
                 Factions.NEUTRAL);
-        mlcht_station3.setCircularOrbitPointingDown(mlcht3, 62, 600, 4f);
+        mlcht_station3.setCircularOrbitPointingDown(mlcht3, 62, 820f, 40f);
         mlcht_station3.setCustomDescriptionId("ora_iceCollector");
         mlcht_station3.setInteractionImage("illustrations", "cargo_loading");
 

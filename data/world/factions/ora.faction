@@ -34,7 +34,6 @@
             "ora_adv_bp": 0.5
         },
         "hulls": {
-            "gremlin": 0,
             "ora_enlightenment": 1,
             "ora_discernment": 0.5,
             "ora_beatitude": 1,

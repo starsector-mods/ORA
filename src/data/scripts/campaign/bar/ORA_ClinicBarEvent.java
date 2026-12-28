@@ -16,6 +16,7 @@ import com.fs.starfarer.api.impl.campaign.intel.bar.events.BaseBarEventCreator;
 import com.fs.starfarer.api.impl.campaign.intel.bar.events.BaseBarEventWithPerson;
 import com.fs.starfarer.api.impl.campaign.rulecmd.AddRemoveCommodity;
 import com.fs.starfarer.api.util.Misc;
+import data.scripts.campaign.ORA_People;
 import java.awt.Color;
 import java.util.Map;
 
@@ -241,6 +242,12 @@ public class ORA_ClinicBarEvent extends BaseBarEventWithPerson {
                         + "quietly log identical auditory harmonics during firmware resets—same steady cadence, "
                         + "telling frightened refugees to endure and rebuild.\"");
 
+                text.addPara("\"If anyone outside the clinics asks uncomfortable questions about it, it's "
+                        + "Director Elaine Kestrel at " + ORA_People.getKestrelMarketDisplayName()
+                        + " on the administrative side—or Archivist Soren Vale over on "
+                        + ORA_People.getValeMarketDisplayName() + " if you want someone who actually remembers "
+                        + "what the Third Assembly originally swore to.\"");
+
                 options.addOption("Buy " + getHimOrHer() + " a fresh drink and ask if any unredacted salvage "
                         + "logs survived the Haven archives", OptionId.PRESS_MAAL);
                 options.addOption("Thank " + getHimOrHer() + " for the candor and step away", OptionId.LEAVE);
@@ -256,8 +263,9 @@ public class ORA_ClinicBarEvent extends BaseBarEventWithPerson {
 
                 text.addPara("A dry smile touches the technician's lips. \"You ask dangerous questions cleanly, "
                         + "Captain. The Directorate flags anyone poking around Third Assembly telemetry, so "
-                        + "don't expect the harbor master to applaud—but an independent broker on the outer "
-                        + "concourse pays well for declassified diagnostic keys from our decommissioned "
+                        + "don't expect the harbor master to applaud—but Sera Marlow's Casaba Syndicate "
+                        + "brokers out of " + ORA_People.getMarlowMarketDisplayName()
+                        + " pay absurdly well for unredacted diagnostic keys from our decommissioned "
                         + "monitoring rigs.\"");
 
                 text.addPara(Misc.ucFirst(getHeOrShe()) + " slides a scrubbed data-shard across the table. "

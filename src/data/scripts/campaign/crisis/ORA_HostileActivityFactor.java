@@ -212,8 +212,9 @@ public class ORA_HostileActivityFactor extends BaseHostileActivityFactor impleme
         label.setHighlight("Alliance", "domestic goods and food exports");
         label.setHighlightColors(c, Misc.getPositiveHighlightColor());
 
+        String kestrelMarket = ORA_People.getKestrelMarketDisplayName().replace("%", "%%");
         stage.beginResetReqList(info, true, "crisis", opad);
-        info.addPara("Sign the Reconstruction Accord with %s at Poincaré / Devaney Trade Hub",
+        info.addPara("Sign the Reconstruction Accord with %s on " + kestrelMarket,
                 0f, c, "Director Elaine Kestrel");
         info.addPara("Accept an %s", 0f, c, "Outer Rim Alliance Commission");
         info.addPara("Cease contraband exports and resolve territorial overlap with Alliance worlds", 0f);

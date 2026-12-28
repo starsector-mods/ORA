@@ -4,6 +4,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CommDirectoryAPI;
 import com.fs.starfarer.api.campaign.PersonImportance;
 import com.fs.starfarer.api.campaign.SectorAPI;
+import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.campaign.comm.CommMessageAPI.MessageClickAction;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
@@ -12,6 +13,7 @@ import com.fs.starfarer.api.characters.ImportantPeopleAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Conditions;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
+import com.fs.starfarer.api.impl.campaign.ids.Industries;
 import com.fs.starfarer.api.impl.campaign.ids.Ranks;
 import com.fs.starfarer.api.impl.campaign.ids.Skills;
 import com.fs.starfarer.api.impl.campaign.ids.Sounds;
@@ -26,6 +28,7 @@ import data.scripts.campaign.econ.ORA_SporeShipTerraforming;
 /**
  * Registers persistent named ORA campaign VIP contacts in ImportantPeople,
  * safely backfills custom ORA market conditions on existing saves,
+ * resolves dynamic markets in both Corvus and Nexerelin Random Sector modes,
  * and handles MagicBounty-to-contact handshakes.
  */
 public final class ORA_People {
@@ -60,9 +63,8 @@ public final class ORA_People {
     }
 
     /**
-     * Idempotently ensures all named ORA VIP contacts exist in ImportantPeople and their
-     * home market comm directories. Safe for both new games, existing saves, and
-     * Nexerelin random-sector games (no-ops cleanly if Corvus markets do not exist).
+     * Idempotently ensures all 3 named ORA VIP contacts exist in ImportantPeople and their
+     * home market comm directories across both Corvus and Nexerelin Random Sector modes.
      */
     public static void ensurePeopleCreated() {
         SectorAPI sector = Global.getSector();
@@ -71,15 +73,19 @@ public final class ORA_People {
         }
         ImportantPeopleAPI ip = sector.getImportantPeople();
 
-        ensureDirectorKestrel(sector, ip);
-        ensureStewardVale(sector, ip);
+        MarketAPI kestrelMarket = ensureDirectorKestrel(sector, ip);
+        ensureStewardVale(sector, ip, kestrelMarket != null ? kestrelMarket.getId() : null);
         ensureSeraMarlow(sector, ip);
+        syncVipMarketTokens(sector);
     }
 
-    private static void ensureDirectorKestrel(SectorAPI sector, ImportantPeopleAPI ip) {
+    private static MarketAPI ensureDirectorKestrel(SectorAPI sector, ImportantPeopleAPI ip) {
         MarketAPI market = getLiveMarket(sector, MARKET_POINCARE);
         if (market == null) {
-            return;
+            market = findLargestLiveOraMarket(sector, null);
+        }
+        if (market == null) {
+            return null;
         }
         PersonAPI person = ip.getPerson(DIRECTOR_KESTREL);
         if (person == null) {
@@ -93,18 +99,30 @@ public final class ORA_People {
             person.getName().setFirst("Elaine");
             person.getName().setLast("Kestrel");
             person.setVoice(Voices.OFFICIAL);
-            person.setPortraitSprite("graphics/ORA/portraits/ora_female2.png");
+            person.setPortraitSprite("graphics/ORA/portraits/ora_female1.png");
             person.addTag(Tags.CONTACT_TRADE);
             person.addTag(Tags.CONTACT_MILITARY);
             person.getStats().setSkillLevel(Skills.INDUSTRIAL_PLANNING, 1);
             person.getStats().setSkillLevel(Skills.HYPERCOGNITION, 1);
             ip.addPerson(person);
+        } else {
+            if ("graphics/ORA/portraits/ora_female2.png".equals(person.getPortraitSprite())) {
+                person.setPortraitSprite("graphics/ORA/portraits/ora_female1.png");
+            }
+            market = relocateIfMarketLost(person, market);
         }
         attachToMarketCommDirectory(person, market, 1);
+        return market;
     }
 
-    private static void ensureStewardVale(SectorAPI sector, ImportantPeopleAPI ip) {
+    private static void ensureStewardVale(SectorAPI sector, ImportantPeopleAPI ip, String kestrelMarketId) {
         MarketAPI market = getLiveMarket(sector, MARKET_MARBLE);
+        if (market == null) {
+            market = findLargestLiveOraMarket(sector, kestrelMarketId);
+            if (market == null) {
+                market = findLargestLiveOraMarket(sector, null);
+            }
+        }
         if (market == null) {
             return;
         }
@@ -120,17 +138,25 @@ public final class ORA_People {
             person.getName().setFirst("Soren");
             person.getName().setLast("Vale");
             person.setVoice(Voices.SCIENTIST);
-            person.setPortraitSprite("graphics/ORA/portraits/ora_male3.png");
+            person.setPortraitSprite("graphics/ORA/portraits/ora_male1.png");
             person.addTag(Tags.CONTACT_SCIENCE);
             person.addTag(Tags.CONTACT_MILITARY);
             person.getStats().setSkillLevel(Skills.ELECTRONIC_WARFARE, 1);
             ip.addPerson(person);
+        } else {
+            if ("graphics/ORA/portraits/ora_male3.png".equals(person.getPortraitSprite())) {
+                person.setPortraitSprite("graphics/ORA/portraits/ora_male1.png");
+            }
+            market = relocateIfMarketLost(person, market);
         }
         attachToMarketCommDirectory(person, market, 1);
     }
 
     private static void ensureSeraMarlow(SectorAPI sector, ImportantPeopleAPI ip) {
         MarketAPI market = getLiveMarket(sector, MARKET_SATIATE);
+        if (market == null) {
+            market = findLargestLiveIndependentMarket(sector);
+        }
         if (market == null) {
             return;
         }
@@ -152,8 +178,26 @@ public final class ORA_People {
             person.getStats().setSkillLevel(Skills.BULK_TRANSPORT, 1);
             person.getStats().setSkillLevel(Skills.NAVIGATION, 1);
             ip.addPerson(person);
+        } else {
+            market = relocateIfMarketLost(person, market);
         }
         attachToMarketCommDirectory(person, market, 1);
+    }
+
+    private static MarketAPI relocateIfMarketLost(PersonAPI person, MarketAPI fallbackMarket) {
+        MarketAPI currentMarket = person.getMarket();
+        if (currentMarket == null || currentMarket.hasCondition(Conditions.DECIVILIZED)
+                || !currentMarket.isInEconomy()) {
+            if (currentMarket != null) {
+                if (currentMarket.getCommDirectory() != null) {
+                    currentMarket.getCommDirectory().removePerson(person);
+                }
+                currentMarket.removePerson(person);
+            }
+            person.setMarket(fallbackMarket);
+            return fallbackMarket;
+        }
+        return currentMarket;
     }
 
     private static void attachToMarketCommDirectory(PersonAPI person, MarketAPI market, int preferredIndex) {
@@ -170,6 +214,16 @@ public final class ORA_People {
         if (comm != null && comm.getEntryForPerson(person) == null) {
             comm.addPerson(person, preferredIndex);
         }
+    }
+
+    public static void syncVipMarketTokens(SectorAPI sector) {
+        if (sector == null) {
+            return;
+        }
+        MemoryAPI mem = sector.getPlayerMemoryWithoutUpdate();
+        mem.set("$ora_kestrel_market_name", getKestrelMarketDisplayName());
+        mem.set("$ora_vale_market_name", getValeMarketDisplayName());
+        mem.set("$ora_marlow_market_name", getMarlowMarketDisplayName());
     }
 
     /**
@@ -217,8 +271,11 @@ public final class ORA_People {
 
         ensurePeopleCreated();
         PersonAPI kestrel = getPerson(DIRECTOR_KESTREL);
-        MarketAPI poincare = getLiveMarket(sector, MARKET_POINCARE);
-        if (kestrel == null || poincare == null) {
+        MarketAPI kestrelMarket = (kestrel != null && kestrel.getMarket() != null
+                && !kestrel.getMarket().hasCondition(Conditions.DECIVILIZED))
+                ? kestrel.getMarket()
+                : findLargestLiveOraMarket(sector);
+        if (kestrel == null || kestrelMarket == null) {
             sectorMem.set(BOUNTY_KESTREL_INTRO_KEY, true);
             return true;
         }
@@ -227,8 +284,7 @@ public final class ORA_People {
         sector.getPlayerMemoryWithoutUpdate().set(KESTREL_BOUNTY_VOUCHED_KEY, true);
 
         if (!ContactIntel.playerHasIntelItemForContact(kestrel)) {
-            // Pass probability > 1f so slight negative rel cannot cause random roll failure
-            ContactIntel.addPotentialContact(10f, kestrel, poincare, null);
+            ContactIntel.addPotentialContact(10f, kestrel, kestrelMarket, null);
         } else if (sector.getCampaignUI() != null) {
             MessageIntel msg = new MessageIntel(
                     "Director Elaine Kestrel of the Outer Rim Alliance has noted your recent bounty service.",
@@ -265,5 +321,228 @@ public final class ORA_People {
             return null;
         }
         return market;
+    }
+
+    public static MarketAPI findLargestLiveOraMarket(SectorAPI sector) {
+        return findLargestLiveOraMarket(sector, null);
+    }
+
+    public static MarketAPI findLargestLiveOraMarket(SectorAPI sector, String excludeMarketId) {
+        if (sector == null || sector.getEconomy() == null) {
+            return null;
+        }
+        MarketAPI best = null;
+        int bestSize = -1;
+        for (MarketAPI curr : sector.getEconomy().getMarketsCopy()) {
+            if (curr == null || curr.isHidden()
+                    || curr.hasCondition(Conditions.DECIVILIZED)
+                    || !ORA_FACTION_ID.equals(curr.getFactionId())) {
+                continue;
+            }
+            if (excludeMarketId != null && excludeMarketId.equals(curr.getId())) {
+                continue;
+            }
+            if (curr.getSize() > bestSize) {
+                best = curr;
+                bestSize = curr.getSize();
+            }
+        }
+        return best;
+    }
+
+    public static MarketAPI findLargestLiveIndependentMarket(SectorAPI sector) {
+        if (sector == null || sector.getEconomy() == null) {
+            return null;
+        }
+        MarketAPI bestFreePort = null;
+        int bestFreePortSize = -1;
+        MarketAPI bestAny = null;
+        int bestAnySize = -1;
+        for (MarketAPI curr : sector.getEconomy().getMarketsCopy()) {
+            if (curr == null || curr.isHidden()
+                    || curr.hasCondition(Conditions.DECIVILIZED)
+                    || !Factions.INDEPENDENT.equals(curr.getFactionId())) {
+                continue;
+            }
+            if (curr.isFreePort() && curr.getSize() > bestFreePortSize) {
+                bestFreePort = curr;
+                bestFreePortSize = curr.getSize();
+            }
+            if (curr.getSize() > bestAnySize) {
+                bestAny = curr;
+                bestAnySize = curr.getSize();
+            }
+        }
+        return bestFreePort != null ? bestFreePort : bestAny;
+    }
+
+    /**
+     * Resolves Stage 1 target market for "The Harmonic Echo":
+     * Lum'en Factory in Corvus mode, or the smallest live ORA outpost in Random Sector mode.
+     */
+    public static MarketAPI resolveStage1Market(SectorAPI sector) {
+        MarketAPI lumen = getLiveMarket(sector, MARKET_LUMEN);
+        if (lumen != null) {
+            return lumen;
+        }
+        if (sector == null || sector.getEconomy() == null) {
+            return null;
+        }
+        PersonAPI kestrel = getPerson(DIRECTOR_KESTREL);
+        String kestrelMarketId = (kestrel != null && kestrel.getMarket() != null)
+                ? kestrel.getMarket().getId()
+                : null;
+
+        MarketAPI smallestOther = null;
+        int smallestOtherSize = Integer.MAX_VALUE;
+        MarketAPI smallestAny = null;
+        int smallestAnySize = Integer.MAX_VALUE;
+
+        for (MarketAPI curr : sector.getEconomy().getMarketsCopy()) {
+            if (curr == null || curr.isHidden()
+                    || curr.hasCondition(Conditions.DECIVILIZED)
+                    || !ORA_FACTION_ID.equals(curr.getFactionId())) {
+                continue;
+            }
+            if (curr.getSize() < smallestAnySize) {
+                smallestAny = curr;
+                smallestAnySize = curr.getSize();
+            }
+            if (kestrelMarketId == null || !kestrelMarketId.equals(curr.getId())) {
+                if (curr.getSize() < smallestOtherSize) {
+                    smallestOther = curr;
+                    smallestOtherSize = curr.getSize();
+                }
+            }
+        }
+        return smallestOther != null ? smallestOther : smallestAny;
+    }
+
+    /**
+     * Resolves Stage 2 target market for "The Harmonic Echo":
+     * 3 Bodies in Corvus mode, or a ruins/techmining Independent outpost (or any distinct
+     * non-ORA Independent / non-hidden market) in Random Sector mode.
+     */
+    public static MarketAPI resolveStage2Market(SectorAPI sector, String excludeMarketId) {
+        MarketAPI threeBodies = getLiveMarket(sector, MARKET_THREE_BODIES);
+        if (threeBodies != null && !threeBodies.getId().equals(excludeMarketId)) {
+            return threeBodies;
+        }
+        if (sector == null || sector.getEconomy() == null) {
+            return null;
+        }
+        MarketAPI bestRuinsInd = null;
+        MarketAPI bestAnyInd = null;
+        MarketAPI bestAnyOther = null;
+
+        for (MarketAPI curr : sector.getEconomy().getMarketsCopy()) {
+            if (curr == null || curr.isHidden() || curr.hasCondition(Conditions.DECIVILIZED)) {
+                continue;
+            }
+            if (excludeMarketId != null && excludeMarketId.equals(curr.getId())) {
+                continue;
+            }
+            boolean isInd = Factions.INDEPENDENT.equals(curr.getFactionId());
+            boolean hasRuins = curr.hasIndustry(Industries.TECHMINING)
+                    || curr.hasCondition(Conditions.RUINS_VAST)
+                    || curr.hasCondition(Conditions.RUINS_EXTENSIVE)
+                    || curr.hasCondition(Conditions.RUINS_WIDESPREAD)
+                    || curr.hasCondition(Conditions.RUINS_SCATTERED);
+
+            if (isInd && hasRuins) {
+                if (bestRuinsInd == null || curr.getSize() < bestRuinsInd.getSize()) {
+                    bestRuinsInd = curr;
+                }
+            } else if (isInd) {
+                if (bestAnyInd == null || curr.getSize() < bestAnyInd.getSize()) {
+                    bestAnyInd = curr;
+                }
+            } else if (!ORA_FACTION_ID.equals(curr.getFactionId())) {
+                if (bestAnyOther == null || curr.getSize() < bestAnyOther.getSize()) {
+                    bestAnyOther = curr;
+                }
+            }
+        }
+        if (bestRuinsInd != null) {
+            return bestRuinsInd;
+        }
+        if (bestAnyInd != null) {
+            return bestAnyInd;
+        }
+        return bestAnyOther;
+    }
+
+    public static String getSystemName(MarketAPI market) {
+        if (market == null) {
+            return "Outer Rim";
+        }
+        StarSystemAPI sys = market.getStarSystem();
+        if (sys != null && sys.getBaseName() != null && !sys.getBaseName().isEmpty()) {
+            return sys.getBaseName();
+        }
+        if (sys != null && sys.getName() != null && !sys.getName().isEmpty()) {
+            return sys.getName();
+        }
+        return "Outer Rim";
+    }
+
+    public static String getKestrelMarketDisplayName() {
+        SectorAPI sector = Global.getSector();
+        PersonAPI kestrel = getPerson(DIRECTOR_KESTREL);
+        MarketAPI market = kestrel != null ? kestrel.getMarket() : null;
+        if (market == null || market.hasCondition(Conditions.DECIVILIZED)) {
+            market = getLiveMarket(sector, MARKET_POINCARE);
+            if (market == null) {
+                market = findLargestLiveOraMarket(sector);
+            }
+        }
+        if (market == null) {
+            return "an Outer Rim Alliance world";
+        }
+        if (MARKET_POINCARE.equals(market.getId())) {
+            return "Poincaré / Devaney Trade Hub";
+        }
+        String name = market.getName();
+        return (name != null && !name.isEmpty()) ? name : "an Outer Rim Alliance world";
+    }
+
+    public static String getValeMarketDisplayName() {
+        SectorAPI sector = Global.getSector();
+        PersonAPI vale = getPerson(STEWARD_VALE);
+        MarketAPI market = vale != null ? vale.getMarket() : null;
+        if (market == null || market.hasCondition(Conditions.DECIVILIZED)) {
+            market = getLiveMarket(sector, MARKET_MARBLE);
+            if (market == null) {
+                market = findLargestLiveOraMarket(sector);
+            }
+        }
+        if (market == null) {
+            return "an Outer Rim Alliance archive world";
+        }
+        if (MARKET_MARBLE.equals(market.getId())) {
+            return "Marble / Spore-ship";
+        }
+        String name = market.getName();
+        return (name != null && !name.isEmpty()) ? name : "an Outer Rim Alliance archive world";
+    }
+
+    public static String getMarlowMarketDisplayName() {
+        SectorAPI sector = Global.getSector();
+        PersonAPI marlow = getPerson(MARLOW_TWINS);
+        MarketAPI market = marlow != null ? marlow.getMarket() : null;
+        if (market == null || market.hasCondition(Conditions.DECIVILIZED)) {
+            market = getLiveMarket(sector, MARKET_SATIATE);
+            if (market == null) {
+                market = findLargestLiveIndependentMarket(sector);
+            }
+        }
+        if (market == null) {
+            return "an Independent free port";
+        }
+        if (MARKET_SATIATE.equals(market.getId())) {
+            return "Satiate / Famine Orbital";
+        }
+        String name = market.getName();
+        return (name != null && !name.isEmpty()) ? name : "an Independent free port";
     }
 }

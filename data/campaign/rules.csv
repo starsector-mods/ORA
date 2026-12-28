@@ -169,32 +169,38 @@ FireAll PopulateOptions","Sera chuckles softly. ""By giving the Alliance somethi
 # ORA Colony Crisis - Peaceful Reconstruction Accord Negotiation with Kestrel,,,,,,
 oraKestrelAccordOpt,PopulateOptions,"$id == ora_director_kestrel
 ORA_CampaignCMD canNegotiateAccord",,,"25:oraKestrelAccordAsk:""Let's discuss the Alliance's oversight concerns regarding my colonies.""",
+oraKestrelAccordAskOrgans,DialogOptionSelected,"$option == oraKestrelAccordAsk
+ORA_CampaignCMD hasOrganExports score:20",FireAll PopulateOptions,"Kestrel's polite composure hardens instantly as she pulls up a customs manifest flagged in crimson.
+
+""Save your breath, Captain. Alliance customs intercepts confirm active Harvested Organ exports leaving your colonies. The Reconstruction Directorate does not sign humanitarian transit charters with flesh-traders.""
+
+""Shut down organ harvesting across every world under your banner first—then come back if you want to negotiate peace with the Council.""",,
 oraKestrelAccordAskActive,DialogOptionSelected,"$option == oraKestrelAccordAsk
 ORA_CampaignCMD hasActiveCrisisPressure score:10",FireAll oraKestrelAccordChoices,"Kestrel brings up a crisp orbital telemetry chart showing your colony transit lanes.
 
-""Bluntly, Captain: your settlements have triggered Reconstruction Directorate oversight alerts. Between territorial overlap near Alliance holdings and unregulated trafficking corridors, the Council has authorized enforcement patrols—and if left unaddressed, a full peacekeeping expedition.""
+""Bluntly, Captain: your settlements have triggered Reconstruction Directorate oversight alerts. Between territorial overlap near Alliance holdings and unregulated free-port corridors, the Council has authorized enforcement patrols—and if left unaddressed, a full peacekeeping expedition.""
 
 ""I would much rather settle this with ink than plasma. Sign the Outer Rim Reconstruction Accord, commit to humane transit charters, and I will pull our patrols back permanently.""",,
 oraKestrelAccordAskQuiet,DialogOptionSelected,$option == oraKestrelAccordAsk,FireAll oraKestrelAccordChoices,"Kestrel folds her hands neatly over her desk.
 
-""Prudent of you to raise this before friction develops, Captain. The Directorate keeps close watch on independent colonies near Alliance space—particularly unregulated free ports, trafficking exports, or settlement inside Alliance-claimed systems.""
+""Prudent of you to raise this before friction develops, Captain. The Directorate keeps close watch on independent colonies near Alliance space—particularly unregulated free ports, organ trafficking, or settlement inside Alliance-claimed systems.""
 
 ""Sign the Outer Rim Reconstruction Accord now, and your colonies will be permanently chartered as recognized Reconstruction partners, exempt from Directorate enforcement expeditions.""",,
 oraKestrelAccordChoiceFree,oraKestrelAccordChoices,ORA_CampaignCMD canSignAccordFree,,,"10:oraKestrelAccordSignFree:""Sign the Outer Rim Reconstruction Accord on the strength of our standing.""",
-oraKestrelAccordChoicePaid,oraKestrelAccordChoices,!ORA_CampaignCMD canSignAccordFree,,,"10:oraKestrelAccordSignPaid:""Sign the Reconstruction Accord and pledge 75,000 credits to Alliance refugee relief.""",
+oraKestrelAccordChoicePaid,oraKestrelAccordChoices,!ORA_CampaignCMD canSignAccordFree,,,"10:oraKestrelAccordSignPaid:""Sign the Reconstruction Accord and pledge 250,000 credits to Alliance refugee relief.""",
 oraKestrelAccordChoiceBack,oraKestrelAccordChoices,,,,"90:oraKestrelAccordCancel:""I need time to think it over.""",
 oraKestrelAccordDoFree,DialogOptionSelected,$option == oraKestrelAccordSignFree,"ORA_CampaignCMD signAccordFree
 FireAll PopulateOptions","Kestrel countersigns the charter immediately and transmits a verified diplomatic transponder key to your bridge.
 
 ""With your record alongside the Alliance, no bond is necessary. Consider your colonies formally recognized under the Reconstruction Accord—Directorate enforcement fleets will stand down permanently.""",,
 oraKestrelAccordDoPaidOk,DialogOptionSelected,"$option == oraKestrelAccordSignPaid
-ORA_CampaignCMD hasCredits 75000 score:10","ORA_CampaignCMD signAccordPaid
-FireAll PopulateOptions","Your quartermaster clears the relief pledge to Devaney's resettlement ledger. Kestrel stamps the charter and beams the diplomatic clearance cipher to your fleet.
+ORA_CampaignCMD hasCredits 250000 score:10","ORA_CampaignCMD signAccordPaid
+FireAll PopulateOptions","Your quartermaster clears the relief pledge to the Directorate's resettlement ledger. Kestrel stamps the charter and beams the diplomatic clearance cipher to your fleet.
 
-""Those credits will move three whole convoys of evacuees out of Camillia's transit berths. In return, your colonies are formally protected under the Outer Rim Reconstruction Accord. Directorate oversight patrols are standing down effective immediately.""",,
+""Those 250,000 credits will finance months of clean transit convoys and refugee intake wards across the Outer Rim. In return, your colonies are formally protected under the Outer Rim Reconstruction Accord. Directorate oversight patrols are standing down effective immediately.""",,
 oraKestrelAccordDoPaidNoCredits,DialogOptionSelected,$option == oraKestrelAccordSignPaid,FireAll PopulateOptions,"Kestrel glances briefly at the credit escrow request and shakes her head politely.
 
-""The Directorate cannot register a humanitarian relief charter without the 75,000-credit bond on deposit, Captain. Return once your ledgers are liquid—or earn the Council's full trust—and the offer still stands.""",,
+""The Directorate cannot register a humanitarian relief charter without the full 250,000-credit bond on deposit, Captain. Return once your ledgers are liquid—or earn Cooperative standing with the Council—and the offer still stands.""",,
 oraKestrelAccordDoCancel,DialogOptionSelected,$option == oraKestrelAccordCancel,FireAll PopulateOptions,"""Take whatever time you require, Captain. Just bear in mind that the Council's patience is finite if trafficking or encroachment continues.""",,
 ,,,,,,
 # The Harmonic Echo - 3-Stage Diana Maal / Third Assembly Investigation Quest,,,,,,
@@ -204,104 +210,233 @@ oraQuestKestrelPitchResp,DialogOptionSelected,$option == oraQuestKestrelPitch,,"
 
 ""Actually, yes—and I need an outsider without Council ties. Over the past two cycles, our outreach clinics have logged identical unauthorized harmonic echoes during routine neural-implant firmware resets. Someone inside a Third Assembly splinter is tampering with Haven Fleet telemetry tied to Master Diana Maal.""
 
-""I want you to take my Directorate clearance to Lum'en Factory in Valis, pull the sanitized medical-bay telemetry logs, and trace where those carrier pulses are really coming from. Keep it quiet, and the Directorate will compensate you generously.""","10:oraQuestAcceptKestrel:""I'll inspect Lum'en Factory and trace the signal.""
+""I want you to take my Directorate clearance to $player.ora_quest_stage1_name in the $player.ora_quest_stage1_sys system, pull the sanitized medical-bay telemetry logs, and trace where those carrier pulses are really coming from. Bring me the archive cleanly—and neutralize anyone guarding it if you can.""","10:oraQuestAcceptKestrel:""I'll inspect $player.ora_quest_stage1_name and trace the signal.""
 20:oraQuestDecline:""Not right now.""",
 oraQuestAcceptKestrelDo,DialogOptionSelected,$option == oraQuestAcceptKestrel,"ORA_CampaignCMD startHarmonicQuest KESTREL
 FireAll PopulateOptions","Kestrel transmits a sealed Directorate audit token directly to your nav-console.
 
-""Lum'en Factory's dockmaster won't like an audit, but that clearance key overrides local paranoia. Report back to me once you know who is pulling those strings.""",,
+""The dockmaster at $player.ora_quest_stage1_name won't like an audit, but that clearance key overrides local paranoia. Report back to me once you know who is pulling those strings.""",,
 ,,,,,,
-oraQuestStartValeOpt,PopulateOptions,"$id == ora_steward_soren
-ORA_CampaignCMD canStartHarmonicQuest",,,"20:oraQuestValePitch:""I've heard whispers about strange harmonic echoes in Alliance neural clinics.""",
-oraQuestValePitchResp,DialogOptionSelected,$option == oraQuestValePitch,,"Vale's quiet composure sharpens instantly. He dims the archival lighting behind him and checks his channel encryption.
+oraQuestStartValeOptRumor,PopulateOptions,"$id == ora_steward_soren
+ORA_CampaignCMD canStartValeQuest
+$player.ora_heard_maal_rumors score:20",,,"20:oraQuestValePitch:""I've heard whispers about strange harmonic echoes in Alliance neural clinics.""",
+oraQuestStartValeOptCold,PopulateOptions,"$id == ora_steward_soren
+ORA_CampaignCMD canStartValeQuest
+!$player.ora_heard_maal_rumors",,,"20:oraQuestValePitch:""You guard Master Maal's Third Assembly archives—has anything troubling surfaced inside them?""",
+oraQuestValePitchRespRumor,DialogOptionSelected,"$option == oraQuestValePitch
+$player.ora_heard_maal_rumors score:10",,"Vale's quiet composure sharpens instantly. He dims the archival lighting behind him and checks his channel encryption.
 
-""Then the whispers have reached independent hulls as well. Listen closely, Captain: Master Diana Maal's stasis hardware aboard the Enlightenment was designed to calm trauma—never to coerce minds. Yet recent neural-calibrator batches shipped out of Lum'en Factory in Valis carry an unauthorized resonance signature.""
+""Then the whispers have reached independent hulls as well. Listen closely, Captain: Master Diana Maal's stasis hardware aboard the Enlightenment was designed to calm trauma—never to coerce minds. Yet recent neural-calibrator batches shipped out of $player.ora_quest_stage1_name in $player.ora_quest_stage1_sys carry an unauthorized resonance signature.""
 
-""If I petition the Directorate formally, hardliners will bury the records before we learn the truth. Go to Lum'en Factory, recover the unredacted telemetry manifests, and trace the source before a splinter sect corrupts what remains of the Third Assembly.""","10:oraQuestAcceptVale:""I'll trace the harmonic signal for you.""
+""If I petition the Directorate formally, hardliners will bury the records before we learn the truth. Go to $player.ora_quest_stage1_name, recover the unredacted telemetry manifests, and trace the source before a splinter sect corrupts what remains of the Third Assembly.""","10:oraQuestAcceptVale:""I'll trace the harmonic signal for you.""
+20:oraQuestDecline:""That sounds like internal Alliance politics. I'll pass.""",
+oraQuestValePitchRespCold,DialogOptionSelected,$option == oraQuestValePitch,,"Vale studies you carefully across the channel, then dims the archival lighting behind him and engages local encryption.
+
+""A fair question for an outsider, Captain. In truth, yes: recent neural-calibrator firmware shipped out of $player.ora_quest_stage1_name in $player.ora_quest_stage1_sys carries an unauthorized harmonic signature matching Master Diana Maal's stasis telemetry aboard the Enlightenment.""
+
+""Directorate censors would lock this inquiry in committee if I filed through channels. Visit $player.ora_quest_stage1_name, extract the clean calibrator routing logs, and find out who is tampering with our sacred hardware.""","10:oraQuestAcceptVale:""I'll inspect $player.ora_quest_stage1_name and trace the signal.""
 20:oraQuestDecline:""That sounds like internal Alliance politics. I'll pass.""",
 oraQuestAcceptValeDo,DialogOptionSelected,$option == oraQuestAcceptVale,"ORA_CampaignCMD startHarmonicQuest VALE
 FireAll PopulateOptions","Vale inclines his head in sincere gratitude.
 
-""Thank you, Captain. Lum'en's intake supervisors are fiercely secretive, so bring either steady nerves or a few thousand credits for an auxiliary dock technician. Bring the truth back to Marble when you uncover it.""",,
+""Thank you, Captain. The intake supervisors at $player.ora_quest_stage1_name are fiercely secretive, so bring either credits for a sympathetic dock clerk or enough electronic-warfare finesse to mask a Directorate ping cleanly.""",,
 oraQuestDeclineDo,DialogOptionSelected,$option == oraQuestDecline,FireAll PopulateOptions,"""Understood, Captain. Should you reconsider, this channel remains open.""",,
 ,,,,,,
-# Stage 1: Lum'en Factory (Valis) Telemetry Audit,,,,,,
+# Stage 1: Sanitized Telemetry Audit (Lum'en Factory in Corvus / dynamic ORA outpost in Random Sector),,,,,,
 oraQuestLumenOpt,PopulateOptions,"$hasMarket
-$market.id == ora_lumenStation
 $menuState == main
-$player.ora_quest_stage == LUMEN",,,"15:oraQuestLumenStart:""Audit the sanitized neural-calibrator logs (Harmonic Echo)""",
+$player.ora_quest_stage == LUMEN
+ORA_CampaignCMD isStage1Market",,,"15:oraQuestLumenStart:""Audit the sanitized neural-calibrator logs (Harmonic Echo)""",
 oraQuestLumenKestrel,DialogOptionSelected,"$option == oraQuestLumenStart
 $player.ora_quest_sponsor == KESTREL score:10","ORA_CampaignCMD advanceLumen
 $menuState = main 0
-FireAll PopulateOptions","You flash Director Kestrel's sealed Directorate audit cipher at Lum'en's suspicious bay supervisor. After a tense verification delay, the glass partition slides open just enough for a technician to hand over an encrypted diagnostic core.
+FireAll PopulateOptions","You flash Director Kestrel's sealed Directorate audit cipher at the suspicious medical-bay supervisor on $marketName. After a tense verification delay, the glass partition slides open just enough for a technician to hand over an encrypted diagnostic core.
 
-Cross-referencing the calibration batches on your bridge reveals something startling: Lum'en Factory isn't generating the harmonic pulse at all. Every firmware reset is locking onto an external Domain-era carrier beam relayed from buried survey stations on 3 Bodies in the Godunov system.",,
-oraQuestLumenValeMenu,DialogOptionSelected,$option == oraQuestLumenStart,,"Lum'en Factory's intake security turns you away at the glass bulkhead—standard paranoia—until a nervous junior diagnostic clerk lingers near your shuttle's loading chute.
+Cross-referencing the calibration batches on your bridge reveals two troubling threads: first, $marketName isn't generating the harmonic pulse at all—every firmware reset locks onto an external Domain-era carrier beam relayed from buried survey stations on $player.ora_quest_stage2_name in the $player.ora_quest_stage2_sys system. Second, fragments of those leaked calibration tables have already been pinged by Casaba Syndicate packet brokers operating out of $player.ora_marlow_market_name.",,
+oraQuestLumenValeMenu,DialogOptionSelected,$option == oraQuestLumenStart,"SetStoryOption oraQuestLumenSpoofSP 1 ora_lumen_spoof ui_char_spent_story_point ""Spoofed a Directorate audit handshake without alerting station security""","Intake security on $marketName turns you away at the glass bulkhead—standard paranoia—until a nervous junior diagnostic clerk lingers near your shuttle's loading chute.
 
-""If you're looking for the unredacted calibrator relay logs,"" she mutters, ""I can pull a mirrored wafer from the sterilization queue, but I'll need 6,000 credits to cover my transfer out of Valis—or you can try spoofing a routine Devaney archive ping yourself.""","10:oraQuestLumenPay:""Pay the clerk 6,000 credits for the clean telemetry core.""
-20:oraQuestLumenSpoof:""Spoof a Devaney archive maintenance ping through your comms array.""
-30:oraQuestLumenBack:""Step away for now.""",
+""If you're looking for the unredacted calibrator relay logs,"" she mutters, ""I can pull a mirrored wafer from the sterilization queue, but I'll need 6,000 credits to cover my transfer off-station. Otherwise you'll need to punch a spoofed Directorate ping through their firewall—and if your signal isn't spotless, security will trace it straight to your transponder.""","10:oraQuestLumenPay:""Pay the clerk 6,000 credits for the clean telemetry core.""
+20:oraQuestLumenSpoofSP:""Spoof a Directorate maintenance handshake without alerting auditors.""
+30:oraQuestLumenSpoofDirty:""Force an unmasked maintenance ping through your comms array (risks trace).""
+40:oraQuestLumenBack:""Step away for now.""",
 oraQuestLumenPayOk,DialogOptionSelected,"$option == oraQuestLumenPay
 ORA_CampaignCMD hasCredits 6000 score:10","ORA_CampaignCMD advanceLumenPaid
 $menuState = main 0
-FireAll PopulateOptions","The credit transfer clears silently and the clerk slips an intact telemetry core into your cargo manifest.
+FireAll PopulateOptions","The credit transfer clears silently and the clerk slips an intact telemetry core into your cargo manifest without tripping a single security alarm.
 
-Your comms officer decrypts the routing tables back aboard ship: Lum'en isn't originating the signal. Every Alliance clinic implant is picking up an old Domain-era relay bouncing off abandoned survey stations on 3 Bodies in the Godunov system.",,
+Your comms officer decrypts the routing tables back aboard ship: every Alliance clinic implant is picking up an old Domain-era relay bouncing off abandoned survey stations on $player.ora_quest_stage2_name in the $player.ora_quest_stage2_sys system—and encrypted buyer queries from Sera Marlow's Casaba Syndicate on $player.ora_marlow_market_name have been sniffing the same frequency.",,
 oraQuestLumenPayFail,DialogOptionSelected,$option == oraQuestLumenPay,"$menuState = main 0
 FireAll PopulateOptions","You don't have 6,000 credits on hand for the clerk's transfer fee. You pocket the slate and step back to the main concourse.",,
-oraQuestLumenSpoofDo,DialogOptionSelected,$option == oraQuestLumenSpoof,"ORA_CampaignCMD advanceLumen
+oraQuestLumenSpoofSPDo,DialogOptionSelected,$option == oraQuestLumenSpoofSP,"ORA_CampaignCMD advanceLumen
 $menuState = main 0
-FireAll PopulateOptions","Your comms officer piggybacks a spoofed Devaney maintenance query onto an outgoing medical freighter's handshake. Before Lum'en's automated firewalls slam shut, your buffer catches forty seconds of raw relay telemetry.
+FireAll PopulateOptions","Timing your transmission to the split-second key rotation of an inbound Directorate courier, your comms officer siphons the entire diagnostic routing buffer before $marketName's firewalls even blink.
 
-It's enough. The anomalous harmonic carrier isn't coming from Valis—it's being rebroadcast from pre-Collapse Domain survey beacons buried beneath the carbon snow of 3 Bodies in Godunov.",,
+The trace is unambiguous: the harmonic carrier is rebroadcasting off pre-Collapse Domain survey beacons buried beneath $player.ora_quest_stage2_name in the $player.ora_quest_stage2_sys system—while Casaba Syndicate data brokers on $player.ora_marlow_market_name have been quietly bidding for intercept keys.",,
+oraQuestLumenSpoofDirtyDo,DialogOptionSelected,$option == oraQuestLumenSpoofDirty,"ORA_CampaignCMD advanceLumenSpoofPenalty
+$menuState = main 0
+FireAll PopulateOptions","Your comms officer blasts an aggressive spoofed maintenance query straight through $marketName's local relays. Forty seconds of raw telemetry flood your buffer before station intrusion alarms howl red and Alliance port security flags your ship's transponder signature.
+
+The reputation hit stings, yet the decrypted coordinates are intact: the harmonic carrier is being rebroadcast from Domain survey beacons beneath $player.ora_quest_stage2_name in the $player.ora_quest_stage2_sys system—with Casaba Syndicate brokers on $player.ora_marlow_market_name also hunting the same leak.",,
 oraQuestLumenBackDo,DialogOptionSelected,$option == oraQuestLumenBack,"$menuState = main 0
-FireAll PopulateOptions","You pull back from the restricted glass bulkhead and return to Lum'en Factory's main loading deck.",,
+FireAll PopulateOptions","You pull back from the restricted glass bulkhead and return to the main loading deck of $marketName.",,
 ,,,,,,
-# Stage 2: 3 Bodies (Godunov) Archive Recovery & Rogue Assembly Ambush,,,,,,
+# Stage 2: Archive Recovery & Rogue Assembly Ambush (3 Bodies in Corvus / dynamic ruins world in Random Sector),,,,,,
 oraQuest3BodiesOpt,PopulateOptions,"$hasMarket
-$market.id == ora_3bodies
 $menuState == main
-$player.ora_quest_stage == THREE_BODIES",,,"15:oraQuest3BodiesStart:""Trace the harmonic carrier pulse to the abandoned Domain survey station (Harmonic Echo)""",
-oraQuest3BodiesDo,DialogOptionSelected,$option == oraQuest3BodiesStart,"ORA_CampaignCMD advanceThreeBodies
+$player.ora_quest_stage == THREE_BODIES
+ORA_CampaignCMD isStage2Market",,,"15:oraQuest3BodiesStart:""Trace the harmonic carrier pulse to the abandoned Domain survey station (Harmonic Echo)""",
+oraQuest3BodiesMenuVance,DialogOptionSelected,"$option == oraQuest3BodiesStart
+ORA_CampaignCMD isAssemblyBountyDone score:10",,"Your remote drones follow the sub-band resonance across $marketName, cutting into a sealed pre-Collapse Domain relay bunker patched into Haven Fleet hardware.
+
+Inside lies the unredacted Diana Maal Harmonic Archive—and you recognize the liturgical encryption headers immediately from the Vigil of Diana Maal, High Knight Cassian Vance's fallen flagship. Master Maal's sealed stasis chamber aboard the original Enlightenment never truly fell silent: its low-power stabilizer still sends a calming cadence through Alliance interface implants, a quiet baseline that the Reconstruction Directorate knowingly tolerated while rogue Third Assembly zealots tested amplifier routines here to turn reassurance into forced obedience.
+
+Before sealing the bunker, choose how to handle the Domain relay core. Keeping the archive sealed lets you bargain privately with Director Kestrel, Steward Vale, or Sera Marlow's Casaba Syndicate; overloading the amplifier exposes the entire neural program to the Sector at once.","10:oraQuest3BodiesExtract:""Seal the unredacted archive intact aboard your flagship for private delivery.""
+20:oraQuest3BodiesExpose:""Overload the Domain amplifier and broadcast Diana Maal's telemetry sector-wide.""",
+oraQuest3BodiesMenu,DialogOptionSelected,$option == oraQuest3BodiesStart,,"Your remote drones follow the sub-band resonance across $marketName, cutting into a sealed pre-Collapse Domain relay bunker patched into Haven Fleet hardware.
+
+Inside lies the unredacted Diana Maal Harmonic Archive. The telemetry confirms two uncomfortable truths at once: Master Maal's sealed stasis chamber aboard the original Enlightenment never truly fell silent—sending a low-power calming cadence through Alliance interface implants that the Reconstruction Directorate quietly tolerated—and a covert Third Assembly splinter has been testing amplifier routines here to turn passive reassurance into forced obedience.
+
+Before sealing the bunker, choose how to handle the Domain relay core. Keeping the archive sealed lets you bargain privately with Director Kestrel, Steward Vale, or Sera Marlow's Casaba Syndicate; overloading the amplifier exposes the entire neural program to the Sector at once.","10:oraQuest3BodiesExtract:""Seal the unredacted archive intact aboard your flagship for private delivery.""
+20:oraQuest3BodiesExpose:""Overload the Domain amplifier and broadcast Diana Maal's telemetry sector-wide.""",
+oraQuest3BodiesExtractDo,DialogOptionSelected,$option == oraQuest3BodiesExtract,"ORA_CampaignCMD advanceThreeBodies
 $menuState = main 0
-FireAll PopulateOptions","Your remote drones follow the sub-band resonance across the frozen plains of 3 Bodies, cutting through meters of carbon snow into a sealed pre-Collapse Domain relay bunker patched into Haven Fleet hardware.
+FireAll PopulateOptions","You decouple the encrypted Haven Archive core smoothly and haul it back up to your flagship.
 
-Inside lies the unredacted Diana Maal Harmonic Archive. The telemetry is unmistakable: Master Maal's sealed stasis chamber aboard the original Enlightenment never truly fell silent. Its low-power stabilizer still sends a faint, soothing cadence through Alliance interface implants—and a covert Third Assembly splinter has been testing unauthorized amplifier routines here to turn quiet reassurance into forced obedience.
+Before your shuttle even finishes cycling its airlock, proximity alarms shriek on your bridge: High Monitor Veren Kael's unmarked Third Assembly Monitor Detachment—led by the cruiser Chorus of Toban—has dropped out of passive drift just outside orbit, locking weapons onto your transponder!
 
-Before your shuttle even finishes cycling its airlock, proximity alarms shriek on your bridge: an unmarked Third Assembly Monitor Detachment has dropped out of passive drift just outside orbit, locking weapons onto your transponder!
+Neutralizing Kael's detachment will yield command ciphers for a major turn-in bonus (and unlock Directorate vault blueprints if you side with Kestrel). Decide who receives the archive: Director Elaine Kestrel on $player.ora_kestrel_market_name, Steward Soren Vale on $player.ora_vale_market_name, or Sera Marlow on $player.ora_marlow_market_name.",,
+oraQuest3BodiesExposeDo,DialogOptionSelected,$option == oraQuest3BodiesExpose,"ORA_CampaignCMD exposeHarmonicRelay
+$menuState = main 0
+FireAll PopulateOptions","You reverse-bias the Domain relay's subspace capacitors and slam the unredacted Diana Maal telemetry across every open Sector beacon before stripping 55,000 credits of pre-Collapse cipher cores and conserved Haven ordnance from the crumbling vault.
 
-Decide who should receive the unredacted archive—Director Elaine Kestrel on Poincaré/Devaney, Steward Soren Vale on Marble, or Sera Marlow on Satiate.",,
+Moments later the chamber detonates in a silent flash of choked plasma—just as High Monitor Veren Kael's furious Third Assembly Monitor Detachment drops out of orbit screaming for blood! You have blown both the splinter's amplifier project and the Alliance Directorate's quiet secrecy wide open; neutralizing Kael's fleeing monitors on your way out will still net a healthy transponder salvage bounty.",,
 ,,,,,,
 # Rogue Third Assembly Monitor Detachment Fleet Hail,,,,,,
-oraHarmonicAmbushGreeting,OpenCommLink,"$entity.ora_harmonic_ambush score:100",$entity.ignorePlayerCommRequests = true 1,"Static breaks across your display before a hooded officer in antique Third Assembly vestments speaks in eerie, measured cadence.
+oraHarmonicAmbushGreeting,OpenCommLink,"$entity.ora_harmonic_ambush score:100",$entity.ignorePlayerCommRequests = true 1,"Static breaks across your display before High Monitor Veren Kael appears aboard the bridge of the Chorus of Toban, draped in antique Third Assembly vestments.
 
-""Outsider. You carry sacred calibration tables stolen from the Silent Relay. Lower your shields and surrender the Haven Archive—or your vessel will be purged so the Chorus remains unbroken.""","cutCommLink:Cut the comm link and prepare for battle",
+""Outsider. You desecrated the Silent Relay and laid hands on Master Diana Maal's sacred calibration tables. Lower your shields—or we will burn your hull cleanly from the void so the Chorus endures.""","cutCommLink:Cut the comm link and prepare for battle",
 ,,,,,,
-# Stage 3: Resolution Choices (Kestrel / Vale / Sera Marlow),,,,,,
+# Stage 3: Resolution Choices (Kestrel / Vale / Sera Marlow) with Sponsor & Ambush Awareness,,,,,,
 oraQuestDeliverKestrelOpt,PopulateOptions,"$id == ora_director_kestrel
 $player.ora_quest_stage == DELIVER",,,"15:oraQuestDeliverKestrel:""Deliver the unredacted Diana Maal Harmonic Archive to Director Kestrel.""",
+oraQuestDeliverKestrelAmbushFromKestrelDo,DialogOptionSelected,"$option == oraQuestDeliverKestrel
+$player.ora_harmonic_ambush_defeated
+$player.ora_quest_sponsor == KESTREL score:30","ORA_CampaignCMD completeHarmonicQuest KESTREL
+FireAll PopulateOptions","Kestrel's eyes widen slightly as she reviews the unredacted Domain relay logs alongside High Monitor Veren Kael's blackened command ciphers from the Chorus of Toban.
+
+""You tracked the leak cleanly, broke their strike cell, and delivered the exact proof I hired you to find,"" she says with rare warmth. ""With Kael's cell-roster keys we can arrest the remaining zealots quietly, seal the amplifier nodes, and keep half a million trauma-scarred refugees steady without triggering panic across Poincaré or Chindi.""
+
+She authorizes an elevated priority disbursement—65,000 credits plus a 45,000-credit combat hazard bonus, two Invocation launchers, and full O.R.A. Weapons Blueprint Vault clearance. ""You have earned the Directorate's deepest trust, Captain.""",,
+oraQuestDeliverKestrelAmbushFromValeDo,DialogOptionSelected,"$option == oraQuestDeliverKestrel
+$player.ora_harmonic_ambush_defeated score:20","ORA_CampaignCMD completeHarmonicQuest KESTREL
+FireAll PopulateOptions","Kestrel raises an eyebrow as you bypass Steward Vale and place both the unredacted Haven Archive and Veren Kael's Monitor Detachment ciphers directly on her Directorate desk.
+
+""Steward Vale sent you digging—and yet you recognized that only executive authority can dismantle an armed cult cell cleanly,"" she remarks, reviewing the blackened keys from the Chorus of Toban. ""A wise judgment. With these ciphers we can purge the amplifiers quietly while keeping Master Maal's passive baseline intact.""
+
+She authorizes 110,000 credits total including combat hazard pay, two Invocation launchers, and O.R.A. Weapons Blueprint Vault clearance. ""Expect Vale to harbor doubts—but the Alliance is safer for your discretion.""",,
+oraQuestDeliverKestrelFriendlyDo,DialogOptionSelected,"$option == oraQuestDeliverKestrel
+ORA_CampaignCMD isFriendlyOrCommissioned score:10","ORA_CampaignCMD completeHarmonicQuest KESTREL
+FireAll PopulateOptions","Kestrel's expression goes utterly still as she scans the unredacted Domain relay logs and splinter amplifier schematics.
+
+""So the whispers were half-right—and far graver than the Council admitted,"" she says quietly. ""If we rip out Master Maal's baseline damper overnight, half a million fragile refugees lose the stability holding them together. If we let zealots amplify it, the Alliance becomes a gilded cage.""
+
+She seals the core behind Directorate encryption and wires 65,000 credits plus two Invocation launchers. ""Even without Kael's strike ciphers, your proven loyalty earns you full O.R.A. Weapons Blueprint Vault clearance. Leave the splinter mop-up to Directorate fleets.""",,
 oraQuestDeliverKestrelDo,DialogOptionSelected,$option == oraQuestDeliverKestrel,"ORA_CampaignCMD completeHarmonicQuest KESTREL
-FireAll PopulateOptions","Kestrel's expression goes utterly still as she scans the unredacted Domain relay logs and splinter amplifier schematics. For a long moment only the hum of Devaney's air scrubbers fills the channel.
+FireAll PopulateOptions","Kestrel's expression goes utterly still as she scans the unredacted Domain relay logs and splinter amplifier schematics.
 
-""So the whispers were half-right—and far more dangerous than the Council admitted,"" she says quietly. ""If we purge the baseline damper overnight, half a million trauma-scarred refugees lose the stability holding their lives together. If we let this splinter amplify it, the Alliance becomes a gilded cage.""
+""So the whispers were half-right—and far graver than the Council admitted,"" she says quietly. ""If we rip out Master Maal's baseline damper overnight, half a million fragile refugees lose the stability holding them together. If we let zealots amplify it, the Alliance becomes a gilded cage.""
 
-She seals the core behind Directorate encryption and authorizes a priority transfer to your flagship. ""I will quietly dismantle the splinter's amplifier network and keep Master Maal's baseline locked strictly passive. You have earned the Directorate's deepest trust, Captain—along with vault clearance and full compensation.""",,
+She seals the core behind Directorate encryption and authorizes 65,000 credits alongside two conserved Invocation launchers. ""Since Veren Kael's detachment slipped past you intact, Council security keeps restricted weapons blueprint vaults locked for now—still, you prevented an authoritarian nightmare.""",,
 ,,,,,,
 oraQuestDeliverValeOpt,PopulateOptions,"$id == ora_steward_soren
 $player.ora_quest_stage == DELIVER",,,"15:oraQuestDeliverVale:""Entrust the unredacted Diana Maal Harmonic Archive to Steward Vale.""",
+oraQuestDeliverValeAmbushDo,DialogOptionSelected,"$option == oraQuestDeliverVale
+$player.ora_harmonic_ambush_defeated score:20","ORA_CampaignCMD completeHarmonicQuest VALE
+FireAll PopulateOptions","Vale stares solemnly at the intact Monitor Detachment IFF ciphers recovered from the Chorus of Toban beside Master Maal's pre-Collapse logs, then bows his head in quiet relief.
+
+""High Monitor Kael's zealots moved against you in open space—and you broke them and brought back their cell keys,"" Vale murmurs. ""Now our reformist stewards can strip out every rogue amplifier node quietly without triggering civil strife, while preserving Master Maal's true warnings outside Directorate censorship.""
+
+He opens a conserved Third Assembly ordnance locker and wires an 85,000-credit archive stipend—adding rare Invocation, Incantation, Sempiternal, and Animus arms as combat reward. ""You preserved the conscience of the Assembly today, Captain.""",,
+oraQuestDeliverValeFromKestrelDo,DialogOptionSelected,"$option == oraQuestDeliverVale
+$player.ora_quest_sponsor == KESTREL score:10","ORA_CampaignCMD completeHarmonicQuest VALE
+FireAll PopulateOptions","Vale blinks in quiet astonishment as you set aside Director Kestrel's clearance and place the unredacted Domain logs directly in Third Assembly hands.
+
+""You took Kestrel's writ—yet brought Master Maal's true logs here rather than handing the Directorate another secret ledger,"" he murmurs, tracing the ethical lockouts on his glass slate. ""The Director will not thank either of us, but our reformists can dismantle the rogue amplifiers cleanly from within.""
+
+He unlocks a private ordnance locker, transferring 50,000 credits alongside Incantation and Sempiternal arms. ""Thank you for trusting principle over bureaucracy, Captain.""",,
 oraQuestDeliverValeDo,DialogOptionSelected,$option == oraQuestDeliverVale,"ORA_CampaignCMD completeHarmonicQuest VALE
 FireAll PopulateOptions","Vale closes his eyes briefly as the authentic pre-Collapse logs scroll across his archival glass. When he looks back up, relief and solemn determination share his face.
 
-""There it is—Master Maal's own ethical lockouts, stripped out by zealots who mistook obedience for peace,"" Vale whispers. ""Had the Directorate seized these logs alone, every line of her original writings would have been redacted forever. Instead, our reformist stewards aboard the Spore-ship will purge the amplifier routines and restore her true safeguard.""
+""There it is—Master Maal's own ethical lockouts, stripped out by zealots who mistook obedience for peace,"" Vale whispers. ""Had the Directorate seized these logs alone, every line questioning their baseline damper would have been buried forever. Instead, our reformist stewards will purge the amplifier routines cleanly.""
 
-He authorizes an archive disbursement and opens a private ordnance bay on Marble. ""Take these conserved Third Assembly weapons and our gratitude, Captain. You kept the heart of the Alliance honest.""",,
+He authorizes a 50,000-credit archive stipend and opens a conserved ordnance bay with Incantation and Sempiternal arms. ""Thank you, Captain. You kept the heart of the Alliance honest.""",,
 ,,,,,,
 oraQuestDeliverMarlowOpt,PopulateOptions,"$id == ora_marlow_twins
-$player.ora_quest_stage == DELIVER",,,"15:oraQuestDeliverMarlow:""Sell the unredacted Diana Maal Harmonic Archive to the Marlow Twins (220,000 credits).""",
+$player.ora_quest_stage == DELIVER",,,"15:oraQuestDeliverMarlow:""Sell the unredacted Diana Maal Harmonic Archive to the Marlow Twins.""",
+oraQuestDeliverMarlowAmbushDo,DialogOptionSelected,"$option == oraQuestDeliverMarlow
+$player.ora_harmonic_ambush_defeated score:10","ORA_CampaignCMD completeHarmonicQuest MARLOW
+FireAll PopulateOptions","Sera's grin widens into genuine delight as she inspects both the Haven Fleet archive and the charred Monitor Detachment IFF ciphers from the Chorus of Toban.
+
+""You stole the Alliance's dirtiest neural secret, smashed Veren Kael's secret-police cruiser, and brought us active Third Assembly keys?"" she laughs, tapping Dax's console off-screen. ""Those transponders alone are worth another 50,000 credits to Casaba couriers slipping past Outer Rim checkpoints.""
+
+160,000 credits hit your ledger immediately. ""Just don't expect tea on Poincaré anytime soon, Captain—Kestrel will burn half your Alliance reputation the moment she notices this leak went to Joy.""",,
 oraQuestDeliverMarlowDo,DialogOptionSelected,$option == oraQuestDeliverMarlow,"ORA_CampaignCMD completeHarmonicQuest MARLOW
 FireAll PopulateOptions","Sera lets out a low, appreciative whistle as she verifies the Haven Fleet signatures on her slate, then glances toward Dax off-screen.
 
-""Well now. Proof that the Alliance's spotless 'warmth' runs on an ancient neural stabilizer—and that their own cultists nearly weaponized it,"" she murmurs with a razor grin. ""We won't broadcast it to the whole Sector; raw scandal burns out too fast. Quiet leverage over Devaney's Council is worth ten times more in steady trade concessions.""
+""Well now. Solid telemetry proving the Alliance's spotless 'warmth' rides a pre-Collapse neural damper—and that their own cultists nearly amplified it,"" she murmurs with a razor grin. ""We won't waste it shouting from rooftops; silent tariff leverage over the Council pays ten times longer.""
 
-Your credit balance jumps instantly as Casaba escrow clears. ""Fair warning, Captain—Kestrel's auditors aren't blind, and they'll eventually notice whose transponder pulled those logs. Still, 220,000 credits buys plenty of armor plate. Pleasure doing real business.""",,
+Your credit balance jumps by 110,000 credits as Casaba escrow clears. ""Fair warning, Captain—your transponder signature on those stage-one pulls guarantees Kestrel is going to hammer your standing with the Alliance. Pleasure doing real business.""",,
+,,,,,,
+# Post-Quest VIP Reactivity (KESTREL / VALE / MARLOW / EXPOSE + Ghosts of the Third Assembly bridge),,,,,,
+oraKestrelPostQuestOpt,PopulateOptions,"$id == ora_director_kestrel
+$player.ora_quest_stage == DONE
+!$ora_kestrel_postQuestAsked",,,"45:oraKestrelPostQuestAsk:""How is the aftermath of the Harmonic Archive holding up?""",
+oraKestrelPostQuestKestrelWarn,DialogOptionSelected,"$option == oraKestrelPostQuestAsk
+$player.ora_quest_outcome == KESTREL
+!ORA_CampaignCMD isAssemblyBountyDone score:20","$ora_kestrel_postQuestAsked = true 0
+FireAll PopulateOptions","""Inside the core worlds, quietly—exactly how crises ought to end,"" Kestrel replies with a subtle nod. ""Every clinic firmware cycle is back on passive baseline. Still, intelligence suggests remnant hardliners loyal to a fanatic calling himself High Knight Cassian Vance are rallying around a rogue Enlightenment out in the fringes—keep an eye on our priority bounty boards.""",,
+oraKestrelPostQuestKestrelDone,DialogOptionSelected,"$option == oraKestrelPostQuestAsk
+$player.ora_quest_outcome == KESTREL score:10","$ora_kestrel_postQuestAsked = true 0
+FireAll PopulateOptions","""Quietly—exactly how I prefer crises to end,"" Kestrel replies with a subtle nod. ""Between dismantling the 3 Bodies relay and scattering Cassian Vance's Regency remnants, every clinic firmware cycle is clean again. The Council owes you more than it will ever put in a public ledger.""",,
+oraKestrelPostQuestVale,DialogOptionSelected,"$option == oraKestrelPostQuestAsk
+$player.ora_quest_outcome == VALE score:10","$ora_kestrel_postQuestAsked = true 0
+FireAll PopulateOptions","Kestrel's gaze cools a fraction, though her tone stays measured. ""Steward Vale's reformists beat my auditors to the amplifier nodes—and locked the historical logs behind Assembly seal. Not the chain of custody I requested, Captain, though I admit the firmware anomalies have ceased.""",,
+oraKestrelPostQuestMarlow,DialogOptionSelected,"$option == oraKestrelPostQuestAsk
+$player.ora_quest_outcome == MARLOW score:10","$ora_kestrel_postQuestAsked = true 0
+FireAll PopulateOptions","Kestrel's voice drops like freezing iron. ""Casaba Syndicate agents on Famine Orbital slapped redacted Haven Fleet telemetry across a closed tariff sub-committee last week, Captain. Every Directorate auditor now flags your transponder on sight—do not mistake open airlocks for forgiveness.""",,
+oraKestrelPostQuestExpose,DialogOptionSelected,"$option == oraKestrelPostQuestAsk
+$player.ora_quest_outcome == EXPOSE score:10","$ora_kestrel_postQuestAsked = true 0
+FireAll PopulateOptions","Kestrel stares through the holoprojector with icy restraint. ""You blew a century of delicate reconstruction cover wide open over open subspace, Captain. Half the labor wards on Chindi and Omale are demanding neural inspections before sunset, and Council doves are scrambling to shut down the baseline damper permanently. I hope your principled fireworks were worth the chaos.""",,
+,,,,,,
+oraValePostQuestOpt,PopulateOptions,"$id == ora_steward_soren
+$player.ora_quest_stage == DONE
+!$ora_vale_postQuestAsked",,,"45:oraValePostQuestAsk:""Has the Third Assembly settled down since the Harmonic Archive?""",
+oraValePostQuestValeWarn,DialogOptionSelected,"$option == oraValePostQuestAsk
+$player.ora_quest_outcome == VALE
+!ORA_CampaignCMD isAssemblyBountyDone score:20","$ora_vale_postQuestAsked = true 0
+FireAll PopulateOptions","""Our halls are calmer, though the storm is not wholly past,"" Vale says gently. ""Master Maal's original ethical lockouts hold across the clinics again, yet the zealots expelled from our chapters have begun gathering around a self-styled High Knight named Cassian Vance aboard a rogue Enlightenment. Watch our Alliance bounty notices if you fly the outer rim.""",,
+oraValePostQuestValeDone,DialogOptionSelected,"$option == oraValePostQuestAsk
+$player.ora_quest_outcome == VALE score:10","$ora_vale_postQuestAsked = true 0
+FireAll PopulateOptions","""More than you know, Captain,"" Vale says warmly. ""With both the 3 Bodies relay purged and Cassian Vance's Regency fanatics broken, Master Maal's ethical lockouts hold across every clinic. Peace without consent is not peace at all.""",,
+oraValePostQuestKestrel,DialogOptionSelected,"$option == oraValePostQuestAsk
+$player.ora_quest_outcome == KESTREL score:10","$ora_vale_postQuestAsked = true 0
+FireAll PopulateOptions","Vale offers a weary, philosophical sigh. ""Director Kestrel shut down the rogue amplifiers—for that I am grateful. Yet her auditors also sealed every unredacted record of Master Maal's warnings behind Directorate classification, keeping the quiet baseline running out of public sight.""",,
+oraValePostQuestMarlow,DialogOptionSelected,"$option == oraValePostQuestAsk
+$player.ora_quest_outcome == MARLOW score:10","$ora_vale_postQuestAsked = true 0
+FireAll PopulateOptions","Vale studies you with quiet sorrow. ""Syndicate couriers have been fencing snippets of Master Maal's stasis telemetry across black markets, Captain. The zealots panicked and scattered—sparing our clinics for now—but selling sacred memory to profiteers leaves a bitter taste.""",,
+oraValePostQuestExpose,DialogOptionSelected,"$option == oraValePostQuestAsk
+$player.ora_quest_outcome == EXPOSE score:10","$ora_vale_postQuestAsked = true 0
+FireAll PopulateOptions","Vale bows his head slowly. ""The Directorate's quiet comfort is shattered, and citizens on Chindi and Poincaré finally know the truth behind their implants. It will be an agonizing decade for the Council—yet perhaps Master Maal herself would agree that forced peace was never worth the lie.""",,
+,,,,,,
+oraMarlowPostQuestOpt,PopulateOptions,"$id == ora_marlow_twins
+$player.ora_quest_stage == DONE
+!$ora_marlow_postQuestAsked",,,"45:oraMarlowPostQuestAsk:""Did anything ever come of those Alliance neural-clinic rumors?""",
+oraMarlowPostQuestMarlow,DialogOptionSelected,"$option == oraMarlowPostQuestAsk
+$player.ora_quest_outcome == MARLOW score:10","$ora_marlow_postQuestAsked = true 0
+FireAll PopulateOptions","Sera raises a glass with a knowing smirk. ""Let's just say Alliance customs patrols suddenly stopped inspecting Casaba grain freighters quite so thoroughly. Best investment Dax and I made all year, Captain.""",,
+oraMarlowPostQuestExpose,DialogOptionSelected,"$option == oraMarlowPostQuestAsk
+$player.ora_quest_outcome == EXPOSE score:10","$ora_marlow_postQuestAsked = true 0
+FireAll PopulateOptions","Sera laughs outright and shakes her head. ""Oh, you had to go and dump the whole Haven telemetry cache over open Sector frequencies, didn't you? Killed our quiet blackmail auction dead—though half of Joy bought round after round watching Poincaré scramble to explain those Chindi implant audits. Bold move, Captain.""",,
+oraMarlowPostQuestOther,DialogOptionSelected,$option == oraMarlowPostQuestAsk,"$ora_marlow_postQuestAsked = true 0
+FireAll PopulateOptions","Sera shrugs lightly. ""Word is somebody locked down the Alliance's clinic firmware tight before any juicy logs hit the gray market. Shame—Dax would have paid top credit for that leverage. Still, plenty of other work in the Rim.""",,
 ,,,,,,
