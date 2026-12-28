@@ -17,6 +17,7 @@ SOUNDTRACK & AUDIO:
 
 PAINTJOBS & VISUALS:
   - Overhauled 6 ORA paintjob families (252 ship & weapon sprites across DiableVanguard, ScyAegis, VernalBloom, SolsticeAzure, EquinoxEmber, and BorealFrost) with custom geometric/fractal patterns, hull-aware masking, and crisp 1:1 combat-zoom clarity
+  - Rebuilt all 200 weapon sprites across all 8 new paintjob families (RedFractal, CrimsonObsidian, VernalBloom, SolsticeAzure, EquinoxEmber, BorealFrost, DiableVanguard, ScyAegis) using a unified Tartiflette-calibrated 5-stop global metallic curve, matched sensor optics, bare-metal steel barrels, and distinct per-family contrast so mounted turrets read clearly off both hulls and central spines
 
 VARIANTS & WEAPON INTEGRATION:
   - Incorporated vanilla High-Tech energy projectile weapons and DEM missiles into select ORA stock variants while maintaining exact ORA_design OP budgets and mirrored broadside discipline

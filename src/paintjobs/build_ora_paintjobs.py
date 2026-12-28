@@ -80,118 +80,90 @@ BASE_TEMPLATE_FILES: dict[str, str] = {
     "white": "08_base_white.png",
 }
 
-# Named weapon finish profiles (soft ORA pastel-metallic finishes so additive weapon glows & baked optics pop)
-WEAPON_PROFILES: dict[str, dict[str, tuple[int, int, int] | float | str | None]] = {
+# Named weapon finish profiles: Tartiflette-calibrated 5-stop GLOBAL metallic curves anchored directly
+# to Default ORA weapon absolute luminance L_def = [20, 70, 130, 185, 235] (preserving per-weapon
+# relative depth across large/medium/small turrets and crisp machined ribs/crevices), plus optional
+# optic/sensor core retinting and subtle outer perimeter grounding rim.
+WEAPON_CURVE_KNOTS = np.array([0.0, 20.0, 70.0, 130.0, 185.0, 235.0, 255.0], dtype=np.float32)
+
+WEAPON_PROFILES: dict[str, dict] = {
     "dusty_rose_silver": {
-        "main": (144, 136, 138),      # Soft warm dove-pewter with whisper of rose-ash (RedFractal)
-        "accent": None,
-        "crown": None,
-        "base": (88, 84, 88),         # Forged muted pewter for sempiternalHB/TB under-rings
-        "rim_strength": 30.0,
+        # RedFractal: Luminous Anodized Crimson-Garnet (crisp oxblood ribs, clear small/medium readability, no pink drift)
+        "stops": ((40, 15, 17), (102, 36, 40), (168, 66, 68), (212, 126, 120), (238, 196, 190)),
+        "optic": None,
+        "rim": 0.22,
     },
     "smoked_plum_slate": {
-        "main": (84, 78, 92),         # Smoked dusty plum-slate (Gunmetal readability + violet glow harmony)
-        "accent": None,
-        "crown": None,
-        "base": (58, 56, 66),
-        "rim_strength": 38.0,
+        # CrimsonObsidian: Forged Stealth Obsidian-Black + glowing imperial crimson optics (unique across all 15 ORA sets)
+        "stops": ((14, 15, 20), (38, 40, 52), (80, 84, 102), (144, 150, 172), (210, 216, 234)),
+        "optic": (250, 62, 78),
+        "rim": 0.22,
     },
     "vernal_pewter": {
-        "main": (94, 108, 98),        # Deeper muted vernal sage-pewter housing (rich calm backdrop for red optics & glows)
-        "accent": (148, 114, 122),    # Soft dusty sakura-pewter outer cheeks (ties turrets into hull blossom accent)
-        "crown": None,
-        "base": (64, 74, 68),         # Forged deep moss-iron for sempiternalHB/TB under-rings
-        "rim_strength": 36.0,
-        "border_boost": 0.26,
+        # VernalBloom: Botanical Celadon-Sage Enamel (warmer spring jade distinct from Aquamarine sea-teal)
+        "stops": ((20, 34, 26), (48, 84, 62), (88, 140, 104), (154, 190, 160), (214, 228, 210)),
+        "optic": (152, 240, 196),
+        "rim": 0.22,
     },
     "solstice_steel": {
-        "main": (88, 106, 120),       # Deeper Aegean navy-steel core (harmonizes with hull & makes red/amber optics pop)
-        "accent": (166, 142, 106),    # Muted weathered maritime brass/sandstone outer cheek plates
-        "crown": None,
-        "base": (56, 68, 80),         # Forged deep-sea navy under-rings
-        "rim_strength": 36.0,
-        "border_boost": 0.24,
+        # SolsticeAzure: Weathered Maritime Cerulean-Steel + golden-hour optics
+        "stops": ((18, 34, 56), (42, 78, 120), (74, 126, 178), (142, 180, 216), (208, 226, 242)),
+        "optic": (250, 210, 120),
+        "rim": 0.22,
     },
     "ember_bronze": {
-        "main": (104, 94, 82),        # Weathered autumn birch-bronze metallic (EquinoxEmber; grounded contrast for red optics)
-        "accent": (126, 74, 58),      # Muted burnt-maple russet outer cheek plates
-        "crown": None,
-        "base": (66, 60, 54),         # Forged autumn bronze under-rings
-        "rim_strength": 34.0,
-        "border_boost": 0.24,
+        # EquinoxEmber: Luminous Burnished Autumn Bronze + warm lantern-amber optics
+        "stops": ((38, 22, 16), (98, 56, 36), (168, 106, 72), (212, 164, 132), (238, 212, 192)),
+        "optic": (245, 188, 108),
+        "rim": 0.22,
     },
     "boreal_silver": {
-        "main": (108, 120, 138),      # Cool polar frost-steel metallic (BorealFrost; pairs cleanly with snow & midnight blue)
-        "accent": (56, 74, 104),      # Deep polar blue outer cheek plates
-        "crown": None,
-        "base": (56, 68, 86),         # Forged polar slate under-rings
-        "rim_strength": 34.0,
-        "border_boost": 0.24,
+        # BorealFrost: Arctic Silver-Glacier Steel + crisp polar-ice optics
+        "stops": ((22, 36, 46), (58, 88, 104), (112, 154, 174), (176, 208, 222), (228, 242, 248)),
+        "optic": (156, 226, 255),
+        "rim": 0.22,
     },
     "diable_oxide_iron": {
-        "main": (136, 58, 52),        # Authentic Diable oxide terracotta-red primary turret shroud (da_glaux/da_burchel DNA)
-        "accent": (46, 37, 34),       # Deep forged charcoal-bronze recessed rear/collar framing
-        "accent_mode": "recessed_rear",
-        "crown": None,
-        "stripe": (214, 188, 190),    # Narrow crisp rose-chalk transverse squadron stripe (~8-14% area, zero giant blob)
-        "unpainted_gunmetal": 0.52,   # Oiled dark charcoal-iron toning on bare-metal barrels & cradles
-        "unpainted_style": "warm",
-        "base": (44, 37, 35),
-        "rim_strength": 28.0,
-        "border_boost": 0.22,
+        # DiableVanguard: Cool Machined Wanzer Titanium-Pewter + electric-cyan optics (pops off dark spine AND rust flanks)
+        "stops": ((26, 30, 36), (68, 76, 86), (126, 138, 152), (184, 196, 208), (230, 238, 244)),
+        "optic": (72, 214, 252),
+        "rim": 0.24,
     },
     "scy_gunmetal": {
-        "main": (68, 86, 100),        # Authentic deep SCY steel slate-blue housing (SCY_kacc/hemor/orion DNA)
-        "accent": (140, 146, 152),    # Matte SCY battleship-grey outer cheek plates (no icy whiteout)
-        "crown": (46, 51, 57),        # Dark forged charcoal mechanical breech/recoil spine
-        "stripe": (176, 122, 62),     # Signature SCY burnt ochre-amber 2px transverse breech identification band
-        "unpainted_gunmetal": 0.30,   # Cool oiled graphite-slate on bare-metal barrels
-        "unpainted_style": "cool",
-        "base": (44, 49, 55),
-        "rim_strength": 28.0,
-        "border_boost": 0.38,
+        # ScyAegis: Weathered SCY Industrial Ochre-Brass + sky-ice optics (distinct from bright gold Imperial)
+        "stops": ((34, 24, 14), (78, 56, 28), (142, 104, 52), (192, 162, 118), (226, 208, 180)),
+        "optic": (146, 208, 242),
+        "rim": 0.24,
     },
     "titanium_slate": {
-        "main": (120, 123, 130),      # Restrained machined titanium-slate
-        "accent": None,
-        "crown": None,
-        "base": (78, 81, 88),
-        "rim_strength": 34.0,
+        "stops": ((24, 26, 30), (62, 66, 74), (124, 130, 140), (180, 186, 196), (228, 232, 240)),
+        "optic": None,
+        "rim": 0.20,
     },
     "carbon_obsidian": {
-        "main": (62, 66, 76),         # Sleek dark carbon-obsidian
-        "accent": None,
-        "crown": None,
-        "base": (46, 50, 58),
-        "rim_strength": 42.0,
+        "stops": ((16, 18, 24), (40, 44, 54), (82, 88, 102), (138, 146, 162), (196, 202, 214)),
+        "optic": None,
+        "rim": 0.20,
     },
     "grey_steel": {
-        "main": (132, 134, 138),      # Neutral machined grey steel with subtle dark slate cheeks
-        "accent": (92, 94, 100),
-        "crown": None,
-        "base": (76, 78, 82),
-        "rim_strength": 36.0,
+        "stops": ((26, 28, 32), (66, 68, 74), (130, 134, 142), (184, 188, 196), (230, 234, 240)),
+        "optic": None,
+        "rim": 0.20,
     },
     "dark_grey_steel": {
-        "main": (92, 95, 102),        # Forged darker grey steel
-        "accent": None,
-        "crown": None,
-        "base": (66, 68, 74),
-        "rim_strength": 38.0,
+        "stops": ((20, 22, 26), (48, 52, 58), (96, 100, 110), (152, 158, 168), (204, 208, 218)),
+        "optic": None,
+        "rim": 0.20,
     },
     "obsidian_steel": {
-        "main": (64, 68, 78),         # Sleek dark cool obsidian-gunmetal
-        "accent": None,
-        "crown": None,
-        "base": (48, 52, 60),
-        "rim_strength": 42.0,
+        "stops": ((16, 18, 26), (38, 44, 56), (78, 86, 104), (134, 142, 162), (194, 200, 216)),
+        "optic": None,
+        "rim": 0.20,
     },
     "pure_grey_steel": {
-        "main": (128, 130, 134),      # Monotone machined grey steel (universal neutral)
-        "accent": None,
-        "crown": None,
-        "base": (76, 78, 82),
-        "rim_strength": 36.0,
+        "stops": ((26, 28, 30), (64, 66, 70), (128, 130, 136), (182, 184, 190), (228, 230, 234)),
+        "optic": None,
+        "rim": 0.20,
     },
 }
 
@@ -2932,120 +2904,16 @@ def slice_sheet(sheet: np.ndarray, out_ships_dir: Path, hulls: list[dict]) -> tu
     return float(min(ious)), float(np.mean(ious))
 
 
-def _build_weapon_trim_mask(wmask: np.ndarray, gf_lum: np.ndarray) -> np.ndarray:
-    """Bilaterally symmetrical outer-cheek armor trim mask snapped to turret panel seams."""
-    H, W = wmask.shape
-    paintable = wmask > 0.35
-    ys, xs = np.where(paintable)
-    if len(xs) == 0:
-        return np.zeros((H, W), dtype=np.float32)
-
-    x0, x1, y0, y1 = int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
-    cx = 0.5 * (x0 + x1)
-    half_w, span_y = max(0.5 * (x1 - x0), 1.0), max(float(y1 - y0), 1.0)
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    nx = np.abs(xx - cx) / half_w
-    ny = (yy - y0) / span_y
-
-    bright_plates = paintable & (gf_lum >= 120.0)
-    lbl, n_comp = ndimage.label(bright_plates)
-    trim = np.zeros((H, W), dtype=bool)
-    plate_hits = 0
-    for cid in range(1, n_comp + 1):
-        comp = lbl == cid
-        area = int(comp.sum())
-        if area >= 4 and float(nx[comp].min()) >= 0.28 and float(np.median(nx[comp])) >= 0.58:
-            trim |= comp
-            plate_hits += area
-
-    if plate_hits > 0:
-        trim = ndimage.binary_dilation(trim, structure=np.ones((3, 3), dtype=bool)) & paintable
-
-    frac = trim.sum() / max(int(paintable.sum()), 1)
-    if frac < 0.18 or frac > 0.58:
-        trim = paintable & ((nx >= 0.62) | ((nx >= 0.44) & (ny >= 0.18) & (ny <= 0.68) & (nx + 0.25 * (1.0 - ny) >= 0.64)))
-
-    trim_f = trim.astype(np.float32)
-    sub = trim_f[y0:y1 + 1, x0:x1 + 1]
-    trim_f[y0:y1 + 1, x0:x1 + 1] = np.maximum(sub, sub[:, ::-1])
-    return trim_f * (wmask > 0.1).astype(np.float32)
-
-
-def _build_weapon_crown_mask(wmask: np.ndarray, trim_w: np.ndarray, gf_lum: np.ndarray) -> np.ndarray:
-    """Bilaterally symmetrical center turret crown/cap accent mask for 3-tone weapon profiles."""
-    H, W = wmask.shape
-    paintable = (wmask > 0.35) & (trim_w < 0.25)
-    ys, xs = np.where(wmask > 0.35)
-    if len(xs) == 0:
-        return np.zeros((H, W), dtype=np.float32)
-
-    x0, x1, y0, y1 = int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
-    cx = 0.5 * (x0 + x1)
-    half_w, span_y = max(0.5 * (x1 - x0), 1.0), max(float(y1 - y0), 1.0)
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    nx = np.abs(xx - cx) / half_w
-    ny = (yy - y0) / span_y
-
-    crown = paintable & (nx <= 0.36) & (ny >= 0.16) & (ny <= 0.78) & (gf_lum >= 145.0)
-    if crown.sum() < 6:
-        crown = paintable & (nx <= 0.30) & (ny >= 0.22) & (ny <= 0.72) & (gf_lum >= 120.0)
-
-    cf = crown.astype(np.float32)
-    sub = cf[y0:y1 + 1, x0:x1 + 1]
-    cf[y0:y1 + 1, x0:x1 + 1] = np.maximum(sub, sub[:, ::-1])
-    return cf * (wmask > 0.1).astype(np.float32)
-
-
-def _build_weapon_recessed_rear_mask(wmask: np.ndarray, ratio: np.ndarray) -> np.ndarray:
-    """Bilaterally symmetrical recessed rear-collar / shadow housing mask (Diable oxide-iron weapon DNA)."""
-    H, W = wmask.shape
-    paintable = wmask > 0.35
-    ys, xs = np.where(paintable)
-    if len(xs) == 0:
-        return np.zeros((H, W), dtype=np.float32)
-    x0, x1, y0, y1 = int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
-    span_y = max(float(y1 - y0), 1.0)
-    yy = np.arange(H, dtype=np.float32)[:, None]
-    ny = (yy - y0) / span_y
-    rear = paintable & ((ny >= 0.74) | (ratio < 0.62))
-    rf = rear.astype(np.float32)
-    sub = rf[y0:y1 + 1, x0:x1 + 1]
-    rf[y0:y1 + 1, x0:x1 + 1] = np.maximum(sub, sub[:, ::-1])
-    return rf * (wmask > 0.1).astype(np.float32)
-
-
-def _build_weapon_stripe_mask(
-    wmask: np.ndarray,
-    gf_lum: np.ndarray,
-    ratio: np.ndarray,
-    core_protect: np.ndarray,
-    is_diable: bool,
-) -> np.ndarray:
-    """Crisp bilaterally symmetrical narrow transverse identification band across weapon breech/shroud."""
-    H, W = wmask.shape
-    paintable = wmask > 0.45
-    ys, xs = np.where(paintable)
-    if len(xs) == 0:
-        return np.zeros((H, W), dtype=np.float32)
-    x0, x1, y0, y1 = int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
-    span_y = max(float(y1 - y0), 1.0)
-    yy = np.arange(H, dtype=np.float32)[:, None]
-
-    if is_diable:
-        # Authentic DA narrow rose-chalk transverse band (3px small/med, 4px large; ~8-14% area, zero giant blob)
-        band_h = 4.0 if span_y >= 36.0 else 3.0
-        y_mid = y0 + 0.44 * span_y
-        band = paintable & (yy >= y_mid - 0.5 * band_h) & (yy < y_mid + 0.5 * band_h) & (gf_lum >= 90.0) & (core_protect < 0.20)
-    else:
-        # Authentic SCY 2px burnt ochre-amber transverse breech band (~4.5-7.5% area)
-        band_h = 2.4 if span_y >= 24.0 else 1.8
-        y_mid = y0 + (0.51 if span_y >= 24.0 else 0.55) * span_y
-        band = paintable & (yy >= y_mid - 0.5 * band_h) & (yy < y_mid + 0.5 * band_h) & (ratio > 0.55) & (core_protect < 0.20)
-
-    sf = band.astype(np.float32)
-    sub = sf[y0:y1 + 1, x0:x1 + 1]
-    sf[y0:y1 + 1, x0:x1 + 1] = np.maximum(sub, sub[:, ::-1])
-    return sf * (wmask > 0.2).astype(np.float32)
+def _eval_weapon_curve(g_lum: np.ndarray, stops_5: np.ndarray) -> np.ndarray:
+    """Evaluate a Tartiflette-calibrated 5-stop global metallic curve keyed to absolute Default luminance."""
+    c_zero = np.clip(stops_5[0] * 0.45, 6.0, 255.0)
+    c_max = np.clip(stops_5[4] * 1.05 + 8.0, 0.0, 252.0)
+    full = np.vstack([c_zero, stops_5, c_max])
+    flat = g_lum.ravel()
+    out = np.empty((flat.size, 3), dtype=np.float32)
+    for ch in range(3):
+        out[:, ch] = np.interp(flat, WEAPON_CURVE_KNOTS, full[:, ch])
+    return out.reshape((*g_lum.shape, 3))
 
 
 def recolor_ora_weapons(
@@ -3055,117 +2923,78 @@ def recolor_ora_weapons(
     crown_override: tuple[int, int, int] | None = None,
     border_boost_override: float | None = None,
 ) -> int:
+    """Recolor all 25 ORA weapon sprites using a Tartiflette-calibrated global 5-stop metallic curve
+    anchored to Default absolute luminance (preserving authentic per-weapon depth hierarchy, deep
+    machined crevices, untouched bare-metal barrels, optional matched optic cores, and a subtle
+    1px outer turret separation rim)."""
+    del crown_override  # Unified single-hue weapon focal identity (never camo-split 24px turrets)
     prof = WEAPON_PROFILES[profile_name]
     out_weapons_dir.mkdir(parents=True, exist_ok=True)
     ref_sets = ["GreenFractal", "Gunmetal", "Imperial", "Invader", "Aquamarine"]
+    base_w = MOD_ROOT / "graphics" / "ORA" / "weapons"
     gf_w = PJ_GRAPHICS / "GreenFractal" / "weapons"
-    t_main = np.array(prof["main"], dtype=np.float32).reshape(1, 1, 3)
-    acc_val = accent_override if accent_override is not None else prof["accent"]
-    t_acc = np.array(acc_val, dtype=np.float32).reshape(1, 1, 3) if acc_val is not None else None
-    accent_mode = prof.get("accent_mode")
-    crown_val = crown_override if crown_override is not None else prof.get("crown")
-    t_crown = np.array(crown_val, dtype=np.float32).reshape(1, 1, 3) if crown_val is not None else None
-    stripe_val = prof.get("stripe")
-    t_stripe = np.array(stripe_val, dtype=np.float32).reshape(1, 1, 3) if stripe_val is not None else None
-    unp_gunmetal = float(prof.get("unpainted_gunmetal", 0.0) or 0.0)
-    unp_style = str(prof.get("unpainted_style") or "warm")
-    t_base = np.array(prof["base"], dtype=np.float32).reshape(1, 1, 3)
-    rim_str = float(prof["rim_strength"])
-    border_boost = float(prof.get("border_boost", 0.0)) if border_boost_override is None else float(border_boost_override)
+
+    if accent_override is not None:
+        m = np.array(accent_override, dtype=np.float32)
+        stops_5 = np.stack([
+            np.clip(m * 0.24, 12.0, 200.0),
+            np.clip(m * 0.56, 20.0, 220.0),
+            np.clip(m, 30.0, 235.0),
+            np.clip(m * 0.65 + 78.0, 0.0, 240.0),
+            np.clip(m * 0.35 + 158.0, 0.0, 248.0),
+        ], axis=0)
+        optic_rgb = prof.get("optic")
+    else:
+        stops_5 = np.array(prof["stops"], dtype=np.float32)
+        optic_rgb = prof.get("optic")
+
+    default_rim = float(prof.get("rim", 0.22))
+    rim_strength = default_rim if border_boost_override is None else float(np.clip(border_boost_override, 0.0, 0.45))
 
     count = 0
     for wp in sorted(gf_w.glob("*.png")):
         is_under = wp.name in ("ora_sempiternalHB.png", "ora_sempiternalTB.png")
-        t_steel = t_base if is_under else t_main
-
+        def_arr = np.array(Image.open(base_w / wp.name).convert("RGBA"))
         arrs = [np.array(Image.open(PJ_GRAPHICS / s / "weapons" / wp.name).convert("RGBA")) for s in ref_sets]
-        gf_arr, gm_arr = arrs[0], arrs[1]
-        rgb_stack = np.stack([a[..., :3].astype(np.float32) for a in arrs], axis=0)
+        gm_rgb = arrs[1][..., :3].astype(np.float32)
+        aq_rgb = arrs[4][..., :3].astype(np.float32)
+        def_rgb = def_arr[..., :3].astype(np.float32)
+
+        rgb_stack = np.stack([def_rgb, *[a[..., :3].astype(np.float32) for a in arrs]], axis=0)
         spread = (rgb_stack.max(axis=0) - rgb_stack.min(axis=0)).max(axis=2)
 
-        gm_rgb = gm_arr[..., :3].astype(np.float32)
         red_excess = np.minimum(gm_rgb[..., 0] - gm_rgb[..., 1], gm_rgb[..., 0] - gm_rgb[..., 2])
-        core_protect = smoothstep(18.0, 32.0, red_excess) * (gf_arr[..., 3] > 20).astype(np.float32)
-        wmask = smoothstep(4.0, 18.0, spread) * (1.0 - core_protect) * (gf_arr[..., 3] > 0).astype(np.float32)
+        core_protect = smoothstep(18.0, 32.0, red_excess) * (def_arr[..., 3] > 20).astype(np.float32)
+        wmask = smoothstep(4.0, 18.0, spread) * (1.0 - core_protect) * (def_arr[..., 3] > 0).astype(np.float32)
 
-        gf_rgb = gf_arr[..., :3].astype(np.float32)
-        base_weapon_rgb = gf_rgb * (1.0 - core_protect[..., None]) + gm_rgb * core_protect[..., None]
+        base_weapon_rgb = def_rgb * (1.0 - core_protect[..., None]) + gm_rgb * core_protect[..., None]
+        if optic_rgb is not None and (core_protect > 0.05).any():
+            opt = np.array(optic_rgb, dtype=np.float32).reshape(1, 1, 3)
+            core_v = np.clip(gm_rgb.max(axis=2) / 225.0, 0.25, 1.15)[..., None]
+            hot = smoothstep(185.0, 245.0, gm_rgb.max(axis=2))[..., None]
+            tinted_core = np.clip(opt * core_v * (1.0 - 0.35 * hot) + 255.0 * (0.35 * hot), 0.0, 255.0)
+            base_weapon_rgb = def_rgb * (1.0 - core_protect[..., None]) + tinted_core * core_protect[..., None]
 
-        # Optional oiled-gunmetal toning on unpainted bare-metal barrels & turret cradles (preserves glowing cores!)
-        if unp_gunmetal > 0.0:
-            bare_w = ((1.0 - wmask) * (1.0 - core_protect) * (gf_arr[..., 3] > 20).astype(np.float32))
-            if bare_w.any():
-                u_lum = 0.2126 * base_weapon_rgb[..., 0] + 0.7152 * base_weapon_rgb[..., 1] + 0.0722 * base_weapon_rgb[..., 2]
-                u01 = np.clip(base_weapon_rgb / 255.0, 0.0, 1.0)
-                if unp_style == "cool":
-                    oiled = np.power(u01, 1.18) * np.array([0.70, 0.74, 0.79], dtype=np.float32).reshape(1, 1, 3) * 255.0
-                    spec_keep = 0.45 * smoothstep(195.0, 225.0, u_lum)[..., None]
-                    floor_rgb = np.array([18.0, 20.0, 23.0], dtype=np.float32).reshape(1, 1, 3)
-                else:
-                    oiled = np.power(u01, 1.32) * np.array([0.64, 0.58, 0.54], dtype=np.float32).reshape(1, 1, 3) * 255.0
-                    spec_keep = 0.40 * smoothstep(195.0, 225.0, u_lum)[..., None]
-                    floor_rgb = np.array([20.0, 17.0, 16.0], dtype=np.float32).reshape(1, 1, 3)
-                oiled = np.maximum(oiled * (1.0 - spec_keep) + base_weapon_rgb * spec_keep, floor_rgb)
-                bw3 = bare_w[..., None]
-                base_weapon_rgb = base_weapon_rgb * (1.0 - bw3) + oiled * bw3
+        # Global unclipped luminance signal (smoothly recovers top-end specular detail from Aquamarine where Default clips)
+        def_lum = 0.2126 * def_rgb[..., 0] + 0.7152 * def_rgb[..., 1] + 0.0722 * def_rgb[..., 2]
+        aq_lum = 0.2126 * aq_rgb[..., 0] + 0.7152 * aq_rgb[..., 1] + 0.0722 * aq_rgb[..., 2]
+        clip_w = smoothstep(235.0, 254.0, def_rgb.max(axis=2))
+        g_lum = def_lum * (1.0 - 0.35 * clip_w) + (aq_lum * 1.18) * (0.35 * clip_w)
 
-        gf_lum = 0.2126 * gf_rgb[..., 0] + 0.7152 * gf_rgb[..., 1] + 0.0722 * gf_rgb[..., 2]
-        m_bool = wmask > 0.65
-        med = float(np.median(gf_lum[m_bool])) if m_bool.sum() > 10 else 195.0
-        ratio = np.clip(gf_lum / max(med, 1.0), 0.20, 1.40)
-
-        rim = np.maximum(ratio - 1.00, 0.0) * (24.0 if is_under else rim_str)
-        main_lum = float(0.2126 * t_steel[0, 0, 0] + 0.7152 * t_steel[0, 0, 1] + 0.0722 * t_steel[0, 0, 2])
-        if main_lum > 140.0:
-            eff_ratio = np.where(ratio <= 1.12, ratio, 1.12 + 0.25 * np.tanh((ratio - 1.12) / 0.35))
-            steel_rgb = np.clip(t_steel * eff_ratio[..., None] + rim[..., None] * 0.45, 0.0, 245.0)
-        else:
-            steel_rgb = np.clip(
-                t_steel * ratio[..., None] + rim[..., None] * np.array([0.96, 0.98, 1.05], dtype=np.float32).reshape(1, 1, 3),
-                0.0,
-                250.0,
-            )
-
-        recolored = steel_rgb
-        trim_w = np.zeros_like(wmask)
-        if t_acc is not None and not is_under:
-            if accent_mode == "recessed_rear":
-                trim_w = _build_weapon_recessed_rear_mask(wmask, ratio)
-            else:
-                trim_w = _build_weapon_trim_mask(wmask, gf_lum)
-            acc_ratio = np.where(ratio <= 1.18, ratio, 1.18 + 0.32 * np.tanh((ratio - 1.18) / 0.45))
-            acc_rgb = np.clip(t_acc * acc_ratio[..., None], 0.0, 250.0)
-            recolored = recolored * (1.0 - trim_w[..., None]) + acc_rgb * trim_w[..., None]
-
-        if t_crown is not None and not is_under:
-            crown_w = _build_weapon_crown_mask(wmask, trim_w, gf_lum)[..., None]
-            c_ratio = np.where(ratio <= 1.12, ratio, 1.12 + 0.22 * np.tanh((ratio - 1.12) / 0.35))
-            crown_rgb_img = np.clip(t_crown * c_ratio[..., None], 0.0, 248.0)
-            recolored = recolored * (1.0 - crown_w) + crown_rgb_img * crown_w
-
-        stripe_w = np.zeros_like(wmask)
-        if t_stripe is not None and not is_under:
-            is_diable_wpn = (profile_name == "diable_oxide_iron")
-            stripe_w = _build_weapon_stripe_mask(wmask, gf_lum, ratio, core_protect, is_diable=is_diable_wpn)
-            s_ratio = np.where(ratio <= 1.10, np.maximum(ratio, 0.72), 1.10 + 0.18 * np.tanh((ratio - 1.10) / 0.35))
-            stripe_rgb_img = np.clip(t_stripe * s_ratio[..., None], 0.0, 242.0)
-            recolored = recolored * (1.0 - stripe_w[..., None]) + stripe_rgb_img * stripe_w[..., None]
-
-        out = gf_arr.copy()
+        recolored = _eval_weapon_curve(g_lum, stops_5)
+        if is_under:
+            # Sempiternal under-rings are primarily machined bare-metal cradles with a light (~38%) faction wash
+            neutral_steel = np.repeat(def_lum[..., None], 3, axis=2)
+            recolored = neutral_steel * 0.62 + recolored * 0.38
         wm3 = wmask[..., None]
         final_rgb = base_weapon_rgb * (1.0 - wm3) + recolored * wm3
-        if border_boost > 0.0:
-            # Deepen dark weapon panel seams & add crisp 1px outer turret border without touching glowing cores
-            groove = (1.0 - smoothstep(0.45, 0.78, ratio)) * (0.34 * border_boost)
-            w_ed = ndimage.distance_transform_edt(gf_arr[..., 3] > 20).astype(np.float32)
-            w_rim = (1.0 - smoothstep(0.8, 1.8, w_ed)) * (0.42 * border_boost)
-            if t_acc is not None and not is_under:
-                gxt, gyt = np.abs(np.gradient(trim_w))
-                t_edge = np.clip(np.hypot(gxt, gyt) * 1.4, 0.0, 1.0) * (0.28 * border_boost)
-            else:
-                t_edge = 0.0
-            w_border = (1.0 - np.maximum(np.maximum(groove, w_rim), t_edge) * (1.0 - core_protect))[..., None]
-            final_rgb = np.clip(final_rgb * w_border, 0.0, 255.0)
+
+        if rim_strength > 0.0:
+            w_ed = ndimage.distance_transform_edt(def_arr[..., 3] > 20).astype(np.float32)
+            rim_dark = (1.0 - smoothstep(0.7, 1.6, w_ed)) * rim_strength * (1.0 - core_protect)
+            final_rgb = np.clip(final_rgb * (1.0 - rim_dark[..., None]), 0.0, 255.0)
+
+        out = def_arr.copy()
         out[..., :3] = np.clip(np.rint(final_rgb), 0, 255).astype(np.uint8)
         out[out[..., 3] == 0, :3] = 0
         Image.fromarray(out, mode="RGBA").save(out_weapons_dir / wp.name)
@@ -3486,6 +3315,7 @@ def main() -> None:
     parser.add_argument("--deck-target-lum", type=float, default=52.0)
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--install", action="store_true", help="Install into graphics/ORA/paintjobs/ and data/config/paintjobs/.")
+    parser.add_argument("--weapons-only", action="store_true", help="Rebuild only the 25 weapon sprites per package without regenerating ships or configs.")
     parser.add_argument("--compare", action="store_true", help="Render comparison sheet of all installed ORA paintjobs.")
     parser.add_argument("--full-catalog", action="store_true", help="Render full 17-ship/fighter + 25-weapon catalog sheets for the built packages.")
     args = parser.parse_args()
@@ -3552,9 +3382,27 @@ def main() -> None:
     built_dirs: list[tuple[str, Path]] = []
     for pid in selected:
         cfg = registry[pid]
-        base_rgba = np.array(Image.open(TEMPLATES_DIR / BASE_TEMPLATE_FILES[cfg["base_template"]]).convert("RGBA"))
         pkg_dir = args.out_dir / pid
         pkg_dir.mkdir(parents=True, exist_ok=True)
+
+        wprof = cfg.get("weapon_profile", "grey_steel") if args.weapon_profile == "auto" else args.weapon_profile
+        wacc = args.weapon_accent_rgb or cfg.get("weapon_accent_rgb")
+        wcrown = cfg.get("weapon_crown_rgb")
+        wborder = args.weapon_border_boost if args.weapon_border_boost is not None else cfg.get("weapon_border_boost")
+
+        if args.weapons_only:
+            target_wdir = (PJ_GRAPHICS / pid / "weapons") if args.install else (pkg_dir / "weapons")
+            n_wpn = recolor_ora_weapons(
+                wprof,
+                target_wdir,
+                accent_override=wacc,
+                crown_override=wcrown,
+                border_boost_override=wborder,
+            )
+            print(f"Rebuilt {pid} weapons -> {target_wdir} ({n_wpn} weapons [{wprof}])")
+            continue
+
+        base_rgba = np.array(Image.open(TEMPLATES_DIR / BASE_TEMPLATE_FILES[cfg["base_template"]]).convert("RGBA"))
 
         seed_off = int(cfg.get("seed_offset", 0))
         pat_name = "ora_fractal_asym" if cfg["pattern"] == "greenfractal_recolor" else cfg["pattern"]
@@ -3602,10 +3450,6 @@ def main() -> None:
             min_iou, mean_iou = recolor_from_greenfractal_ships(cfg["palette"]["base"], pkg_dir / "ships", comp, hulls)
         else:
             min_iou, mean_iou = slice_sheet(comp, pkg_dir / "ships", hulls)
-        wprof = cfg.get("weapon_profile", "grey_steel") if args.weapon_profile == "auto" else args.weapon_profile
-        wacc = args.weapon_accent_rgb or cfg.get("weapon_accent_rgb")
-        wcrown = cfg.get("weapon_crown_rgb")
-        wborder = args.weapon_border_boost if args.weapon_border_boost is not None else cfg.get("weapon_border_boost")
         n_wpn = recolor_ora_weapons(
             wprof,
             pkg_dir / "weapons",
