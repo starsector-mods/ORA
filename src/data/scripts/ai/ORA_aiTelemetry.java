@@ -93,8 +93,8 @@ final class ORA_aiTelemetry {
         String tgtId = (target.getHullSpec() != null) ? target.getHullSpec().getHullId() : target.getId();
         logRaw(now, "MISSILE_FIRE", "wep=" + wid + " role=" + roleName + " ammo=" + ammo
                 + " tgt=" + tgtId + " dist=" + Math.round(dist)
-                + " tgtFlux=" + pct(ORA_broadsideManeuver.getTargetFluxLevel(target))
-                + " tgtShld=" + (ORA_broadsideManeuver.isTargetShieldOn(target) ? "ON" : "OFF")
+                + " tgtFlux=" + pct(ORA_combatAIUtil.fluxLevel(target))
+                + " tgtShld=" + (ORA_combatAIUtil.isShieldOn(target) ? "ON" : "OFF")
                 + " inFlight=" + inFlight);
     }
 
@@ -161,8 +161,10 @@ final class ORA_aiTelemetry {
             if (signedBrg >= 75f && signedBrg <= 105f) stableBroadsideTime += stepDt;
         }
 
-        // Accumulate engagedTime & outOfRangeTime across BOTH APPROACH and ENGAGE (whenever target valid & !backingOff)
-        boolean inCombatSample = validTarget && bb.targetDist < 50000f && bb.effectiveBroadsideRange > 0f && !backingOff;
+        // Accumulate engagedTime & outOfRangeTime inside combat envelope (excluding crossing transit & backingOff)
+        boolean inCombatSample = validTarget && !bb.crossingActive
+                && bb.targetDist <= Math.max(2500f, bb.effectiveBroadsideRange * 2.0f)
+                && bb.effectiveBroadsideRange > 0f && !backingOff;
         weaponSampleAccum = inCombatSample ? (weaponSampleAccum + stepDt) : 0f;
         boolean runDpsScan = inCombatSample && weaponSampleAccum >= 0.10f;
         float wDt = runDpsScan ? weaponSampleAccum : 0f;
@@ -196,7 +198,7 @@ final class ORA_aiTelemetry {
         for (int i = 0, size = weapons.size(); i < size; i++) {
             WeaponAPI w = weapons.get(i);
             if (w == null || w.isDecorative() || w.isDisabled() || w.getSlot() == null || w.getSpec() == null) continue;
-            if (ORA_broadsideManeuver.isPurePD(w) || w.hasAIHint(AIHints.ANTI_FTR) || w.hasAIHint(AIHints.SYSTEM)) continue;
+            if (ORA_broadsideSensors.isPurePD(w) || w.hasAIHint(AIHints.ANTI_FTR) || w.hasAIHint(AIHints.SYSTEM)) continue;
 
             boolean firing = w.isFiring() || w.isInBurst();
             if (solidActiveNow && !solidFiredOffensive && w.getType() == WeaponType.ENERGY && firing) solidFiredOffensive = true;
@@ -204,15 +206,15 @@ final class ORA_aiTelemetry {
 
             boolean isDiscMsl = (discipline != null) ? discipline.hasMissileProfile(w) : (w.getType() == WeaponType.MISSILE);
             boolean isHarass = isDiscMsl && (discipline != null) && discipline.isLongRangeHarassWeapon(w);
-            ORA_broadsideManeuver.TacticalWeaponTier tier = ORA_broadsideManeuver.classifyTacticalTier(w, isDiscMsl, isHarass);
-            if (tier != ORA_broadsideManeuver.TacticalWeaponTier.PRIMARY_GUN
-                    && tier != ORA_broadsideManeuver.TacticalWeaponTier.PRIMARY_ENERGY_LAUNCHER
-                    && tier != ORA_broadsideManeuver.TacticalWeaponTier.DUAL_PURPOSE_PD) continue;
-            if (isBroadsider && evalSide != 0 && !ORA_broadsideManeuver.canCoverBroadside(w, evalSide)) continue;
+            ORA_broadsideWeaponEval.TacticalWeaponTier tier = ORA_broadsideWeaponEval.classifyTacticalTier(w, isDiscMsl, isHarass);
+            if (tier != ORA_broadsideWeaponEval.TacticalWeaponTier.PRIMARY_GUN
+                    && tier != ORA_broadsideWeaponEval.TacticalWeaponTier.PRIMARY_ENERGY_LAUNCHER
+                    && tier != ORA_broadsideWeaponEval.TacticalWeaponTier.DUAL_PURPOSE_PD) continue;
+            if (isBroadsider && evalSide != 0 && !ORA_broadsideSensors.canCoverBroadside(w, evalSide)) continue;
 
-            float wDps = ORA_broadsideManeuver.computeSustainedDpsWeight(w);
-            if (tier == ORA_broadsideManeuver.TacticalWeaponTier.PRIMARY_ENERGY_LAUNCHER) wDps *= ORA_broadsideManeuver.REGEN_ENERGY_LAUNCHER_WEIGHT;
-            else if (tier == ORA_broadsideManeuver.TacticalWeaponTier.DUAL_PURPOSE_PD) wDps *= ORA_broadsideManeuver.DUAL_PURPOSE_PD_WEIGHT;
+            float wDps = ORA_broadsideWeaponEval.computeSustainedDpsWeight(w);
+            if (tier == ORA_broadsideWeaponEval.TacticalWeaponTier.PRIMARY_ENERGY_LAUNCHER) wDps *= ORA_broadsideWeaponEval.REGEN_ENERGY_LAUNCHER_WEIGHT;
+            else if (tier == ORA_broadsideWeaponEval.TacticalWeaponTier.DUAL_PURPOSE_PD) wDps *= ORA_broadsideWeaponEval.DUAL_PURPOSE_PD_WEIGHT;
             if (wDps <= 0f) continue;
 
             totalPrimaryDps += wDps;
