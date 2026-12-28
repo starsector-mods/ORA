@@ -48,10 +48,13 @@ public class ORA_callingEffect implements EveryFrameWeaponEffectPlugin {
 
         if (ship.isPhased()
                 || ship.isHoldFire()
+                || ship.isHoldFireOneFrame()
+                || ship.controlsLocked()
                 || ship.getFluxTracker() == null
                 || ship.getFluxTracker().isOverloaded()
                 || ship.getFluxTracker().isVenting()
-                || weapon.isDisabled()) {
+                || weapon.isDisabled()
+                || weapon.isForceDisabled()) {
             return;
         }
 

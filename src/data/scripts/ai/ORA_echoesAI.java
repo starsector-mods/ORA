@@ -7,7 +7,6 @@ import com.fs.starfarer.api.combat.CollisionGridAPI;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
 import com.fs.starfarer.api.combat.CombatEntityAPI;
 import com.fs.starfarer.api.combat.DamageType;
-import com.fs.starfarer.api.combat.FogOfWarAPI;
 import com.fs.starfarer.api.combat.GuidedMissileAI;
 import com.fs.starfarer.api.combat.MissileAIPlugin;
 import com.fs.starfarer.api.combat.MissileAPI;
@@ -119,7 +118,9 @@ public class ORA_echoesAI implements MissileAIPlugin, GuidedMissileAI {
             );
         }
 
-        missile.setFacing(VectorUtils.getFacing(mVel));
+        if (mVel != null && mVel.lengthSquared() > 1f) {
+            missile.setFacing(VectorUtils.getFacing(mVel));
+        }
 
         timer.advance(amount);
 
@@ -159,8 +160,9 @@ public class ORA_echoesAI implements MissileAIPlugin, GuidedMissileAI {
                 List<ShipAPI> ships = engine.getShips();
                 for (int i = 0, size = ships.size(); i < size; i++) {
                     ShipAPI s = ships.get(i);
-                    if (s == null || !s.isAlive() || s.getOwner() == missileOwner || s.isHulk() || s.isShuttlePod()
-                            || s.getCollisionClass() == CollisionClass.NONE) {
+                    if (s == null || !s.isAlive() || s.getOwner() == missileOwner || s.getOwner() == 100
+                            || s.isHulk() || s.isShuttlePod()
+                            || s.getCollisionClass() == CollisionClass.NONE || s.getLocation() == null) {
                         continue;
                     }
                     float maxDist = SHIP_RANGE + missileRadius + s.getCollisionRadius();
@@ -169,7 +171,7 @@ public class ORA_echoesAI implements MissileAIPlugin, GuidedMissileAI {
                     if (dx > maxDist || dx < -maxDist) continue;
                     float dy = sLoc.y - mLoc.y;
                     if (dy > maxDist || dy < -maxDist) continue;
-                    if (dx * dx + dy * dy <= maxDist * maxDist && isVisibleToSide(engine, s, missileOwner)) {
+                    if (dx * dx + dy * dy <= maxDist * maxDist && ORA_combatAIUtil.isVisibleToSide(engine, s, missileOwner)) {
                         engine.spawnEmpArc(source,
                                 mLoc,
                                 s,
@@ -196,7 +198,9 @@ public class ORA_echoesAI implements MissileAIPlugin, GuidedMissileAI {
                 Object o = mIt.next();
                 if (!(o instanceof MissileAPI)) continue;
                 MissileAPI m = (MissileAPI) o;
-                if (m == missile || m.getOwner() == missileOwner || m.getCollisionClass() == CollisionClass.NONE) {
+                if (m == missile || m.getOwner() == missileOwner || m.getCollisionClass() == CollisionClass.NONE
+                        || m.isFizzling() || m.isFading() || m.isFlare() || m.isMine()
+                        || m.getLocation() == null) {
                     continue;
                 }
                 Vector2f otherLoc = m.getLocation();
@@ -227,14 +231,6 @@ public class ORA_echoesAI implements MissileAIPlugin, GuidedMissileAI {
         }
     }
 
-    private static boolean isVisibleToSide(CombatEngineAPI engine, ShipAPI ship, int owner) {
-        if (owner + ship.getOwner() != 1) {
-            return true;
-        }
-        FogOfWarAPI fog = engine.getFogOfWar(owner);
-        return fog == null || fog.isVisible(ship.getLocation());
-    }
-    
     @Override
     public CombatEntityAPI getTarget() {
         return target;
