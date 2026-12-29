@@ -1,5 +1,19 @@
 ORA
 
+1.1.1
+
+PAINTJOBS & COMBAT PROGRESSION:
+  - Gated all 8 new ORA paintjob families behind combat milestones (leaving the 5 auto-unlocked classic liveries untouched and Imperial at Friendly/Commission):
+    * EquinoxEmber: Complete the Shuffle Station Scavengers bounty
+    * RedFractal: Complete the Omale Penal Breakout bounty
+    * CrimsonObsidian: Complete the Ghosts of the Third Assembly bounty
+    * BorealFrost: Defeat High Monitor Veren Kael's ambush detachment (Chorus of Toban) during "The Harmonic Echo"
+    * VernalBloom: Defeat the ORA Peacekeeping Expedition in combat during the Colony Crisis
+    * DiableVanguard: Defeat a Diable Avionics fleet (or a 100+ FP hostile fleet with an ORA hull if Diable Avionics is not installed)
+    * ScyAegis: Win a battle alongside a Scy Nation fleet (or alongside an ORA fleet against 60+ FP if Scy Nation is not installed)
+    * SolsticeAzure: Destroy or disable a hostile Capital-class ship while deploying an ORA hull
+  - Added transient ORA_CombatPaintjobListener to track live combat victories and emit unlock intel notifications; tightened rules.csv and ORA_HarmonicEchoIntel lore text to match
+
 1.1
 
 CAMPAIGN, CONTACTS, QUEST & COLONY CRISIS:

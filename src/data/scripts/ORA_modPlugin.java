@@ -111,6 +111,9 @@ public class ORA_modPlugin extends BaseModPlugin {
         }
         ORA_CrisisSetupListener.attachToExistingIntelIfNeeded();
 
+        // Attach transient combat-paintjob listener (DiableVanguard, ScyAegis, SolsticeAzure)
+        ORA_PaintjobUtil.ensureCombatPaintjobListenerAttached(sector);
+
         // Immediate check + transient daily script for progression paintjobs & bounty-to-contact handshakes
         boolean allPaintjobsUnlocked = checkAndUnlockProgressionPaintjobs();
         boolean bountyHandshakeDone = ORA_People.checkBountyContactHandshakes();

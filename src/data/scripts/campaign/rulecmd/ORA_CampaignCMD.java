@@ -22,7 +22,6 @@ import data.scripts.campaign.crisis.ORA_HostileActivityCause;
 import data.scripts.campaign.crisis.ORA_HostileActivityFactor;
 import data.scripts.campaign.crisis.ORA_PeacekeepingExpedition;
 import data.scripts.campaign.missions.ORA_HarmonicEchoIntel;
-import data.scripts.util.ORA_PaintjobUtil;
 import java.util.List;
 import java.util.Map;
 
@@ -255,7 +254,6 @@ public class ORA_CampaignCMD extends BaseCommandPlugin {
                     fallback = ORA_People.findLargestLiveOraMarket(sector);
                 }
                 ORA_People.ensureContactUnlocked(ORA_People.DIRECTOR_KESTREL, fallback, text);
-                ORA_PaintjobUtil.unlockFamilyWithDialogText(ORA_PaintjobUtil.FAMILY_VERNAL_BLOOM, "Vernal Bloom", text);
                 return true;
             }
 
@@ -280,7 +278,6 @@ public class ORA_CampaignCMD extends BaseCommandPlugin {
                     fallback = ORA_People.findLargestLiveOraMarket(sector);
                 }
                 ORA_People.ensureContactUnlocked(ORA_People.DIRECTOR_KESTREL, fallback, text);
-                ORA_PaintjobUtil.unlockFamilyWithDialogText(ORA_PaintjobUtil.FAMILY_VERNAL_BLOOM, "Vernal Bloom", text);
                 return true;
             }
 

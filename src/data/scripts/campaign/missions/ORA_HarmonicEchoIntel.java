@@ -262,8 +262,8 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
                 -0.15f, RepLevel.VENGEFUL, kestrel, text);
         Misc.adjustRep(0.08f, RepLevel.COOPERATIVE, Factions.INDEPENDENT,
                 0f, RepLevel.NEUTRAL, null, text);
-        ORA_PaintjobUtil.unlockFamilyWithDialogText(ORA_PaintjobUtil.FAMILY_BOREAL_FROST, "Boreal Frost", text);
-
+        ORA_PaintjobUtil.ensureCombatPaintjobListenerAttached(sector);
+        // BorealFrost unlocks upon defeating High Monitor Veren Kael's ambush detachment, not merely ending the quest.
         spawnRogueAssemblyMonitorFleet();
         sendUpdateIfPlayerHasIntel(STAGE_DONE, text);
         endAfterDelay();
@@ -373,7 +373,6 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
             ORA_People.ensureContactUnlocked(ORA_People.MARLOW_TWINS, fallback, text);
         }
 
-        ORA_PaintjobUtil.unlockFamilyWithDialogText(ORA_PaintjobUtil.FAMILY_BOREAL_FROST, "Boreal Frost", text);
         sendUpdateIfPlayerHasIntel(STAGE_DONE, text);
         endAfterDelay();
     }
@@ -629,28 +628,27 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
         boolean defeatedNow = Global.getSector() != null
                 && Global.getSector().getPlayerMemoryWithoutUpdate().getBoolean(AMBUSH_DEFEATED_KEY);
         String bonusNote = (ambushDefeatedAtCompletion || defeatedNow)
-                ? " Neutralizing High Monitor Veren Kael's Monitor Detachment also secured their splinter command ciphers."
+                ? " Neutralizing High Monitor Veren Kael's Monitor Detachment secured their splinter command ciphers and unlocked the Boreal Frost livery."
                 : "";
-        String liveryNote = " Pre-Collapse Haven Fleet glacial survey schematics recovered from the bunker also unlocked the Boreal Frost livery.";
         if (OUTCOME_KESTREL.equals(outcome)) {
             return "You turned the unredacted Harmonic Archive over to Director Elaine Kestrel. The Directorate "
                     + "quarantined the splinter's amplification firmware while preserving Master Maal's gentle "
-                    + "baseline damper in quiet secrecy." + bonusNote + liveryNote;
+                    + "baseline damper in quiet secrecy." + bonusNote;
         }
         if (OUTCOME_VALE.equals(outcome)) {
             return "You entrusted the unredacted Harmonic Archive to Steward Soren Vale. "
                     + "The Third Assembly's reformists sealed the amplification routines and preserved Diana Maal's "
-                    + "true writings outside Directorate censorship." + bonusNote + liveryNote;
+                    + "true writings outside Directorate censorship." + bonusNote;
         }
         if (OUTCOME_MARLOW.equals(outcome)) {
             return "You sold the unredacted Harmonic Archive to the Marlow Twins. The Casaba Syndicate "
                     + "paid handsomely for quiet leverage over the Alliance Council, severely damaging your "
-                    + "standing with the Outer Rim Alliance." + bonusNote + liveryNote;
+                    + "standing with the Outer Rim Alliance." + bonusNote;
         }
         if (OUTCOME_EXPOSE.equals(outcome)) {
             return "You overloaded the 3 Bodies Domain amplifier and broadcast Diana Maal's unredacted neural "
                     + "telemetry across public Sector relays, shattering both the splinter project and the "
-                    + "Directorate's polite silence." + bonusNote + liveryNote;
+                    + "Directorate's polite silence." + bonusNote;
         }
         return "Investigation concluded.";
     }
@@ -710,6 +708,7 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
                 return;
             }
             mem.set(AMBUSH_DEFEATED_KEY, true);
+            boolean unlockedBoreal = ORA_PaintjobUtil.unlockOraPaintjobFamily(ORA_PaintjobUtil.FAMILY_BOREAL_FROST);
 
             String currentOutcome = mem.getString(QUEST_OUTCOME_KEY);
             if (OUTCOME_EXPOSE.equals(currentOutcome)) {
@@ -723,6 +722,10 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
                             "High Monitor Veren Kael's detachment neutralized — salvaged command ciphers netted "
                                     + Misc.getDGSCredits(BONUS_AMBUSH_EXPOSE) + ".",
                             Misc.getTextColor());
+                    if (unlockedBoreal) {
+                        msg.addLine("  Unlocked O.R.A. fleet livery: Boreal Frost (recovered glacial survey coatings).",
+                                Misc.getPositiveHighlightColor());
+                    }
                     FactionAPI ora = sector.getFaction(ORA_People.ORA_FACTION_ID);
                     if (ora != null) {
                         msg.setIcon(ora.getCrest());
@@ -737,6 +740,10 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
                 MessageIntel msg = new MessageIntel(
                         "High Monitor Veren Kael's detachment neutralized — splinter command ciphers recovered for a turn-in bonus.",
                         Misc.getTextColor());
+                if (unlockedBoreal) {
+                    msg.addLine("  Unlocked O.R.A. fleet livery: Boreal Frost (recovered glacial survey coatings).",
+                            Misc.getPositiveHighlightColor());
+                }
                 FactionAPI ora = sector.getFaction(ORA_People.ORA_FACTION_ID);
                 if (ora != null) {
                     msg.setIcon(ora.getCrest());
