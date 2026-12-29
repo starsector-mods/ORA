@@ -1,19 +1,5 @@
 ORA
 
-1.1.1
-
-PAINTJOBS & COMBAT PROGRESSION:
-  - Gated all 8 new ORA paintjob families behind combat milestones (leaving the 5 auto-unlocked classic liveries untouched and Imperial at Friendly/Commission):
-    * EquinoxEmber: Complete the Shuffle Station Scavengers bounty
-    * RedFractal: Complete the Omale Penal Breakout bounty
-    * CrimsonObsidian: Complete the Ghosts of the Third Assembly bounty
-    * BorealFrost: Defeat High Monitor Veren Kael's ambush detachment (Chorus of Toban) during "The Harmonic Echo"
-    * VernalBloom: Defeat the ORA Peacekeeping Expedition in combat during the Colony Crisis
-    * DiableVanguard: Defeat a Diable Avionics fleet (or a 100+ FP hostile fleet with an ORA hull if Diable Avionics is not installed)
-    * ScyAegis: Win a battle alongside a Scy Nation fleet (or alongside an ORA fleet against 60+ FP if Scy Nation is not installed)
-    * SolsticeAzure: Destroy or disable a hostile Capital-class ship while deploying an ORA hull
-  - Added transient ORA_CombatPaintjobListener to track live combat victories and emit unlock intel notifications; tightened rules.csv and ORA_HarmonicEchoIntel lore text to match
-
 1.1
 
 CAMPAIGN, CONTACTS, QUEST & COLONY CRISIS:
@@ -32,7 +18,9 @@ SOUNDTRACK & AUDIO:
 PAINTJOBS & VISUALS:
   - Overhauled 6 ORA paintjob families (252 ship & weapon sprites across DiableVanguard, ScyAegis, VernalBloom, SolsticeAzure, EquinoxEmber, and BorealFrost) with custom geometric/fractal patterns, hull-aware masking, and crisp 1:1 combat-zoom clarity
   - Rebuilt all 200 weapon sprites across all 8 new paintjob families (RedFractal, CrimsonObsidian, VernalBloom, SolsticeAzure, EquinoxEmber, BorealFrost, DiableVanguard, ScyAegis) with a unified Tartiflette-calibrated 5-stop global metallic curve, matched sensor optics, bare-metal steel barrels, and distinct per-family contrast so mounted turrets read clearly off both hulls and central spines
-  - Tied 6 ORA paintjob families to progression milestones with in-mission lore hooks and retroactive save unlock: Imperial (Friendly/Commission), EquinoxEmber (Shuffle Station Scavengers bounty), RedFractal (Omale Penal Breakout bounty), CrimsonObsidian (Ghosts of the Third Assembly bounty), BorealFrost (The Harmonic Echo investigation, any ending), and VernalBloom (ORA Colony Crisis Accord / expedition defeat, or Cooperative standing)
+  - Gated all 8 new ORA paintjob families evenly behind 4 combat and 4 diplomatic milestones (leaving the 5 classic auto-unlocked liveries untouched and Imperial at Friendly/Commission), with in-mission lore hooks and retroactive save backfill:
+    * Combat: EquinoxEmber (Shuffle Station Scavengers bounty), RedFractal (Omale Penal Breakout bounty), CrimsonObsidian (Ghosts of the Third Assembly bounty), DiableVanguard (defeat a Diable Avionics fleet, or 100+ FP hostile fleet with an ORA hull if Diable is absent)
+    * Diplomatic: ScyAegis (Friendly with Scy Nation, or Tri-Tachyon if Scy is absent), VernalBloom (sign the Reconstruction Accord or Cooperative with ORA), BorealFrost (deliver the archive to Kestrel, Vale, or Sera Marlow in "The Harmonic Echo"), SolsticeAzure (Friendly with Independents)
 
 VARIANTS & WEAPON INTEGRATION:
   - Incorporated vanilla High-Tech energy projectile weapons and DEM missiles into select ORA stock variants while maintaining exact ORA_design OP budgets and mirrored broadside discipline

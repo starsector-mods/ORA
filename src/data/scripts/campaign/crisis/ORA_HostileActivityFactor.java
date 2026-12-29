@@ -34,7 +34,6 @@ import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI.TooltipCreator;
 import com.fs.starfarer.api.util.Misc;
 import data.scripts.campaign.ORA_People;
-import data.scripts.util.ORA_PaintjobUtil;
 import java.awt.Color;
 import java.util.Random;
 import org.lwjgl.util.vector.Vector2f;
@@ -310,8 +309,6 @@ public class ORA_HostileActivityFactor extends BaseHostileActivityFactor impleme
                 .modifyMult(EXPORT_BONUS_MOD_ID, 1f + EXPORT_BONUS_MULT,
                         "Outer Rim trade autonomy (ORA crisis outcome)");
 
-        boolean unlockedVernal = ORA_PaintjobUtil.unlockOraPaintjobFamily(ORA_PaintjobUtil.FAMILY_VERNAL_BLOOM);
-
         if (Global.getSector().getCampaignUI() != null) {
             MessageIntel msg = new MessageIntel();
             msg.addLine("Outer Rim trade autonomy established", Misc.getBasePlayerColor());
@@ -319,12 +316,6 @@ public class ORA_HostileActivityFactor extends BaseHostileActivityFactor impleme
                     Misc.getTextColor(),
                     new String[]{"+" + Math.round(EXPORT_BONUS_MULT * 100f) + "%"},
                     Misc.getHighlightColor());
-            if (unlockedVernal) {
-                msg.addLine(BaseIntelPlugin.BULLET + "Independent Rim dockyards share the Spore-Ship %s livery",
-                        Misc.getTextColor(),
-                        new String[]{"Vernal Bloom"},
-                        Misc.getPositiveHighlightColor());
-            }
             FactionAPI ora = Global.getSector().getFaction(ORA_People.ORA_FACTION_ID);
             if (ora != null) {
                 msg.setIcon(ora.getCrest());
