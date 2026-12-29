@@ -5,8 +5,6 @@ import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.PluginPick;
 import com.fs.starfarer.api.campaign.CampaignPlugin;
-import com.fs.starfarer.api.campaign.FactionAPI;
-import com.fs.starfarer.api.campaign.RepLevel;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
@@ -15,11 +13,9 @@ import com.fs.starfarer.api.combat.MissileAIPlugin;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
-import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.Skills;
 import com.fs.starfarer.api.impl.campaign.intel.bar.events.BarEventManager;
 import com.fs.starfarer.api.impl.campaign.shared.SharedData;
-import com.fs.starfarer.api.util.Misc;
 import data.scripts.ai.ORA_callingAI;
 import data.scripts.ai.ORA_echoesAI;
 import data.scripts.ai.ORA_invocationAI;
@@ -32,9 +28,6 @@ import data.scripts.campaign.bar.ORA_ClinicBarEvent;
 import data.scripts.campaign.crisis.ORA_CrisisSetupListener;
 import data.scripts.util.ORA_PaintjobUtil;
 import data.scripts.world.ORA_gen;
-import java.util.Set;
-import org.magiclib.paintjobs.MagicPaintjobManager;
-import org.magiclib.paintjobs.MagicPaintjobSpec;
 
 public class ORA_modPlugin extends BaseModPlugin {
 
@@ -42,11 +35,6 @@ public class ORA_modPlugin extends BaseModPlugin {
     public static final String INVOCATION_ID = "ora_invocationS";
     public static final String CALLING_ID = "ora_callingS";
     public static final String PRAYER_ID = "ora_prayerS";
-
-    private static final String ORA_FACTION_ID = "ORA";
-    private static final String PAINTJOB_FAMILY_IMPERIAL = "Imperial";
-    private static final String PAINTJOB_FAMILY_CRIMSON_OBSIDIAN = "CrimsonObsidian";
-    private static final String ASSEMBLY_BOUNTY_SUCCEEDED_KEY = "$ora_bounty_assembly_done_succeeded";
 
     @Override
     public PluginPick<MissileAIPlugin> pickMissileAI(MissileAPI missile, ShipAPI launchingShip) {
@@ -183,46 +171,12 @@ public class ORA_modPlugin extends BaseModPlugin {
     }
 
     /**
-     * Checks ORA progression conditions and unlocks Imperial / CrimsonObsidian paintjob families.
-     * Returns true once both progression families have been unlocked.
+     * Checks all 6 ORA progression conditions and unlocks earned paintjob families
+     * (Imperial, EquinoxEmber, RedFractal, CrimsonObsidian, BorealFrost, VernalBloom).
+     * Returns true once all progression families have been unlocked.
      */
     static boolean checkAndUnlockProgressionPaintjobs() {
-        SectorAPI sector = Global.getSector();
-        if (sector == null || !MagicPaintjobManager.isEnabled()) {
-            return false;
-        }
-
-        FactionAPI ora = sector.getFaction(ORA_FACTION_ID);
-        boolean earnedImperial = (ora != null && ora.isAtWorst(Factions.PLAYER, RepLevel.FRIENDLY))
-                || ORA_FACTION_ID.equals(Misc.getCommissionFactionId());
-        boolean earnedCrimson = sector.getMemoryWithoutUpdate().getBoolean(ASSEMBLY_BOUNTY_SUCCEEDED_KEY);
-
-        if (earnedImperial) {
-            unlockOraPaintjobFamily(PAINTJOB_FAMILY_IMPERIAL);
-        }
-        if (earnedCrimson) {
-            unlockOraPaintjobFamily(PAINTJOB_FAMILY_CRIMSON_OBSIDIAN);
-        }
-        return earnedImperial && earnedCrimson;
-    }
-
-    private static void unlockOraPaintjobFamily(String family) {
-        Set<MagicPaintjobSpec> allSpecs = MagicPaintjobManager.getPaintjobs();
-        if (allSpecs == null || allSpecs.isEmpty()) {
-            return;
-        }
-        Set<String> alreadyUnlocked = MagicPaintjobManager.getUnlockedPaintjobIds();
-        for (MagicPaintjobSpec spec : allSpecs) {
-            if (spec == null || spec.getId() == null) {
-                continue;
-            }
-            if (!spec.getId().startsWith("ORA_") || !family.equals(spec.getPaintjobFamily())) {
-                continue;
-            }
-            if (alreadyUnlocked == null || !alreadyUnlocked.contains(spec.getId())) {
-                MagicPaintjobManager.unlockPaintjob(spec.getId());
-            }
-        }
+        return ORA_PaintjobUtil.checkAndUnlockProgressionPaintjobs();
     }
 
     /**

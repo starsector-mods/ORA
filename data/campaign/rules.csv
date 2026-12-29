@@ -42,7 +42,7 @@ CMSNTextHasOther_ora,CMSNTextHasOther,$faction.id == ORA,,"""Sadly your allegian
 CMSNTextUnsuited_ora,CMSNTextUnsuited,$faction.id == ORA,,"""$TheFaction only accepts the help of able and trustworthy candidates, if on the other hand you want to apply to our refugee program I can redirect your call toward the proper service.""",,
 CMSNTextSuitedPart1_ora,CMSNTextSuitedPart1,$faction.id == ORA,,"""Indeed individuals such as you can greatly contribute to the Reconstruction efforts. $theFaction would gladly welcome you among their ranks.\n\nWhile our main mission is peaceful, please note that it also encompasses eradicating the scourge of piracy from the entire Sector and as such your help may be requested for that purpose. \n\nOf course no one is ever forced to forever be bound to the Reconstruction effort, but we would like you to consider the consequences of abandoning your duties later on.""",,
 CMSNTextSuitedPart2_ora,CMSNTextSuitedPart2,$faction.id == ORA,,"""All the paperwork is automated and will only take a moment, we only need your verbal approval to validate the process.""",,
-CMSNTextWelcomePart1_ora,CMSNTextWelcomePart1,$faction.id == ORA,,"""Great! Allow me to officially welcome you as an honorary member of $theFaction. Your file will be processed momentarily and your communication officer should receive the complete briefing about our current operation as we speak.""",,
+CMSNTextWelcomePart1_ora,CMSNTextWelcomePart1,$faction.id == ORA,,"""Great! Allow me to officially welcome you as an honorary member of $theFaction. Your file will be processed momentarily, your communication officer will receive our operational briefing, and our orbital dockyards have cleared your fleet to fly the gilded Imperial parade livery.""",,
 CMSNTextWelcomePart2_ora,CMSNTextWelcomePart2,$faction.id == ORA,,"""Anything else I can do for you?""",,
 CMSNTextChangeMind_ora,CMSNTextChangeMind,$faction.id == ORA,,"""I understand. Hopefully as you get further exposed to the harsh conditions of the Sector you will see the benefits of $theFaction Reconstruction efforts and change your mind.\n\nAnything else I can do for you?""",,
 CMSNResignAskToConfirm_ora,CMSNResignAskToConfirm,$faction.id == ORA,,"""Is this decision final? $TheFaction and the Sector as a whole need all the help they can get.""",,
@@ -192,12 +192,12 @@ oraKestrelAccordChoiceBack,oraKestrelAccordChoices,,,,"90:oraKestrelAccordCancel
 oraKestrelAccordDoFree,DialogOptionSelected,$option == oraKestrelAccordSignFree,"ORA_CampaignCMD signAccordFree
 FireAll PopulateOptions","Kestrel countersigns the charter immediately and transmits a verified diplomatic transponder key to your bridge.
 
-""With your record alongside the Alliance, no bond is necessary. Consider your colonies formally recognized under the Reconstruction Accord—Directorate enforcement fleets will stand down permanently.""",,
+""With your record alongside the Alliance, no bond is necessary. Consider your colonies formally recognized under the Reconstruction Accord—Directorate enforcement fleets will stand down permanently. As a charter partner, our Spore-Ship dockyards have also cleared your hulls to carry the botanical Vernal Bloom livery.""",,
 oraKestrelAccordDoPaidOk,DialogOptionSelected,"$option == oraKestrelAccordSignPaid
 ORA_CampaignCMD hasCredits 250000 score:10","ORA_CampaignCMD signAccordPaid
 FireAll PopulateOptions","Your quartermaster clears the relief pledge to the Directorate's resettlement ledger. Kestrel stamps the charter and beams the diplomatic clearance cipher to your fleet.
 
-""Those 250,000 credits will finance months of clean transit convoys and refugee intake wards across the Outer Rim. In return, your colonies are formally protected under the Outer Rim Reconstruction Accord. Directorate oversight patrols are standing down effective immediately.""",,
+""Those 250,000 credits will finance months of clean transit convoys and refugee intake wards across the Outer Rim. In return, your colonies are formally protected under the Outer Rim Reconstruction Accord, Directorate oversight patrols are standing down effective immediately, and Marble's Spore-Ship dockyards have authorized your fleet to fly the botanical Vernal Bloom partner livery.""",,
 oraKestrelAccordDoPaidNoCredits,DialogOptionSelected,$option == oraKestrelAccordSignPaid,FireAll PopulateOptions,"Kestrel glances briefly at the credit escrow request and shakes her head politely.
 
 ""The Directorate cannot register a humanitarian relief charter without the full 250,000-credit bond on deposit, Captain. Return once your ledgers are liquid—or earn Cooperative standing with the Council—and the offer still stands.""",,
@@ -300,14 +300,14 @@ Before sealing the bunker, choose how to handle the Domain relay core. Keeping t
 20:oraQuest3BodiesExpose:""Overload the Domain amplifier and broadcast Diana Maal's telemetry sector-wide.""",
 oraQuest3BodiesExtractDo,DialogOptionSelected,$option == oraQuest3BodiesExtract,"ORA_CampaignCMD advanceThreeBodies
 $menuState = main 0
-FireAll PopulateOptions","You decouple the encrypted Haven Archive core smoothly and haul it back up to your flagship.
+FireAll PopulateOptions","You decouple the encrypted Haven Archive core smoothly—alongside an intact pre-Collapse glacial survey coating schematic (Boreal Frost) preserved in the bunker's cryostorage logs—and haul both back up to your flagship.
 
 Before your shuttle even finishes cycling its airlock, proximity alarms shriek on your bridge: High Monitor Veren Kael's unmarked Third Assembly Monitor Detachment—led by the cruiser Chorus of Toban—has dropped out of passive drift just outside orbit, locking weapons onto your transponder!
 
 Neutralizing Kael's detachment will yield command ciphers for a major turn-in bonus (and unlock Directorate vault blueprints if you side with Kestrel). Decide who receives the archive: Director Elaine Kestrel on $player.ora_kestrel_market_name, Steward Soren Vale on $player.ora_vale_market_name, or Sera Marlow on $player.ora_marlow_market_name.",,
 oraQuest3BodiesExposeDo,DialogOptionSelected,$option == oraQuest3BodiesExpose,"ORA_CampaignCMD exposeHarmonicRelay
 $menuState = main 0
-FireAll PopulateOptions","You reverse-bias the Domain relay's subspace capacitors and slam the unredacted Diana Maal telemetry across every open Sector beacon before stripping 55,000 credits of pre-Collapse cipher cores and conserved Haven ordnance from the crumbling vault.
+FireAll PopulateOptions","You reverse-bias the Domain relay's subspace capacitors and slam the unredacted Diana Maal telemetry across every open Sector beacon before stripping 55,000 credits of pre-Collapse cipher cores, conserved Haven ordnance, and the bunker's Boreal Frost glacial survey hull coating schematics from the crumbling vault.
 
 Moments later the chamber detonates in a silent flash of choked plasma—just as High Monitor Veren Kael's furious Third Assembly Monitor Detachment drops out of orbit screaming for blood! You have blown both the splinter's amplifier project and the Alliance Directorate's quiet secrecy wide open; neutralizing Kael's fleeing monitors on your way out will still net a healthy transponder salvage bounty.",,
 ,,,,,,

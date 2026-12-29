@@ -172,6 +172,8 @@ PACKAGES: dict[str, dict] = {
     "RedFractal": {
         "display_name": "Red Fractal",
         "description": "Crimson splinter camouflage.",
+        "unlocked_automatically": False,
+        "unlock_conditions": "Complete the Omale Penal Breakout bounty.",
         "base_template": "red",
         "pattern": "greenfractal_recolor",
         "seed_offset": 6,
@@ -206,7 +208,7 @@ PACKAGES: dict[str, dict] = {
         "display_name": "Crimson Obsidian",
         "description": "Dark slate crimson dazzle.",
         "unlocked_automatically": False,
-        "unlock_conditions": "Complete Third Assembly bounty.",
+        "unlock_conditions": "Complete the Ghosts of the Third Assembly bounty.",
         "base_template": "red",
         "pattern": "obsidian_dazzle",
         "seed_offset": 73,
@@ -240,6 +242,8 @@ PACKAGES: dict[str, dict] = {
     "VernalBloom": {
         "display_name": "Vernal Bloom",
         "description": "Sage and sakura camo.",
+        "unlocked_automatically": False,
+        "unlock_conditions": "Resolve the ORA Colony Crisis or reach Cooperative with ORA.",
         "base_template": "green",
         "pattern": "vernal_bloom",
         "seed_offset": 301,
@@ -319,6 +323,8 @@ PACKAGES: dict[str, dict] = {
     "EquinoxEmber": {
         "display_name": "Equinox Ember",
         "description": "Autumn russet woodland camo.",
+        "unlocked_automatically": False,
+        "unlock_conditions": "Complete the Shuffle Station Scavengers bounty.",
         "base_template": "yellow",
         "pattern": "equinox_aggressor",
         "seed_offset": 922,
@@ -359,6 +365,8 @@ PACKAGES: dict[str, dict] = {
     "BorealFrost": {
         "display_name": "Boreal Frost",
         "description": "Glacial digital winter camo.",
+        "unlocked_automatically": False,
+        "unlock_conditions": "Complete \"The Harmonic Echo\" investigation.",
         "base_template": "white",
         "pattern": "boreal_digital",
         "seed_offset": 1221,

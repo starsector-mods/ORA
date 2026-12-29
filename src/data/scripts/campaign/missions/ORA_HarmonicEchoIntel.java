@@ -36,6 +36,7 @@ import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import data.scripts.campaign.ORA_People;
 import data.scripts.campaign.crisis.ORA_HostileActivityFactor;
+import data.scripts.util.ORA_PaintjobUtil;
 import java.awt.Color;
 import java.util.Random;
 import java.util.Set;
@@ -261,6 +262,7 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
                 -0.15f, RepLevel.VENGEFUL, kestrel, text);
         Misc.adjustRep(0.08f, RepLevel.COOPERATIVE, Factions.INDEPENDENT,
                 0f, RepLevel.NEUTRAL, null, text);
+        ORA_PaintjobUtil.unlockFamilyWithDialogText(ORA_PaintjobUtil.FAMILY_BOREAL_FROST, "Boreal Frost", text);
 
         spawnRogueAssemblyMonitorFleet();
         sendUpdateIfPlayerHasIntel(STAGE_DONE, text);
@@ -371,6 +373,7 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
             ORA_People.ensureContactUnlocked(ORA_People.MARLOW_TWINS, fallback, text);
         }
 
+        ORA_PaintjobUtil.unlockFamilyWithDialogText(ORA_PaintjobUtil.FAMILY_BOREAL_FROST, "Boreal Frost", text);
         sendUpdateIfPlayerHasIntel(STAGE_DONE, text);
         endAfterDelay();
     }
@@ -628,25 +631,26 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
         String bonusNote = (ambushDefeatedAtCompletion || defeatedNow)
                 ? " Neutralizing High Monitor Veren Kael's Monitor Detachment also secured their splinter command ciphers."
                 : "";
+        String liveryNote = " Pre-Collapse Haven Fleet glacial survey schematics recovered from the bunker also unlocked the Boreal Frost livery.";
         if (OUTCOME_KESTREL.equals(outcome)) {
             return "You turned the unredacted Harmonic Archive over to Director Elaine Kestrel. The Directorate "
                     + "quarantined the splinter's amplification firmware while preserving Master Maal's gentle "
-                    + "baseline damper in quiet secrecy." + bonusNote;
+                    + "baseline damper in quiet secrecy." + bonusNote + liveryNote;
         }
         if (OUTCOME_VALE.equals(outcome)) {
             return "You entrusted the unredacted Harmonic Archive to Steward Soren Vale. "
                     + "The Third Assembly's reformists sealed the amplification routines and preserved Diana Maal's "
-                    + "true writings outside Directorate censorship." + bonusNote;
+                    + "true writings outside Directorate censorship." + bonusNote + liveryNote;
         }
         if (OUTCOME_MARLOW.equals(outcome)) {
             return "You sold the unredacted Harmonic Archive to the Marlow Twins. The Casaba Syndicate "
                     + "paid handsomely for quiet leverage over the Alliance Council, severely damaging your "
-                    + "standing with the Outer Rim Alliance." + bonusNote;
+                    + "standing with the Outer Rim Alliance." + bonusNote + liveryNote;
         }
         if (OUTCOME_EXPOSE.equals(outcome)) {
             return "You overloaded the 3 Bodies Domain amplifier and broadcast Diana Maal's unredacted neural "
                     + "telemetry across public Sector relays, shattering both the splinter project and the "
-                    + "Directorate's polite silence." + bonusNote;
+                    + "Directorate's polite silence." + bonusNote + liveryNote;
         }
         return "Investigation concluded.";
     }
