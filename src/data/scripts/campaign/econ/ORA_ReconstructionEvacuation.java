@@ -1,5 +1,6 @@
 package data.scripts.campaign.econ;
 
+import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.econ.MutableCommodityQuantity;
@@ -25,7 +26,11 @@ public class ORA_ReconstructionEvacuation extends BaseMarketConditionPlugin {
 
     @Override
     public void apply(String id) {
-        if (market == null || !isAllianceControlled(market)) {
+        if (market == null) {
+            return;
+        }
+        unapply(id);
+        if (!isAllianceControlled(market)) {
             return;
         }
         market.getAccessibilityMod().modifyFlat(id, ACCESSIBILITY_PENALTY, "Phased astroport decommissioning");
@@ -62,13 +67,13 @@ public class ORA_ReconstructionEvacuation extends BaseMarketConditionPlugin {
     @Override
     protected void createTooltipAfterDescription(TooltipMakerAPI tooltip, boolean expanded) {
         float opad = 10f;
-        if (market != null && isAllianceControlled(market)) {
+        if (Global.CODEX_TOOLTIP_MODE || (market != null && isAllianceControlled(market))) {
             tooltip.addPara("Increases local crew availability by %s units as displaced residents seek off-world "
                     + "berths, while reducing accessibility by %s and both colony income and upkeep by %s as "
                     + "remaining facilities are dismantled.",
                     opad, Misc.getHighlightColor(),
                     "+" + CREW_SUPPLY_BONUS,
-                    Math.round(ACCESSIBILITY_PENALTY * 100f) + "%",
+                    Math.round(Math.abs(ACCESSIBILITY_PENALTY) * 100f) + "%",
                     Math.round((1f - INCOME_MULT) * 100f) + "%");
         } else {
             tooltip.addPara("Outer Rim Alliance evacuation transports are currently suspended while %s remains "

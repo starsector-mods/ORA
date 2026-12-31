@@ -1,14 +1,14 @@
 {
     "displayName": "Assault",
-    "fluxCapacitors": 0,
-    "fluxVents": 41,
+    "fluxCapacitors": 15,
+    "fluxVents": 36,
     "goalVariant": true,
     "hullId": "ora_enlightenment",
     "hullMods": [
         "targetingunit",
         "stabilizedshieldemitter",
         "fluxdistributor",
-        "missleracks"
+        "ora_stabilizers"
     ],
     "permaMods": [],
     "quality": 0.5,
@@ -48,7 +48,7 @@
             }
         },
         {
-            "autofire": true,
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0015": "breach",

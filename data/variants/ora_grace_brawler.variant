@@ -1,11 +1,12 @@
 {
     "displayName": "Brawler",
-    "fluxCapacitors": 11,
+    "fluxCapacitors": 9,
     "fluxVents": 20,
     "goalVariant": true,
     "hullId": "ora_grace",
     "hullMods": [
-        "missleracks"
+        "stabilizedshieldemitter",
+        "fluxdistributor"
     ],
     "permaMods": [],
     "quality": 0.5,
@@ -19,7 +20,7 @@
             }
         },
         {
-            "autofire": true,
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0003": "sabotpod",
@@ -38,7 +39,13 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0002": "heavyburst",
+                "WS0002": "heavyburst"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
                 "WS0007": "ora_choir",
                 "WS0008": "ora_choir"
             }

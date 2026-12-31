@@ -3,6 +3,7 @@ package data.scripts.ai;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.*;
 import com.fs.starfarer.api.combat.WeaponAPI.AIHints;
+import com.fs.starfarer.api.util.IntervalUtil;
 import data.scripts.ai.ORA_missileDiscipline.GuidanceClass;
 import data.scripts.ai.ORA_missileDiscipline.MissileRole;
 import data.scripts.ai.ORA_missileDiscipline.WeaponProfile;
@@ -22,8 +23,11 @@ public final class ORA_missileAutofireAI implements AutofireAIPlugin {
     private final WeaponAPI weapon;
     private final Vector2f aimPoint = new Vector2f();
     private final Vector2f scratchLead = new Vector2f();
+    private final IntervalUtil scanTimer = new IntervalUtil(0.12f, 0.20f);
     private ShipAPI target;
+    private ShipAPI playerLockedTarget;
     private boolean hasAimPoint;
+    private boolean scanInitialized;
 
     public ORA_missileAutofireAI(WeaponAPI weapon) {
         this.weapon = weapon;
@@ -96,9 +100,15 @@ public final class ORA_missileAutofireAI implements AutofireAIPlugin {
         if (!ORA_combatAIUtil.isLiveShip(ship) || ship.isRetreating()
                 || weapon.isDisabled() || weapon.isForceDisabled()) {
             target = null;
+            playerLockedTarget = null;
             hasAimPoint = false;
             return;
         }
+
+        boolean playerControlled = ship.getShipAI() == null;
+        // Snapshot explicit player R-target BEFORE WeaponGroup.advanceAuto mutates ship.setShipTarget(ai.getTargetShip())
+        ShipAPI prevLocked = playerLockedTarget;
+        playerLockedTarget = playerControlled ? ship.getShipTarget() : null;
 
         ORA_missileDiscipline disc = ORA_missileDiscipline.getForShip(engine, ship);
         WeaponProfile p = resolveProfile(engine, disc);
@@ -109,11 +119,20 @@ public final class ORA_missileAutofireAI implements AutofireAIPlugin {
         float preAimRange = Math.max(effRange, weapon.getRange() + 200f);
         float leadSpeed = resolveMissileSpeed(g);
         float now = engine.getTotalElapsedTime(false);
-        boolean playerControlled = ship.getShipAI() == null;
 
         Vector2f muzzle = (weapon.getFirePoint(0) != null) ? weapon.getFirePoint(0) : weapon.getLocation();
-        target = pickTarget(engine, ship, disc, p, ship.getShipTarget(), g, omni, skipPhased,
-                leadSpeed, muzzle, effRange, preAimRange, now, playerControlled);
+        scanTimer.advance(amount);
+        boolean needRescan = !scanInitialized || scanTimer.intervalElapsed()
+                || (playerControlled && playerLockedTarget != prevLocked)
+                || !isValidTarget(target, ship, engine, skipPhased)
+                || !ORA_missileSpecClassifier.isTargetInArc(weapon, g, omni, target)
+                || ORA_missileSpecClassifier.edgeDist(weapon, target) > preAimRange;
+        if (needRescan) {
+            scanInitialized = true;
+            ShipAPI preferred = playerControlled ? playerLockedTarget : ship.getShipTarget();
+            target = pickTarget(engine, ship, disc, p, preferred, g, omni, skipPhased,
+                    leadSpeed, muzzle, effRange, preAimRange, now, playerControlled);
+        }
         if (target == null || target.getLocation() == null || muzzle == null) {
             hasAimPoint = false;
             return;
@@ -155,7 +174,7 @@ public final class ORA_missileAutofireAI implements AutofireAIPlugin {
                     && (ft.getCurrFlux() + commitFlux) > ft.getMaxFlux() * 0.94f) {
                 return false;
             }
-            if (target == ship.getShipTarget()) {
+            if ((playerLockedTarget != null && target == playerLockedTarget) || !weapon.usesAmmo()) {
                 return ORA_missileSpecClassifier.edgeDist(weapon, target) <= Math.max(300f, weapon.getRange());
             }
         }
@@ -167,7 +186,7 @@ public final class ORA_missileAutofireAI implements AutofireAIPlugin {
     }
 
     @Override
-    public void forceOff() { target = null; hasAimPoint = false; }
+    public void forceOff() { target = null; playerLockedTarget = null; hasAimPoint = false; }
 
     @Override
     public Vector2f getTarget() { return hasAimPoint ? aimPoint : null; }

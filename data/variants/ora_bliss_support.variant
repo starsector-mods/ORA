@@ -1,11 +1,11 @@
 {
     "displayName": "Support",
-    "fluxCapacitors": 0,
-    "fluxVents": 8,
+    "fluxCapacitors": 4,
+    "fluxVents": 6,
     "goalVariant": true,
     "hullId": "ora_bliss",
     "hullMods": [
-        "fluxdistributor",
+        "targetingunit",
         "stabilizedshieldemitter"
     ],
     "permaMods": [],
@@ -46,8 +46,8 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0001": "lrpdlaser",
-                "WS0004": "lrpdlaser"
+                "WS0001": "pdlaser",
+                "WS0004": "pdlaser"
             }
         }
     ],

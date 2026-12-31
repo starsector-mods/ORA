@@ -2,8 +2,10 @@
     "displayName": "Gunship",
     "fluxCapacitors": 0,
     "fluxVents": 0,
+    "goalVariant": false,
     "hullId": "ora_fervor",
     "hullMods": [],
+    "permaMods": [],
     "quality": 0.6,
     "variantId": "ora_fervor_gunship",
     "weaponGroups": [
@@ -21,5 +23,6 @@
                 "WS0002": "ora_recital"
             }
         }
-    ]
+    ],
+    "wings": []
 }

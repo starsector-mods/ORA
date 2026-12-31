@@ -19,7 +19,6 @@
   "viewOffset": 0,
   "builtInMods": [
     "ora_design",
-    "ora_shield",
     "nav_relay",
     "ecm",
     "coherer"

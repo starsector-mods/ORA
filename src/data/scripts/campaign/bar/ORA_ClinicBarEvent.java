@@ -80,6 +80,11 @@ public class ORA_ClinicBarEvent extends BaseBarEventWithPerson {
     }
 
     @Override
+    public String getBarEventId() {
+        return "ora_clinic_bar_event";
+    }
+
+    @Override
     public boolean shouldShowAtMarket(MarketAPI market) {
         if (!super.shouldShowAtMarket(market)) {
             return false;

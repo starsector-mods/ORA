@@ -1,25 +1,32 @@
 package data.shipsystems.scripts;
 
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.combat.BaseCombatLayeredRenderingPlugin;
 import com.fs.starfarer.api.combat.CombatEngineAPI;
+import com.fs.starfarer.api.combat.CombatEngineLayers;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
+import com.fs.starfarer.api.combat.ViewportAPI;
 import com.fs.starfarer.api.impl.combat.BaseShipSystemScript;
 import com.fs.starfarer.api.util.IntervalUtil;
+import data.scripts.ai.ORA_combatAIUtil;
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import org.lazywizard.lazylib.FastTrig;
+import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.vector.Vector2f;
 
 public class ORA_coordinationStats extends BaseShipSystemScript {
 
     private static final String STATE_PREFIX = "ORA_coordination_state_";
+    private static final String ACTIVE_AURAS_KEY = "ORA_coordination_active_auras";
+    private static final String RENDERER_KEY = "ORA_coordination_tether_renderer";
     private static final String ALLY_STATES_KEY = "ORA_coordination_ally_states";
     private static final String AURA_MOD_ID = "ora_coordination_aura";
 
@@ -40,7 +47,7 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
     private static final float[] TIER_DISS_PCT = {0f, 10f, 15f, 20f};
 
     private static final Color JITTER_COLOR = new Color(0.8f, 0.8f, 1f, 0.5f);
-    private static final Color AFTERIMAGE_COLOR = new Color(0.8f, 0.8f, 1f, 0.25f);
+    private static final Color ALLY_UNDER_JITTER_COLOR = new Color(145, 135, 255, 75);
 
     public static float getRangeForShip(ShipAPI caster) {
         float base;
@@ -154,10 +161,38 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
         final List<ShipAPI> trackedList = new ArrayList<>();
         final Set<ShipAPI> inRange = new HashSet<>();
         final List<ShipAPI> inRangeList = new ArrayList<>();
+        ShipAPI caster = null;
+        float effectArea = CRUISER_AREA;
+        float visualLevel = 0f;
+        int linkedHullCount = 0;
+        int linkedFighterCount = 0;
 
         AuraState() {
             timer.forceIntervalElapsed();
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, AuraState> getActiveAurasMap(CombatEngineAPI engine, boolean create) {
+        Object existing = engine.getCustomData().get(ACTIVE_AURAS_KEY);
+        if (existing instanceof Map) {
+            return (Map<String, AuraState>) existing;
+        }
+        if (!create) {
+            return null;
+        }
+        Map<String, AuraState> created = new HashMap<>();
+        engine.getCustomData().put(ACTIVE_AURAS_KEY, created);
+        return created;
+    }
+
+    private static void ensureRendererRegistered(CombatEngineAPI engine) {
+        if (engine.getCustomData().containsKey(RENDERER_KEY)) {
+            return;
+        }
+        CoordinationTetherRenderer renderer = new CoordinationTetherRenderer();
+        engine.getCustomData().put(RENDERER_KEY, renderer);
+        engine.addLayeredRenderingPlugin(renderer);
     }
 
     @SuppressWarnings("unchecked")
@@ -209,9 +244,20 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
             float effectArea = getRangeForShip(caster);
             String key = STATE_PREFIX + caster.getId();
             AuraState aura = getAuraState(engine, key, true);
+            aura.caster = caster;
+            aura.effectArea = effectArea;
+            ensureRendererRegistered(engine);
+            getActiveAurasMap(engine, true).put(key, aura);
+
+            float dt = engine.isPaused() ? 0f : engine.getElapsedInLastFrame();
+            if (state == State.ACTIVE) {
+                aura.visualLevel = Math.min(1f, aura.visualLevel + dt * 4.0f);
+            } else {
+                aura.visualLevel = Math.max(0f, Math.min(aura.visualLevel, effectLevel));
+            }
 
             if (!engine.isPaused()) {
-                aura.timer.advance(engine.getElapsedInLastFrame());
+                aura.timer.advance(dt);
                 if (aura.timer.intervalElapsed()) {
                     updateAuraMembership(engine, caster, aura, effectArea, tier);
                 }
@@ -219,10 +265,10 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
 
             // Visuals fade with effectLevel during State.OUT; prune dead ships safely before rendering
             ShipAPI playerShip = engine.getPlayerShip();
-            float jitterAlpha = Math.max(0f, Math.min(1f, effectLevel)) * 0.25f;
-            float afterimageChance = (!engine.isPaused() && state == State.ACTIVE)
-                    ? Math.min(0.5f, engine.getElapsedInLastFrame() * 0.6f)
-                    : 0f;
+            float clampedLevel = Math.max(0f, Math.min(1f, effectLevel));
+            float jitterAlpha = clampedLevel * 0.20f;
+            int hullCount = 0;
+            int fighterCount = 0;
             for (int i = aura.trackedList.size() - 1; i >= 0; i--) {
                 ShipAPI s = aura.trackedList.get(i);
                 if (s == null || !s.isAlive() || s.isHulk()) {
@@ -237,8 +283,15 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
                     aura.trackedList.remove(last);
                     continue;
                 }
+                if (s.isFighter() || s.isDrone()) {
+                    fighterCount++;
+                } else if (!s.isStationModule() || s.getParentStation() == null
+                        || !aura.tracked.contains(s.getParentStation())) {
+                    hullCount++;
+                }
                 if (jitterAlpha > 0.01f) {
-                    s.setJitter(caster, Color.WHITE, jitterAlpha, 2, 10);
+                    s.setJitterUnder(caster, ALLY_UNDER_JITTER_COLOR, clampedLevel * 0.55f, 3, 4f);
+                    s.setJitter(caster, Color.WHITE, jitterAlpha, 2, 6f);
                 }
                 if (s == playerShip) {
                     int activeTier = getActiveTier(engine, s);
@@ -254,42 +307,9 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
                         );
                     }
                 }
-                if (afterimageChance > 0f && !s.isDrone() && !s.isFighter() && Math.random() < afterimageChance) {
-                    Vector2f sLoc = s.getLocation();
-                    Vector2f cLoc = caster.getLocation();
-                    double rad = FastTrig.atan2(cLoc.y - sLoc.y, cLoc.x - sLoc.x);
-                    float vx = (float) Math.cos(rad) * 150f;
-                    float vy = (float) Math.sin(rad) * 150f;
-                    s.addAfterimage(
-                            AFTERIMAGE_COLOR,
-                            0,
-                            0,
-                            vx,
-                            vy,
-                            5,
-                            0.1f,
-                            0.2f,
-                            0.4f,
-                            true,
-                            false,
-                            false
-                    );
-                    caster.addAfterimage(
-                            AFTERIMAGE_COLOR,
-                            0,
-                            0,
-                            -vx,
-                            -vy,
-                            5,
-                            0.1f,
-                            0.2f,
-                            0.4f,
-                            true,
-                            false,
-                            false
-                    );
-                }
             }
+            aura.linkedHullCount = hullCount;
+            aura.linkedFighterCount = fighterCount;
         }
         caster.setJitter(caster, JITTER_COLOR, effectLevel * 0.25f, Math.round(effectLevel * 5), 1, effectLevel * 5);
     }
@@ -353,6 +373,10 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
 
         ShipAPI caster = (ShipAPI) stats.getEntity();
         String key = STATE_PREFIX + caster.getId();
+        Map<String, AuraState> activeAuras = getActiveAurasMap(engine, false);
+        if (activeAuras != null) {
+            activeAuras.remove(key);
+        }
         AuraState aura = getAuraState(engine, key, false);
         if (aura != null) {
             String casterId = caster.getId();
@@ -363,6 +387,9 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
             aura.trackedList.clear();
             aura.inRange.clear();
             aura.inRangeList.clear();
+            aura.visualLevel = 0f;
+            aura.linkedHullCount = 0;
+            aura.linkedFighterCount = 0;
             engine.getCustomData().remove(key);
         }
     }
@@ -489,8 +516,251 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
             return new StatusData("Fleet coordination aura active", false);
         }
         if (index == 1) {
+            if (tier > 0 && player != null) {
+                AuraState aura = getAuraState(engine, STATE_PREFIX + player.getId(), false);
+                if (aura != null) {
+                    if (aura.linkedHullCount == 0 && aura.linkedFighterCount == 0) {
+                        return new StatusData("No allied hulls in range — halts CR decay & malfunctions", false);
+                    }
+                    return new StatusData("Linked: " + aura.linkedHullCount + " hulls, "
+                            + aura.linkedFighterCount + " fighters (0 CR loss & malfunctions)", false);
+                }
+            }
             return new StatusData("Halts ally CR decay & malfunctions", false);
         }
         return null;
+    }
+
+    /**
+     * Single battle-scoped OpenGL tether renderer drawing faint, feathered lavender-blue
+     * telemetry lines beneath hulls (UNDER_SHIPS_LAYER) between each active Coordinated Engagement
+     * carrier and its linked non-fighter allied ships.
+     */
+    private static final class CoordinationTetherRenderer extends BaseCombatLayeredRenderingPlugin {
+
+        private static final EnumSet<CombatEngineLayers> LAYERS =
+                EnumSet.of(CombatEngineLayers.UNDER_SHIPS_LAYER);
+        private static final int SEGMENTS = 4;
+        private static final float OUTER_HALF_WIDTH = 4.5f;
+        private static final float CORE_HALF_WIDTH = 1.4f;
+
+        private float pulseClock = 0f;
+
+        @Override
+        public EnumSet<CombatEngineLayers> getActiveLayers() {
+            return LAYERS;
+        }
+
+        @Override
+        public float getRenderRadius() {
+            return Float.MAX_VALUE;
+        }
+
+        @Override
+        public void advance(float amount) {
+            CombatEngineAPI engine = Global.getCombatEngine();
+            if (engine == null || engine.isPaused()) {
+                return;
+            }
+            pulseClock = (pulseClock + amount * 0.55f) % 1000f;
+        }
+
+        @Override
+        public void render(CombatEngineLayers layer, ViewportAPI viewport) {
+            if (layer != CombatEngineLayers.UNDER_SHIPS_LAYER || viewport == null) {
+                return;
+            }
+            CombatEngineAPI engine = Global.getCombatEngine();
+            if (engine == null) {
+                return;
+            }
+            Map<String, AuraState> activeAuras = getActiveAurasMap(engine, false);
+            if (activeAuras == null || activeAuras.isEmpty()) {
+                return;
+            }
+
+            float vx0 = viewport.getLLX() - 40f;
+            float vy0 = viewport.getLLY() - 40f;
+            float vx1 = viewport.getLLX() + viewport.getVisibleWidth() + 40f;
+            float vy1 = viewport.getLLY() + viewport.getVisibleHeight() + 40f;
+
+            GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT
+                    | GL11.GL_LINE_BIT | GL11.GL_CURRENT_BIT);
+            GL11.glPushMatrix();
+            try {
+                GL11.glDisable(GL11.GL_TEXTURE_2D);
+                GL11.glEnable(GL11.GL_BLEND);
+                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+                GL11.glEnable(GL11.GL_LINE_SMOOTH);
+                GL11.glHint(GL11.GL_LINE_SMOOTH_HINT, GL11.GL_NICEST);
+                GL11.glLineWidth(1.0f);
+
+                // Pass 1: Soft feathered world-space glow & inner core ribbons (zero hard edges)
+                GL11.glBegin(GL11.GL_QUADS);
+                for (AuraState aura : activeAuras.values()) {
+                    renderAuraTethers(engine, aura, vx0, vy0, vx1, vy1, true);
+                }
+                GL11.glEnd();
+
+                // Pass 2: Faint 1px sub-pixel hairline so tethers stay readable at max tactical zoom-out
+                GL11.glBegin(GL11.GL_LINES);
+                for (AuraState aura : activeAuras.values()) {
+                    renderAuraTethers(engine, aura, vx0, vy0, vx1, vy1, false);
+                }
+                GL11.glEnd();
+            } finally {
+                GL11.glColor4f(1f, 1f, 1f, 1f);
+                GL11.glPopMatrix();
+                GL11.glPopAttrib();
+            }
+        }
+
+        private void renderAuraTethers(CombatEngineAPI engine, AuraState aura,
+                float vx0, float vy0, float vx1, float vy1, boolean quadPass) {
+            if (aura == null || aura.visualLevel <= 0.005f) {
+                return;
+            }
+            ShipAPI caster = aura.caster;
+            if (caster == null || !caster.isAlive() || caster.isHulk() || caster.isRetreating()) {
+                return;
+            }
+            if (!ORA_combatAIUtil.isVisibleToSide(engine, caster, 0)) {
+                return;
+            }
+
+            Vector2f cLoc = caster.getLocation();
+            if (cLoc == null) {
+                return;
+            }
+            float cRad = caster.getCollisionRadius();
+
+            for (int i = 0, size = aura.trackedList.size(); i < size; i++) {
+                ShipAPI ally = aura.trackedList.get(i);
+                if (ally == null || ally == caster || !ally.isAlive() || ally.isHulk()
+                        || ally.isFighter() || ally.isDrone() || ally.isShuttlePod() || ally.isPhased()) {
+                    continue;
+                }
+                if (ally.isStationModule() && ally.getParentStation() != null
+                        && aura.tracked.contains(ally.getParentStation())) {
+                    continue;
+                }
+                if (!ORA_combatAIUtil.isVisibleToSide(engine, ally, 0)) {
+                    continue;
+                }
+
+                Vector2f aLoc = ally.getLocation();
+                if (aLoc == null) {
+                    continue;
+                }
+
+                // Viewport AABB cull
+                if (Math.max(cLoc.x, aLoc.x) < vx0 || Math.min(cLoc.x, aLoc.x) > vx1
+                        || Math.max(cLoc.y, aLoc.y) < vy0 || Math.min(cLoc.y, aLoc.y) > vy1) {
+                    continue;
+                }
+
+                float dx = aLoc.x - cLoc.x;
+                float dy = aLoc.y - cLoc.y;
+                float distSq = dx * dx + dy * dy;
+                if (distSq < 25f) {
+                    continue;
+                }
+                float dist = (float) Math.sqrt(distSq);
+                float ux = dx / dist;
+                float uy = dy / dist;
+                float nx = -uy;
+                float ny = ux;
+
+                float aRad = ally.getCollisionRadius();
+                float maxDist = Math.max(1f, aura.effectArea + cRad + aRad);
+                float rangeFrac = Math.min(1f, dist / maxDist);
+                float edgeFade = (rangeFrac > 0.85f)
+                        ? (1f - 0.45f * ((rangeFrac - 0.85f) / 0.15f))
+                        : 1f;
+                float baseAlpha = aura.visualLevel * edgeFade;
+                if (baseAlpha <= 0.005f) {
+                    continue;
+                }
+
+                float startOffset = Math.min(dist * 0.25f, cRad * 0.35f);
+                float endOffset = Math.min(dist * 0.25f, aRad * 0.35f);
+                float span = dist - startOffset - endOffset;
+                if (span <= 4f) {
+                    continue;
+                }
+
+                float phaseOffset = ((ally.getId().hashCode() & 0xFF) / 256f);
+                float pulseT = (pulseClock + phaseOffset) % 1f;
+
+                float prevX = cLoc.x + ux * startOffset;
+                float prevY = cLoc.y + uy * startOffset;
+                float prevAlpha = baseAlpha * stationWeight(0f, pulseT);
+
+                for (int seg = 1; seg <= SEGMENTS; seg++) {
+                    float t = (float) seg / (float) SEGMENTS;
+                    float curX = cLoc.x + ux * (startOffset + span * t);
+                    float curY = cLoc.y + uy * (startOffset + span * t);
+                    float curAlpha = baseAlpha * stationWeight(t, pulseT);
+
+                    if (quadPass) {
+                        // Outer soft lavender glow ribbon (center -> 0 edge falloff)
+                        emitFeatheredRibbonSegment(prevX, prevY, curX, curY, nx, ny,
+                                OUTER_HALF_WIDTH, 0.52f, 0.45f, 1.0f,
+                                0.11f * prevAlpha, 0.11f * curAlpha);
+                        // Inner cool pale filament ribbon
+                        emitFeatheredRibbonSegment(prevX, prevY, curX, curY, nx, ny,
+                                CORE_HALF_WIDTH, 0.82f, 0.86f, 1.0f,
+                                0.22f * prevAlpha, 0.22f * curAlpha);
+                    } else {
+                        GL11.glColor4f(0.82f, 0.86f, 1.0f, 0.16f * prevAlpha);
+                        GL11.glVertex2f(prevX, prevY);
+                        GL11.glColor4f(0.82f, 0.86f, 1.0f, 0.16f * curAlpha);
+                        GL11.glVertex2f(curX, curY);
+                    }
+
+                    prevX = curX;
+                    prevY = curY;
+                    prevAlpha = curAlpha;
+                }
+            }
+        }
+
+        private static float stationWeight(float t, float pulseT) {
+            float endTaper = (t <= 0.01f || t >= 0.99f) ? 0.30f : 1.0f;
+            float dp = t - pulseT;
+            // Wrap distance on [0,1] circle so pulse loop has no seam
+            if (dp > 0.5f) dp -= 1f;
+            else if (dp < -0.5f) dp += 1f;
+            float pulseBoost = 1.0f + 0.50f * (float) Math.exp(-(dp * dp) / 0.03f);
+            return endTaper * pulseBoost;
+        }
+
+        private static void emitFeatheredRibbonSegment(
+                float x0, float y0, float x1, float y1,
+                float nx, float ny, float halfWidth,
+                float r, float g, float b, float a0, float a1) {
+            float ox = nx * halfWidth;
+            float oy = ny * halfWidth;
+
+            // +N half-strip: centerline (alpha a0/a1) to +outer edge (alpha 0)
+            GL11.glColor4f(r, g, b, a0);
+            GL11.glVertex2f(x0, y0);
+            GL11.glColor4f(r, g, b, a1);
+            GL11.glVertex2f(x1, y1);
+            GL11.glColor4f(r, g, b, 0f);
+            GL11.glVertex2f(x1 + ox, y1 + oy);
+            GL11.glColor4f(r, g, b, 0f);
+            GL11.glVertex2f(x0 + ox, y0 + oy);
+
+            // -N half-strip: -outer edge (alpha 0) to centerline (alpha a0/a1)
+            GL11.glColor4f(r, g, b, 0f);
+            GL11.glVertex2f(x0 - ox, y0 - oy);
+            GL11.glColor4f(r, g, b, 0f);
+            GL11.glVertex2f(x1 - ox, y1 - oy);
+            GL11.glColor4f(r, g, b, a1);
+            GL11.glVertex2f(x1, y1);
+            GL11.glColor4f(r, g, b, a0);
+            GL11.glVertex2f(x0, y0);
+        }
     }
 }

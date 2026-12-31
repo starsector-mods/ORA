@@ -25,7 +25,7 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
     private static final int SHARD_COUNT = 3;
     private static final float SHARD_CONE = 18f;
     private static final float BASE_SHARD_SPEED = 1000f;
-    private static final float DETONATION_RANGE = 300f;
+    private static final float DETONATION_RANGE = 250f;
     private static final float DAMPING = 0.1f;
     private static final float CHECK_INTERVAL = 0.10f;
 
@@ -40,11 +40,25 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
     public ORA_invocationAI(MissileAPI missile, ShipAPI launchingShip) {
         this.engine = Global.getCombatEngine();
         this.missile = missile;
+        ShipAPI source = missile.getSource() != null ? missile.getSource() : launchingShip;
+        // Preserve energy projectile speed bonuses (e.g., ora_solid, ora_stabilizers) on missile-class carrier orb
+        if (source != null && source.getMutableStats() != null && missile.getEngineStats() != null) {
+            MutableShipStatsAPI st = source.getMutableStats();
+            float spdMult = (st.getEnergyProjectileSpeedMult() != null ? st.getEnergyProjectileSpeedMult().getModifiedValue() : 1f)
+                    * (st.getProjectileSpeedMult() != null ? st.getProjectileSpeedMult().getModifiedValue() : 1f);
+            if (Math.abs(spdMult - 1f) > 0.01f) {
+                missile.getEngineStats().getMaxSpeed().modifyMult("ORA_energy_proj_spd", spdMult);
+                missile.getEngineStats().getAcceleration().modifyMult("ORA_energy_proj_spd", spdMult);
+                missile.updateMaxSpeed();
+                if (missile.getVelocity() != null) {
+                    missile.getVelocity().scale(spdMult);
+                }
+            }
+        }
         this.MAX_SPEED = missile.getMaxSpeed();
         this.searchRange = (missile.getWeapon() != null ? (int) missile.getWeapon().getRange() : 1150) + 300;
         missile.setCollisionClass(CollisionClass.NONE);
 
-        ShipAPI source = missile.getSource() != null ? missile.getSource() : launchingShip;
         CombatEntityAPI picked = ORA_missileAIHelper.getAutofireTargetShip(source, missile.getWeapon());
         if (!isValidTarget(picked)) picked = null;
         if (picked == null && source != null) {
@@ -83,16 +97,17 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
                 }
             }
             if (target == null) return;
-        } else if (timer >= CHECK_INTERVAL) {
-            timer -= CHECK_INTERVAL;
-
-            // Detonation check (never detonate while target ship is phased)
+        } else {
+            // Detonation check every frame so high-velocity ora_solid orbs never overshoot between 0.10s ticks
             boolean targetPhased = (target instanceof ShipAPI) && ((ShipAPI) target).isPhased();
             if (!targetPhased && MathUtils.isWithinRange(missile, target, DETONATION_RANGE)) {
                 detonateAndSpawnShards();
                 return;
             }
-            updateLead();
+            if (timer >= CHECK_INTERVAL) {
+                timer -= CHECK_INTERVAL;
+                updateLead();
+            }
         }
 
         if (lead == null) lead = target.getLocation();
@@ -218,10 +233,6 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
         if (candidate instanceof ShipAPI) {
             ShipAPI s = (ShipAPI) candidate;
             return s.isAlive() && !s.isHulk() && !s.isFighter() && !s.isDrone() && !s.isShuttlePod();
-        }
-        if (candidate instanceof MissileAPI) {
-            MissileAPI m = (MissileAPI) candidate;
-            return !m.isFizzling() && !m.isFading();
         }
         return false;
     }

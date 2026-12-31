@@ -21,10 +21,11 @@ public class ORA_incantation_effect implements OnHitEffectPlugin {
             return;
         }
 
-        float damage = projectile.getDamageAmount();
-        float maxSplash = 400f;
-        float minSplash = 200f;
-        float radius = Math.min(200f, Math.max(150f, damage * 0.25f));
+        float damage = Math.max(0f, projectile.getDamageAmount());
+        float scale = (damage > 0f) ? (damage / 750f) : 1f;
+        float maxSplash = 375f * scale;
+        float minSplash = 187.5f * scale;
+        float radius = Math.min(200f, Math.max(150f, 750f * scale * 0.25f));
 
         DamagingExplosionSpec boom = new DamagingExplosionSpec(
                 0.05f,

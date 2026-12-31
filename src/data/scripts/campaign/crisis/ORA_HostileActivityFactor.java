@@ -10,10 +10,12 @@ import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.impl.campaign.ids.Conditions;
+import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.FleetTypes;
 import com.fs.starfarer.api.impl.campaign.ids.Industries;
 import com.fs.starfarer.api.impl.campaign.ids.Sounds;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
+import com.fs.starfarer.api.campaign.RepLevel;
 import com.fs.starfarer.api.impl.campaign.intel.BaseIntelPlugin;
 import com.fs.starfarer.api.impl.campaign.intel.MessageIntel;
 import com.fs.starfarer.api.impl.campaign.intel.events.BaseEventIntel;
@@ -32,6 +34,7 @@ import com.fs.starfarer.api.impl.campaign.missions.FleetCreatorMission.FleetStyl
 import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI.TooltipCreator;
+import com.fs.starfarer.api.util.IntervalUtil;
 import com.fs.starfarer.api.util.Misc;
 import data.scripts.campaign.ORA_People;
 import java.awt.Color;
@@ -48,9 +51,12 @@ public class ORA_HostileActivityFactor extends BaseHostileActivityFactor impleme
 
     public static final String DEFEATED_EXPEDITION_KEY = "$ora_defeatedExpedition";
     public static final String SIGNED_ACCORD_KEY = "$ora_signedAccord";
+    public static final String BROKE_ACCORD_KEY = "$ora_brokeAccord";
     public static final String INSPECTOR_FLEET_FLAG = "$ora_crisisInspector";
     public static final String EXPORT_BONUS_MOD_ID = "ora_crisis_trade_autonomy";
     public static final float EXPORT_BONUS_MULT = 0.15f;
+
+    private IntervalUtil checkInterval = new IntervalUtil(0.25f, 0.5f);
 
     public ORA_HostileActivityFactor(HostileActivityEventIntel intel) {
         super(intel);
@@ -66,7 +72,58 @@ public class ORA_HostileActivityFactor extends BaseHostileActivityFactor impleme
     }
 
     public static boolean isSignedAccord() {
-        return Global.getSector().getPlayerMemoryWithoutUpdate().getBoolean(SIGNED_ACCORD_KEY);
+        if (!Global.getSector().getPlayerMemoryWithoutUpdate().getBoolean(SIGNED_ACCORD_KEY)) {
+            return false;
+        }
+        return !hasAccordViolation();
+    }
+
+    public static boolean isBrokeAccord() {
+        return Global.getSector().getPlayerMemoryWithoutUpdate().getBoolean(BROKE_ACCORD_KEY);
+    }
+
+    private static boolean hasAccordViolation() {
+        FactionAPI ora = Global.getSector().getFaction(ORA_People.ORA_FACTION_ID);
+        if (ora != null && ora.isHostileTo(Factions.PLAYER)) {
+            return true;
+        }
+        for (MarketAPI m : Misc.getPlayerMarkets(false)) {
+            if (ORA_HostileActivityCause.isExportingOrgans(m)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static void checkAndEnforceAccordBreach() {
+        if (!Global.getSector().getPlayerMemoryWithoutUpdate().getBoolean(SIGNED_ACCORD_KEY)) {
+            return;
+        }
+        if (!hasAccordViolation()) {
+            return;
+        }
+        Global.getSector().getPlayerMemoryWithoutUpdate().unset(SIGNED_ACCORD_KEY);
+        Global.getSector().getPlayerMemoryWithoutUpdate().set(BROKE_ACCORD_KEY, true);
+
+        FactionAPI ora = Global.getSector().getFaction(ORA_People.ORA_FACTION_ID);
+        boolean wasHostile = ora != null && ora.isHostileTo(Factions.PLAYER);
+        if (!wasHostile) {
+            Misc.adjustRep(-0.05f, RepLevel.VENGEFUL, ORA_People.ORA_FACTION_ID,
+                    0f, RepLevel.NEUTRAL, null, null);
+        }
+        if (Global.getSector().getCampaignUI() != null) {
+            MessageIntel msg = new MessageIntel();
+            msg.addLine("Outer Rim Reconstruction Accord revoked", Misc.getNegativeHighlightColor());
+            String reason = wasHostile
+                    ? "Hostilities with the Outer Rim Alliance have voided your colony charter."
+                    : "Active Harvested Organ exports have voided your humanitarian transit charter.";
+            msg.addLine(BaseIntelPlugin.BULLET + reason, Misc.getTextColor());
+            if (ora != null) {
+                msg.setIcon(ora.getCrest());
+            }
+            msg.setSound(Sounds.REP_LOSS);
+            Global.getSector().getCampaignUI().addMessage(msg, MessageClickAction.COLONY_INFO);
+        }
     }
 
     public static boolean isOraCommissioned() {
@@ -94,8 +151,8 @@ public class ORA_HostileActivityFactor extends BaseHostileActivityFactor impleme
         }
 
         ORA_PeacekeepingExpedition active = ORA_PeacekeepingExpedition.get();
-        if (active != null && !active.isEnding() && !active.isEnded()) {
-            active.abort();
+        if (active != null && !active.isEnding() && !active.isEnded() && !active.isAborted()) {
+            active.abortWithoutReward();
         }
     }
 
@@ -277,26 +334,71 @@ public class ORA_HostileActivityFactor extends BaseHostileActivityFactor impleme
     public void advance(float amount) {
         super.advance(amount);
 
+        if (checkInterval == null) {
+            checkInterval = new IntervalUtil(0.25f, 0.5f);
+        }
+        boolean tickCheck = false;
+        checkInterval.advance(Misc.getDays(amount));
+        if (checkInterval.intervalElapsed()) {
+            tickCheck = true;
+            checkAndEnforceAccordBreach();
+        }
+
         EventStageData stage = intel.getDataFor(Stage.HA_EVENT);
-        if (stage != null && stage.rollData instanceof HAERandomEventData
-                && ((HAERandomEventData) stage.rollData).factor == this) {
-            if (isCrisisResolved() || findSourceMarket() == null || findExpeditionTarget() == null) {
+        boolean isPendingRoll = stage != null && stage.rollData instanceof HAERandomEventData
+                && ((HAERandomEventData) stage.rollData).factor == this;
+        ORA_PeacekeepingExpedition active = ORA_PeacekeepingExpedition.get();
+        boolean hasActiveExpedition = active != null
+                && !active.isEnding() && !active.isEnded() && !active.isAborted();
+        if (!isPendingRoll && !hasActiveExpedition) {
+            return;
+        }
+        // Always cancel immediately if peacefully resolved
+        if (isCrisisResolved()) {
+            if (isPendingRoll) {
                 intel.resetHA_EVENT();
             }
+            if (hasActiveExpedition) {
+                active.abortWithoutReward();
+            }
+            return;
+        }
+        if (!tickCheck) {
+            return;
+        }
+        // Note: Do NOT cancel an already-launched expedition when findExpeditionTarget() drops to null,
+        // because disrupting a colony's Spaceport during the raid itself zeroes export income temporarily.
+        if (isPendingRoll && (findExpeditionTarget() == null || findSourceMarket() == null)) {
+            intel.resetHA_EVENT();
+        }
+        if (hasActiveExpedition && !hasAnyLiveOraMarket()) {
+            active.abortWithoutReward();
         }
     }
 
     @Override
     public void reportFGIAborted(FleetGroupIntel fgi) {
-        // Do not grant combat-defeat reward if expedition was aborted peacefully via Accord/Commission
-        if (isSignedAccord() || isOraCommissioned()) {
+        if (fgi instanceof ORA_PeacekeepingExpedition
+                && ((ORA_PeacekeepingExpedition) fgi).isSuppressAbortReward()) {
             return;
         }
-        if (isDefeatedExpedition()) {
+        if (fgi != null && fgi.isFailedButNotDefeated()) {
+            return;
+        }
+        // Do not grant combat-defeat reward if expedition was ended peacefully via Accord/Commission,
+        // or if ORA no longer has any live market.
+        if (isSignedAccord() || isOraCommissioned() || isDefeatedExpedition()) {
+            return;
+        }
+        if (!hasAnyLiveOraMarket()) {
             return;
         }
         setDefeatedExpedition();
         grantTradeAutonomyBonus();
+    }
+
+    private static boolean hasAnyLiveOraMarket() {
+        return ORA_People.findLargestLiveOraMarket(Global.getSector()) != null;
     }
 
     public static void grantTradeAutonomyBonus() {
@@ -343,7 +445,8 @@ public class ORA_HostileActivityFactor extends BaseHostileActivityFactor impleme
     }
 
     private static boolean isValidMilitarySource(MarketAPI market) {
-        if (market == null || market.hasCondition(Conditions.DECIVILIZED)
+        if (market == null || market.isHidden() || !market.isInEconomy()
+                || market.hasCondition(Conditions.DECIVILIZED)
                 || !ORA_People.ORA_FACTION_ID.equals(market.getFactionId())) {
             return false;
         }
@@ -358,6 +461,9 @@ public class ORA_HostileActivityFactor extends BaseHostileActivityFactor impleme
         MarketAPI best = null;
         int bestScore = 0;
         for (MarketAPI market : Misc.getPlayerMarkets(false)) {
+            if (market == null || market.getStarSystem() == null) {
+                continue;
+            }
             int score = ORA_HostileActivityCause.computeMarketScore(market);
             if (score > bestScore) {
                 bestScore = score;

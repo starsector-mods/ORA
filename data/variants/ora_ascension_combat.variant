@@ -1,11 +1,11 @@
 {
     "displayName": "Combat",
-    "fluxCapacitors": 0,
-    "fluxVents": 9,
+    "fluxCapacitors": 3,
+    "fluxVents": 6,
     "goalVariant": true,
     "hullId": "ora_ascension",
     "hullMods": [
-        "fluxdistributor",
+        "ora_stabilizers",
         "stabilizedshieldemitter"
     ],
     "permaMods": [],

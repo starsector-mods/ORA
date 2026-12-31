@@ -1,37 +1,38 @@
 {
-  "displayName": "Storm",
-  "fluxCapacitors": 2,
-  "fluxVents": 5,
-  "goalVariant": true,
-  "hullId": "ora_ascension",
-  "hullMods": [
-    "safetyoverrides"
-  ],
-  "permaMods": [],
-  "sMods": [],
-  "variantId": "ora_ascension_storm",
-  "weaponGroups": [
-    {
-      "autofire": false,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0001": "ora_animus"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0003": "irpulse",
-        "WS0004": "irpulse"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0002": "heavyburst"
-      }
-    }
-  ]
+    "displayName": "Storm",
+    "fluxCapacitors": 2,
+    "fluxVents": 5,
+    "goalVariant": true,
+    "hullId": "ora_ascension",
+    "hullMods": [
+        "safetyoverrides"
+    ],
+    "permaMods": [],
+    "sMods": [],
+    "variantId": "ora_ascension_storm",
+    "weaponGroups": [
+        {
+            "autofire": false,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "ora_animus"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0003": "irpulse",
+                "WS0004": "irpulse"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0002": "heavyburst"
+            }
+        }
+    ],
+    "wings": []
 }

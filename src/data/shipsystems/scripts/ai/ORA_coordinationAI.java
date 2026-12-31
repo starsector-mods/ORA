@@ -34,9 +34,9 @@ public class ORA_coordinationAI implements ShipSystemAIScript {
     private static final float COMBAT_PROXIMITY = 2600f;
     private static final float ALLY_ENGAGE_RANGE = 1350f;
     private static final float FIGHTER_ENGAGE_RANGE = 1100f;
-    private static final float BOMBER_WEIGHT = 0.45f;
-    private static final float FIGHTER_WEIGHT = 0.28f;
-    private static final float INTERCEPTOR_WEIGHT = 0.18f;
+    private static final float WING_BOMBER_WEIGHT = 1.10f;
+    private static final float WING_FIGHTER_WEIGHT = 0.95f;
+    private static final float WING_INTERCEPTOR_WEIGHT = 0.75f;
 
     private CombatEngineAPI engine;
     private ShipAPI ship;
@@ -192,15 +192,16 @@ public class ORA_coordinationAI implements ShipSystemAIScript {
     private static float fighterWeight(ShipAPI fighter) {
         FighterWingAPI wing = fighter.getWing();
         FighterWingSpecAPI spec = (wing != null) ? wing.getSpec() : null;
+        int wingSize = (spec != null) ? Math.max(1, spec.getNumFighters()) : 3;
         if (spec != null) {
-            if (spec.isBomber()) return BOMBER_WEIGHT;
-            if (spec.isInterceptor()) return INTERCEPTOR_WEIGHT;
-            return FIGHTER_WEIGHT;
+            float wingWeight = spec.isBomber() ? WING_BOMBER_WEIGHT
+                    : (spec.isInterceptor() ? WING_INTERCEPTOR_WEIGHT : WING_FIGHTER_WEIGHT);
+            return wingWeight / wingSize;
         }
         WingRole role = (wing != null) ? wing.getRole() : null;
-        if (role == WingRole.BOMBER) return BOMBER_WEIGHT;
-        if (role == WingRole.INTERCEPTOR) return INTERCEPTOR_WEIGHT;
-        return FIGHTER_WEIGHT;
+        float wingWeight = (role == WingRole.BOMBER) ? WING_BOMBER_WEIGHT
+                : (role == WingRole.INTERCEPTOR ? WING_INTERCEPTOR_WEIGHT : WING_FIGHTER_WEIGHT);
+        return wingWeight / wingSize;
     }
 
     private boolean hasEnemyNear(ShipAPI ally, float range) {

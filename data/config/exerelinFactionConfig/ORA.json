@@ -16,6 +16,9 @@
         "luddic_path": 0.0,
         "independent": 0.15,
         "pirates": -0.7,
+        "remnant": -0.6,
+        "threat": -0.6,
+        "dweller": -0.6,
         "SCY": 0.25,
         "shadow_industry": 0.15,
         "syndicate_asp": 0.25,
@@ -57,10 +60,10 @@
     "morality": "good",
     "alignments": {
         "corporate": -0.25,
-        "technocratic": 0.25,
+        "technocratic": 0.5,
+        "hierarchical": 0.5,
         "militarist": -0.5,
-        "diplomatic": 0.5,
-        "ideological": 1
+        "diplomatic": 1.0
     },
 
     "diplomacyTraits": ["pacifist", "monopolist", "envious", "helps_allies"],

@@ -2,8 +2,12 @@ package data.hullmods;
 
 import com.fs.starfarer.api.combat.BaseHullMod;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.ShieldAPI;
+import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
+import com.fs.starfarer.api.loading.WeaponSlotAPI;
 
 public class ORA_stabilizers extends BaseHullMod {
 
@@ -19,6 +23,8 @@ public class ORA_stabilizers extends BaseHullMod {
         stats.getEnergyProjectileSpeedMult().modifyPercent(id, ENERGY_PROJ_SPEED_BONUS);
         if (isSMod(stats)) {
             stats.getEnergyWeaponFluxCostMod().modifyMult(id, 1f - SMOD_ENERGY_FLUX_REDUCTION / 100f);
+        } else {
+            stats.getEnergyWeaponFluxCostMod().unmodify(id);
         }
     }
 
@@ -46,6 +52,29 @@ public class ORA_stabilizers extends BaseHullMod {
 
     @Override
     public boolean isApplicableToShip(ShipAPI ship) {
-        return true;
+        if (ship == null || ship.getHullSpec() == null) {
+            return false;
+        }
+        ShieldAPI shield = ship.getShield();
+        if (shield != null && shield.getType() != null
+                && shield.getType() != ShieldType.NONE && shield.getType() != ShieldType.PHASE) {
+            return true;
+        }
+        for (WeaponSlotAPI slot : ship.getHullSpec().getAllWeaponSlotsCopy()) {
+            if (slot == null || !slot.isWeaponSlot() || slot.isDecorative() || slot.isSystemSlot()) {
+                continue;
+            }
+            WeaponType wt = slot.getWeaponType();
+            if (wt == WeaponType.ENERGY || wt == WeaponType.HYBRID
+                    || wt == WeaponType.SYNERGY || wt == WeaponType.UNIVERSAL) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public String getUnapplicableReason(ShipAPI ship) {
+        return "Ship has no shield or energy-capable weapon mounts";
     }
 }

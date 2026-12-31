@@ -275,8 +275,9 @@ final class ORA_broadsideWeaponEval {
         float mult = Math.max(0.78f, Math.min(1.08f, 0.95f - bb.captainAgg * 0.12f));
         float desired = eff * mult;
         boolean mostlyEnergy = (activeSide > 0) ? bb.portMostlyEnergy : bb.stbdMostlyEnergy;
-        if (bb.energyFluxBonusMag > 0.10f && bb.captainAgg >= 0f && mostlyEnergy) {
-            desired = Math.min(desired, bb.captainAgg >= 0.4f ? 680f : 760f);
+        if (!bb.isCapital && eff <= 1050f && bb.energyFluxBonusMag > 0.10f && bb.captainAgg >= 0f && mostlyEnergy) {
+            float ewmCap = Math.max(eff * 0.82f, bb.captainAgg >= 0.4f ? 680f : 760f);
+            desired = Math.min(desired, ewmCap);
         }
         bb.desiredEngageRange = desired;
     }

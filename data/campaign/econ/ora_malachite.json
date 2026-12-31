@@ -12,9 +12,9 @@
                 "farmland_poor",
                 "organics_common",
                 "thin_atmosphere",
+                "ora_sporeship_terraforming",
                 "pollution",
-                "extreme_weather",
-                "ora_sporeship_terraforming"
+                "extreme_weather"
             ],
             "industries": [
                 "population",

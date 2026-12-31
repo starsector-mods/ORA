@@ -1,12 +1,13 @@
 {
     "displayName": "Artillery",
-    "fluxCapacitors": 0,
-    "fluxVents": 24,
+    "fluxCapacitors": 6,
+    "fluxVents": 12,
     "goalVariant": true,
     "hullId": "ora_beatitude",
     "hullMods": [
         "targetingunit",
-        "stabilizedshieldemitter"
+        "stabilizedshieldemitter",
+        "ora_stabilizers"
     ],
     "permaMods": [],
     "quality": 0.5,
@@ -45,7 +46,7 @@
             }
         },
         {
-            "autofire": true,
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0013": "breach",
@@ -56,8 +57,8 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0003": "ora_choir",
-                "WS0004": "ora_choir",
+                "WS0003": "pdlaser",
+                "WS0004": "pdlaser",
                 "WS0011": "pdlaser",
                 "WS0012": "pdlaser",
                 "WS0015": "pdlaser",

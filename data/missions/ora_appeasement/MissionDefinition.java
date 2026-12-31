@@ -39,7 +39,7 @@ public class MissionDefinition implements MissionDefinitionPlugin {
                 
                 FleetMemberAPI flagship = api.addToFleet(FleetSide.PLAYER, "ora_beatitude_artillery", FleetMemberType.SHIP, true);
                 flagship.setCaptain(createOfficer(
-                    "Darian", "Sol", FullName.Gender.MALE,
+                    "Elias", "Sol", FullName.Gender.MALE,
                     "graphics/ORA/portraits/ora_male3.png",
                     Personalities.STEADY, 5,
                     new String[] {

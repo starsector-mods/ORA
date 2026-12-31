@@ -20,7 +20,8 @@ public class ORA_attitudeAI implements ShipSystemAIScript {
 
     private static final Logger LOG = Global.getLogger(ORA_attitudeAI.class);
     private static final float NON_EMERG_COOLDOWN = 6.0f;
-    private static final float MIN_NON_EMERG_COOLDOWN = 4.5f;
+    private static final float MIN_NON_EMERG_COOLDOWN = 3.5f;
+    private static final float CAPITAL_SPARE_COOLDOWN = 4.0f;
     private static final float EMERG_RUN_COOLDOWN = 2.0f;
 
     private ShipAPI ship;
@@ -97,7 +98,7 @@ public class ORA_attitudeAI implements ShipSystemAIScript {
         }
         boolean hasTransit = !Float.isNaN(moveDestDist) && moveDestDist > ORA_broadsideShipAI.WAYPOINT_TRANSIT_MIN_DIST;
         boolean hasDest = !Float.isNaN(moveDestDist) && moveDestDist > ORA_broadsideShipAI.WAYPOINT_HOLD_RADIUS;
-        boolean isBroadsider = ship.getVariant() != null && ship.getVariant().hasHullMod("ora_shield");
+        boolean isBroadsider = ORA_broadsideShipAI.isBroadsideHull(ship);
         float crossingAngle = isBroadsider ? ORA_broadsideShipAI.getCrossingAngle(engine, ship)
                 : (hasTransit ? moveDestAngle : Float.NaN);
         boolean isCrossing = !Float.isNaN(crossingAngle);
@@ -131,7 +132,9 @@ public class ORA_attitudeAI implements ShipSystemAIScript {
             wasActiveOrDown = false;
             float regenMult = (ship.getMutableStats() != null && ship.getMutableStats().getSystemRegenBonus() != null)
                     ? Math.max(1f, ship.getMutableStats().getSystemRegenBonus().getBonusMult()) : 1f;
-            nextNonEmergAllowedTime = now + Math.max(MIN_NON_EMERG_COOLDOWN, NON_EMERG_COOLDOWN / regenMult);
+            float baseCd = (ship.isCapital() && system.getAmmo() >= 2) ? CAPITAL_SPARE_COOLDOWN : NON_EMERG_COOLDOWN;
+            float minCd = (ship.isCapital() && system.getAmmo() >= 2) ? MIN_NON_EMERG_COOLDOWN : 4.5f;
+            nextNonEmergAllowedTime = now + Math.max(minCd, baseCd / regenMult);
             nextEmergRunAllowedTime = now + EMERG_RUN_COOLDOWN;
         }
     }
@@ -186,13 +189,16 @@ public class ORA_attitudeAI implements ShipSystemAIScript {
         boolean heavyThreat = ORA_broadsideShipAI.isUnderHeavyThreat(engine, ship)
                 || ORA_broadsideShipAI.isInCrossfire(engine, ship);
 
-        float maxSteadyTurn = Math.min(12f, Math.max(4.5f, ship.getMaxTurnRate() * 0.45f));
+        boolean capitalSpare = ship.isCapital() && highAmmo && flux < 0.35f;
+        float steadyRateFrac = capitalSpare ? 0.55f : 0.45f;
+        float maxSteadyTurn = Math.min(12f, Math.max(4.5f, ship.getMaxTurnRate() * steadyRateFrac));
         boolean steadyHeading = Math.abs(ship.getAngularVelocity()) <= maxSteadyTurn;
 
         // Waypoint TRANSIT: aligned along moveDestAngle; broadsiders require crossingViaWaypoint
+        float maxTransitErr = capitalSpare ? 50f : (ship.isCapital() ? 45f : 35f);
         float transitNoseErr = !Float.isNaN(moveDestAngle)
                 ? Math.abs(MathUtils.getShortestRotation(ship.getFacing(), moveDestAngle)) : Float.MAX_VALUE;
-        boolean transitAligned = !Float.isNaN(moveDestAngle) && transitNoseErr <= 35f && steadyHeading;
+        boolean transitAligned = !Float.isNaN(moveDestAngle) && transitNoseErr <= maxTransitErr && steadyHeading;
         if (hasTransit && (crossingViaWaypoint || !isBroadsider) && !heavyThreat && !backingOff
                 && flux < 0.45f && ship.getHullLevel() > 0.50f && transitAligned
                 && (highAmmo || (moveDestDist > 1500f && flux < 0.35f))) {
@@ -208,9 +214,10 @@ public class ORA_attitudeAI implements ShipSystemAIScript {
                 && !backingOff && !anchored && !crossingViaWaypoint
                 && ship.getHullLevel() > 0.55f && gunRange > 0f && flux < 0.50f;
 
-        // Enemy-approach sprints: aligned within 42deg of effTarget (matches 30deg oblique StrafeTargetManeuverV2)
+        // Enemy-approach sprints: slightly wider nose gate for sluggish capitals with spare charges
+        float maxApproachErr = capitalSpare ? 55f : (ship.isCapital() ? 50f : 42f);
         float approachNoseErr = Math.abs(MathUtils.getShortestRotation(ship.getFacing(), targetAngle));
-        boolean approachAligned = approachNoseErr <= 42f && steadyHeading;
+        boolean approachAligned = approachNoseErr <= maxApproachErr && steadyHeading;
         boolean closingApproach = ORA_broadsideShipAI.isClosingApproach(engine, ship);
         float burstDist = (ship.getMaxSpeedWithoutBoost() + 100f) * 2.2f;
         if (allowGap && (!isBroadsider || isCrossing || closingApproach) && approachAligned) {

@@ -13,8 +13,7 @@
   "viewOffset": 0,
   "builtInMods": [
     "ora_design",
-    "ora_shield",
-    "coherer",
+    "coherer"
   ],
   "builtInWeapons": {
     "FRONT_LEFT": "ora_Zthruster",

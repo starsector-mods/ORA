@@ -10,6 +10,7 @@ import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.GuidedMissileAI;
 import com.fs.starfarer.api.combat.MissileAIPlugin;
 import com.fs.starfarer.api.combat.MissileAPI;
+import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipCommand;
 import com.fs.starfarer.api.graphics.SpriteAPI;
@@ -65,6 +66,20 @@ public class ORA_echoesAI implements MissileAIPlugin, GuidedMissileAI {
         this.missile = missile;
         target = null;
         missile.setCollisionClass(CollisionClass.NONE);
+        ShipAPI source = missile.getSource() != null ? missile.getSource() : launchingShip;
+        if (source != null && source.getMutableStats() != null && missile.getEngineStats() != null) {
+            MutableShipStatsAPI st = source.getMutableStats();
+            float spdMult = (st.getEnergyProjectileSpeedMult() != null ? st.getEnergyProjectileSpeedMult().getModifiedValue() : 1f)
+                    * (st.getProjectileSpeedMult() != null ? st.getProjectileSpeedMult().getModifiedValue() : 1f);
+            if (Math.abs(spdMult - 1f) > 0.01f) {
+                missile.getEngineStats().getMaxSpeed().modifyMult("ORA_energy_proj_spd", spdMult);
+                missile.getEngineStats().getAcceleration().modifyMult("ORA_energy_proj_spd", spdMult);
+                missile.updateMaxSpeed();
+                if (missile.getVelocity() != null) {
+                    missile.getVelocity().scale(spdMult);
+                }
+            }
+        }
         this.sprite = missile.getSpriteAPI();
         if (this.sprite != null) {
             this.sprite.setAdditiveBlend();

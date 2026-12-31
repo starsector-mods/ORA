@@ -1,12 +1,12 @@
 {
     "displayName": "Control",
-    "fluxCapacitors": 2,
+    "fluxCapacitors": 3,
     "fluxVents": 10,
     "goalVariant": true,
     "hullId": "ora_ascension",
     "hullMods": [
         "hardenedshieldemitter",
-        "eccm",
+        "ora_stabilizers",
         "fluxdistributor"
     ],
     "permaMods": [],
@@ -14,7 +14,7 @@
     "variantId": "ora_ascension_control",
     "weaponGroups": [
         {
-            "autofire": false,
+            "autofire": true,
             "mode": "LINKED",
             "weapons": {
                 "WS0002": "ionpulser"

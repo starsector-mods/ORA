@@ -1,14 +1,14 @@
 {
     "displayName": "Artillery",
-    "fluxCapacitors": 0,
-    "fluxVents": 48,
+    "fluxCapacitors": 12,
+    "fluxVents": 31,
     "goalVariant": true,
     "hullId": "ora_enlightenment",
     "hullMods": [
         "targetingunit",
         "stabilizedshieldemitter",
         "fluxdistributor",
-        "advancedshieldemitter"
+        "ora_stabilizers"
     ],
     "permaMods": [],
     "quality": 0.5,
@@ -26,13 +26,7 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0003": "ora_incantation"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
+                "WS0003": "ora_incantation",
                 "WS0004": "ora_incantation"
             }
         },
@@ -54,7 +48,7 @@
             }
         },
         {
-            "autofire": true,
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0015": "sabot",
@@ -70,7 +64,13 @@
             "mode": "LINKED",
             "weapons": {
                 "WS0010": "ora_echoes",
-                "WS0011": "ora_echoes",
+                "WS0011": "ora_echoes"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
                 "WS0013": "lrpdlaser",
                 "WS0014": "lrpdlaser",
                 "WS0021": "lrpdlaser",

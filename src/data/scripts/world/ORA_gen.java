@@ -52,7 +52,10 @@ public class ORA_gen implements SectorGeneratorPlugin {
         ora.setRelationship(path.getId(), 0f);    
         ora.setRelationship(kol.getId(), 0.15f);    
         ora.setRelationship(diktat.getId(), -0.2f);
-        ora.setRelationship(guard.getId(), -0.25f);     
+        ora.setRelationship(guard.getId(), -0.25f);
+        ora.setRelationship(Factions.REMNANTS, RepLevel.HOSTILE);
+        ora.setRelationship(Factions.THREAT, RepLevel.HOSTILE);
+        ora.setRelationship(Factions.DWELLER, RepLevel.HOSTILE);     
                 
         //modded factions
         ora.setRelationship("SCY", 0.25f);

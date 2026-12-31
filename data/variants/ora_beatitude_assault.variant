@@ -27,28 +27,28 @@
         },
         {
             "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0007": "ionpulser",
+                "WS0008": "ionpulser"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0013": "irpulse",
+                "WS0014": "irpulse"
+            }
+        },
+        {
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0005": "sabotpod",
                 "WS0006": "sabotpod",
                 "WS0009": "sabotpod",
                 "WS0010": "sabotpod"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0007": "ionpulser",
-                "WS0013": "irpulse"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0008": "ionpulser",
-                "WS0014": "irpulse"
             }
         },
         {

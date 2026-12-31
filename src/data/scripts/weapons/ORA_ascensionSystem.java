@@ -251,6 +251,7 @@ public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
                 bonus = true;
                 clearLeeched(engine);
                 leeching = 0f;
+                timer.forceIntervalElapsed();
                 getCasterMap(engine, true).put(casterId, this);
 
                 if (visible) {
@@ -290,8 +291,8 @@ public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
                 List<ShipAPI> ships = engine.getShips();
                 for (int i = 0, size = ships.size(); i < size; i++) {
                     ShipAPI s = ships.get(i);
-                    if (s == null || s.getOwner() == shipOwner || s.isHulk() || s.isShuttlePod()
-                            || !s.isAlive() || s.isPhased()) {
+                    if (s == null || s.getOwner() == shipOwner || s.getOwner() == 100
+                            || s.isHulk() || s.isShuttlePod() || !s.isAlive() || s.isPhased()) {
                         continue;
                     }
                     float maxDist = effRange + shipRadius + s.getCollisionRadius();
@@ -623,7 +624,7 @@ public class ORA_ascensionSystem implements EveryFrameWeaponEffectPlugin {
             return true;
         }
         FogOfWarAPI fog = engine.getFogOfWar(owner);
-        return fog == null || fog.isVisible(ship.getLocation());
+        return fog == null || fog.isVisible(ship);
     }
 
     private void unapplyBuff(ShipAPI targetShip) {

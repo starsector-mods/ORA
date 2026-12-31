@@ -1,16 +1,50 @@
 {
     "displayName": "Blaster",
-    "fluxCapacitors": 0,
+    "fluxCapacitors": 6,
     "fluxVents": 15,
     "goalVariant": true,
     "hullId": "ora_sanctuary",
-    "hullMods": [],
+    "hullMods": [
+        "stabilizedshieldemitter"
+    ],
     "permaMods": [],
     "quality": 0.5,
     "variantId": "ora_sanctuary_blaster",
     "weaponGroups": [
         {
             "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0005": "ora_litany",
+                "WS0007": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0006": "ora_litany",
+                "WS0008": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0009": "ora_recital",
+                "WS0015": "ora_recital"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0010": "ora_recital",
+                "WS0016": "ora_recital"
+            }
+        },
+        {
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0011": "sabot",
@@ -18,7 +52,7 @@
             }
         },
         {
-            "autofire": true,
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0013": "harpoon",
@@ -29,30 +63,10 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0005": "ora_litany",
-                "WS0007": "ora_litany",
-                "WS0009": "ora_recital",
-                "WS0015": "ora_recital"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0006": "ora_litany",
-                "WS0008": "ora_litany",
-                "WS0010": "ora_recital",
-                "WS0016": "ora_recital"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0001": "ora_choir",
-                "WS0002": "ora_choir",
-                "WS0003": "ora_choir",
-                "WS0004": "ora_choir"
+                "WS0001": "pdlaser",
+                "WS0002": "pdlaser",
+                "WS0003": "pdlaser",
+                "WS0004": "pdlaser"
             }
         }
     ],

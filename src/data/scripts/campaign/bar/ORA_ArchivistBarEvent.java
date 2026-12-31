@@ -37,8 +37,8 @@ public class ORA_ArchivistBarEvent extends BaseBarEventWithPerson {
     };
     private static final String[] OFFER_NAMES = {
         "Eschewal Projectors",
-        "Litany Blasters",
-        "Prayer Rocket Launchers",
+        "Litany Throwers",
+        "Prayer Senders",
         "Wisdom Interceptor LPCs"
     };
     private static final int[] OFFER_COUNTS = { 2, 3, 2, 2 };
@@ -89,6 +89,11 @@ public class ORA_ArchivistBarEvent extends BaseBarEventWithPerson {
 
     public ORA_ArchivistBarEvent() {
         super();
+    }
+
+    @Override
+    public String getBarEventId() {
+        return "ora_archivist_bar_event";
     }
 
     @Override

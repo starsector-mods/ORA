@@ -21,14 +21,6 @@
         },
         {
             "autofire": true,
-            "mode": "ALTERNATING",
-            "weapons": {
-                "WS0010": "breach",
-                "WS0011": "breach"
-            }
-        },
-        {
-            "autofire": true,
             "mode": "LINKED",
             "weapons": {
                 "WS0002": "ora_eschewal",
@@ -41,6 +33,14 @@
             "weapons": {
                 "WS0008": "ora_litany",
                 "WS0009": "ora_litany"
+            }
+        },
+        {
+            "autofire": false,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0010": "breach",
+                "WS0011": "breach"
             }
         },
         {

@@ -2,80 +2,89 @@ ORA
 
 1.1
 
-CAMPAIGN, CONTACTS, QUEST & COLONY CRISIS:
-  - Added 3 persistent named VIP contacts registered in ImportantPeople (idempotent on both new games and existing saves, safely supported in both Corvus and Nexerelin Random Sector modes): Director Elaine Kestrel (Poincare/Devaney or largest live ORA world), Steward Soren Vale (Marble/Spore-ship or secondary ORA world), and Sera Marlow of the Casaba Syndicate (Satiate/Famine Orbital or largest Independent Free Port), with dedicated portraits (avoiding MagicBounty overlaps + legacy save migration), Comm Directory greetings, lore dialogue, and ORA bar atmosphere (bar_descORA)
-  - Added bounty-to-contact handshakes: completing either the Shuffle Station Scavengers or Omale Penal Breakout MagicBounty automatically introduces Director Elaine Kestrel at her live home market
-  - Added "The Harmonic Echo" — a multi-branch Diana Maal / Third Assembly lore investigation quest (ORA_HarmonicEchoIntel + ORA_CampaignCMD) working dynamically in both Corvus and Nexerelin Random Sector modes:
-    * Entry gating (Kestrel at WELCOMING/Commission/rumors/bounty; Vale with distinct rumor-heard vs. cold scholarly openers), Clinic Bar Event leads (ORA_ClinicBarEvent naming Kestrel, Vale, and Casaba Syndicate brokers), and Stage-1 telemetry routes (Kestrel cipher vs. Vale 6,000-credit broker, Story Point clean spoof [ora_lumen_spoof], or trace-risking dirty spoof)
-    * Stage-2 relay dilemma (extract sealed archive for Kestrel / Vale / Marlow, or overload & broadcast Diana Maal's telemetry sector-wide as a whistleblower), cross-talk with MagicBounty #3 ("Ghosts of the Third Assembly" / Cassian Vance), named ambush commander High Monitor Veren Kael aboard the Chorus of Toban (with straggler-retreat battle victory tracking), sponsor-aware turn-ins, rebalanced payouts/penalties (including gated Weapons Blueprint Package unlock), and post-quest VIP reactivity across all 4 outcomes
-  - Added 2 custom lore market conditions (data/campaign/market_conditions.csv) with retroactive save backfill: Spore-Ship Terraforming on Marble (suppresses Pollution, +1 stability, +10% accessibility under ORA control; passive -10% hazard if captured) and Reconstruction Evacuation on Camillia (+2 crew supply from displaced evacuees, -10% accessibility, -15% income/upkeep under ORA control)
-  - Added a 0.98a/0.98.5a Outer Rim Alliance Colony Crisis event (ORA_CrisisSetupListener / ORA_HostileActivityFactor / ORA_HostileActivityCause / ORA_PeacekeepingExpedition): monitors territorial overlap in ORA-held systems, Harvested Organs exports (matching ora.faction illegalCommodities), and large unregulated Free Ports within 22 LY; dispatches non-bombardment Peacekeeping Enforcement Expeditions resolvable via ORA Commission, signing the Outer Rim Reconstruction Accord with Director Kestrel (250,000 credits or Cooperative standing, blocked while exporting Harvested Organs), or defeating the expedition (+15% Domestic Goods and Food export autonomy perk)
-  - Fixed worldgen, blueprint, and fleet roster bugs: Jade ring bands and Ice Collector orbit clearance in Malachite, matched starmap.json keys to econ/*.json starSystem IDs (ORA_godunov..ORA_joy, fixing new-game "Star system id [ORA_godunov] not found in ../starmap.json" crash), added ora_adv_bp to ora_ascension so ora_tech_package unlocks 5 distinct advanced hulls, removed ora_revelation_miner from combatLarge, pruned stale hull entries, stripped '#' comments and trailing commas from custom_entities.json, registered ruleCommandPackages/ORA icons/bonusXP in settings.json, restored ora_nebula_map (fixing the Valis terrain texture crash), and reconciled ora_suffering's description with its abandoned ruins planet state
+CAMPAIGN, QUESTS & COLONY CRISIS:
+  - Added 3 persistent named contacts (works on both new games and existing saves, in standard Corvus and Nexerelin random sectors):
+    * Director Elaine Kestrel (Poincaré / Devaney Trade Hub) — automatically introduced after completing either the Shuffle Station Scavengers or Omale Penal Breakout bounty
+    * Steward Soren Vale (Marble / Spore-Ship)
+    * Sera Marlow of the Casaba Syndicate (Satiate / Famine Orbital)
+  - Added "The Harmonic Echo", a multi-branch storyline investigating Diana Maal and the Third Assembly:
+    * Pick up leads from clinic bar rumors or speak directly with Director Kestrel or Steward Vale
+    * Infiltrate Lum'en Factory's telemetry array using Alliance ciphers, underworld brokers, or transponder spoofing, then hail or intercept the unlisted relay courier Quiet Interval in space (your Stage 1 approach determines whether it is clean, guarded, or alerted and hostile)
+    * Choose what to do with the sealed archive—deliver it to Kestrel, Vale, or Sera Marlow, or broadcast Diana Maal's telemetry sector-wide as a whistleblower—with distinct fleet ambushes, blueprint rewards, direct handoff to High Knight Cassian Vance's priority bounty (Vigil of Diana Maal), and post-quest/post-Vance character reactions
+  - Added 2 custom planetary conditions:
+    * Spore-Ship Terraforming (Marble): prevents pollution and grants +1 stability and +10% accessibility under ORA control (-10% hazard rating if captured)
+    * Reconstruction Evacuation (Camillia): increases local crew supply from displaced evacuees while reducing accessibility (-10%) and colony income/upkeep (-15%) under ORA control
+  - Added an Outer Rim Alliance Colony Crisis event:
+    * Triggered by colonizing inside ORA-held systems, exporting Harvested Organs, or operating large nearby Free Ports
+    * Dispatches non-bombardment Peacekeeping Enforcement Expeditions that can be resolved by taking an ORA Commission, signing the Outer Rim Reconstruction Accord with Director Kestrel (250,000 credits or Cooperative standing, provided you do not export Harvested Organs), or defeating the expedition (+15% Domestic Goods and Food export bonus)
+  - Activated Alliance Conservation Methods natively across your fleet while holding an ORA Commission (-15% monthly supply maintenance up to 4 supplies/month and -15% ship crew salary), and excluded rare ORA capitals from IndEvo hull printing/reverse-engineering whitelists
+  - Fixed a new-game star map crash, a nebula texture crash and 4x4 cloud tiling in Valis, Joy's secondary star corona and binary barycenter jump-point drift, Aquaculture eligibility on Camillia's ocean world type, ORA hostility toward Remnant/Threat/Dweller forces, Extended Mode salvage access on Malachite asteroid caches and Ailment's collapsed spaceport, MagicBounty credit scaling and stolen ORA escort loadouts, hostile ORA fleet hails, ring/station orbit overlap in Malachite, Suffering's planet description, Miner Revelations spawning in combat fleets, and missing Ascension blueprint unlocks in the Alliance Tech Package
 
-SOUNDTRACK & AUDIO:
-  - Expanded the ORA soundtrack in sounds.json with dedicated encounter themes (ora_encounter_neutral, ora_encounter_friendly, ora_encounter_hostile) and second variations across combat, market interaction (friendly/neutral/hostile), and major/minor star system music
+SHIP SYSTEMS, WEAPONS & VARIANTS:
+  - Reworked Solid State Capacitors (Bliss, Mirth, Harmony, Grace, Revelation, and Elevation — replacing Compact Fortress Shield on Bliss) into a 2-charge energy weapon overclock (4s active, no chargedown delay, 2.5s cooldown, 20s charge regen, venting unlocked):
+    * +100% energy weapon fire rate (halving chargeup, burst delay, and cooldown), -50% energy weapon flux cost (keeping flux per second neutral), and +50% energy projectile speed (including Calling Scatterer and Invocation Launcher orbs)
+  - Reworked Sanctuary's Arc Emitter into a 3-charge chaining EMP barrage (800 range, 1.1s burst, 3s cooldown, 16.7s charge regen):
+    * Fires 3 arcs dealing 200 Kinetic + 650 EMP damage each, intercepting close heavy torpedoes or dense missile swarms first and otherwise striking your locked target or nearby enemy ships
+    * Each arc chains to up to 2 nearby hostile ships, fighters, or missiles within 300 range for 100 Kinetic + 325 EMP damage
+  - Renamed Newton Slinger to Newtonian Sling
+  - Removed finite ammo from all ship-mounted ORA weapons (fighter weapons unchanged) and rebalanced weapon pacing:
+    * Animus Blaster: infinite ammo, base cooldown adjusted to 9.5s with full shielded-target autofire support
+    * Prayer Sender: infinite ammo, 240 damage per rocket, 16s reload cycle
+    * Calling Scatterer: infinite ammo, 4.0s firing cycle with guided autofire and full-ray friendly-fire PD protection
+    * Sempiternal Repeater: 165 damage per shot with rate-of-fire-scaled heat buildup
+    * Incantation Horn: 4.0s firing cycle with Energy-damage-scaled 375 HE splash detonation
+    * Eschewal Projector: 400 flux per shot (0.80 flux/damage) with higher shield-hit slow floor
+    * Invocation Launcher: sub-lance range increased to 550 with per-frame terminal split and continuous infinite-ammo firing
+  - Sharpened ship roles and overhauled all 56 stock combat variants:
+    * Reinforced Bliss (2100 hull, 260 armor, 4500 flux, 240 dissipation, 0.55/105-deg shield), Revelation (14000 flux, 0.6 shield), and Discernment (16000 flux, 305 OP)
+    * Built Alliance Broadside Optics into Grace (12 DP) and Elevation (15 DP), adjusted Harmony to 11 DP, merged Alliance Broadsider Shield directly into Xeno-warfare Design, added faint tactical link tethers to Coordinated Engagement, and fixed Wisdom's built-in weapon slots
+    * Filled all 21 previously empty weapon mounts across Mirth, Elevation, and Discernment variants, removed obsolete/conflicting hullmods (Recovery Shuttles, ECCM range penalties, Defensive Targeting Array on bomber carriers, dead Magazines/Expanded Missile Racks), added flux capacitors and Alliance Broadside Optics across stock builds, and separated mixed weapon groups
+  - Fixed Recital Deliverer double-counting rate-of-fire boosts and missing ramp steps at high fire rates
+  - Added select vanilla High-Tech energy projectile weapons and DEM missiles to stock ORA variants
+  - Rewrote all ship system tooltips into clear one-line summaries (with full stats in expanded lore) and polished all 17 ship descriptions
 
-PAINTJOBS & VISUALS:
-  - Overhauled 6 ORA paintjob families (252 ship & weapon sprites across DiableVanguard, ScyAegis, VernalBloom, SolsticeAzure, EquinoxEmber, and BorealFrost) with custom geometric/fractal patterns, hull-aware masking, and crisp 1:1 combat-zoom clarity
-  - Rebuilt all 200 weapon sprites across all 8 new paintjob families (RedFractal, CrimsonObsidian, VernalBloom, SolsticeAzure, EquinoxEmber, BorealFrost, DiableVanguard, ScyAegis) with a unified Tartiflette-calibrated 5-stop global metallic curve, matched sensor optics, bare-metal steel barrels, and distinct per-family contrast so mounted turrets read clearly off both hulls and central spines
-  - Gated all 8 new ORA paintjob families evenly behind 4 combat and 4 diplomatic milestones (leaving the 5 classic auto-unlocked liveries untouched and Imperial at Friendly/Commission), with in-mission lore hooks and retroactive save backfill:
-    * Combat: EquinoxEmber (Shuffle Station Scavengers bounty), RedFractal (Omale Penal Breakout bounty), CrimsonObsidian (Ghosts of the Third Assembly bounty), DiableVanguard (defeat a Diable Avionics fleet, or 100+ FP hostile fleet with an ORA hull if Diable is absent)
-    * Diplomatic: ScyAegis (Friendly with Scy Nation, or Tri-Tachyon if Scy is absent), VernalBloom (sign the Reconstruction Accord or Cooperative with ORA), BorealFrost (deliver the archive to Kestrel, Vale, or Sera Marlow in "The Harmonic Echo"), SolsticeAzure (Friendly with Independents)
+COMBAT AI:
+  - Fixed Enlightenment and Beatitude swerving or spinning sideways while approaching targets or following move orders with Attitude Thrusters
+  - Improved move-order and Fleet Manager assignment obedience (Avoid, Harass, Escort, Defend, Control, Rally) so ships follow tactical orders cleanly without fighting engagement range overrides
+  - Improved broadside target switching, crossfire avoidance, armor rotation, and closing behavior so ships push into effective gun range instead of stalling at missile range, while preserving long-range standoff for Energy Weapon Mastery artillery cruisers and capitals
+  - Fixed player autofire target-lock preservation on missile/orb launchers, live ITU/overclock range and lead scaling on Calling, Invocation, and Echoes orbs, Fog-of-War visibility and 3-pulse completion on Arc Emitter, and small-wing activation thresholds on Coordinated Engagement
+  - Improved AI timing and charge conservation across Solid State Capacitors, Arc Emitter, Attitude Thrusters, Newtonian Sling, Coordinated Engagement, and guided ORA weapons
 
-VARIANTS & WEAPON INTEGRATION:
-  - Incorporated vanilla High-Tech energy projectile weapons and DEM missiles into select ORA stock variants while maintaining exact ORA_design OP budgets and mirrored broadside discipline
-
-COMBAT AI & SHIP SYSTEMS:
-  - Fixed broadsiders equipped with Attitude Thrusters (ora_attitude: Enlightenment, Beatitude) swerving erratically or spinning sideways during waypoint transit and approach: removed manual flight-control overrides in favor of Starsector's native StrafeTargetManeuverV2 and FACING_OVERRIDE_FOR_MOVE_AND_ESCORT_MANEUVERS, matched vanilla Maneuvering Jets turn-rate clamping on State.OUT (clampTurnRateAfter: true), disabled alwaysStrafeOffensively on cruisers/capitals, narrowed heading nudges to close-range misalignment (50-130 deg entry, 68-112 deg release), and enforced a 4.5-6.0s calm cooldown on non-emergency Attitude Thruster bursts
-  - Refactored the broadside behavior tree into modular sensors, weapon evaluation, tactics, maneuver policy, and shared combat AI utilities: added fresh-duration flag writes, target-switch opposite-flank adoption, scaled 4-quadrant crossfire scanning with station-module deduplication and fighter caps, midship armor awareness, active BACK_OFF_MAX_RANGE closing coaching, crossfire escape sidetracking, and unified non-broadsider Solid State Capacitors commit/cooldown coaching
-  - Hardened ship-system AIs (ORA_solidAI, ORA_newtonAI, ORA_coordinationAI, ORA_attitudeAI) and populated 0.98.5a tags in ship_systems.csv: fixed ORA_solidAI 48-50% flux bridge DO_NOT_VENT gating and fighter/empty-ammo filtering, added flux-per-use and engagement checks to ORA_newtonAI, added role-weighted fighter scoring and pending lower-tier carrier stagger to ORA_coordinationAI, and added State.IN status readout to ORA_coordinationStats
-  - Refactored and hardened missile discipline, autofire, and custom projectile AIs (ORA_missileDiscipline, ORA_missileAutofireAI, ORA_callingAI, ORA_prayerAI, ORA_invocationAI, ORA_echoesAI, ORA_callingEffect): fixed DEM live range scaling, ora_invocation kinematic range cap and phased-target non-detonation, slow-regen ammo conservation, two-tier autofire target selection and slow-carrier MIRV speed floor, continuous re-leading without U-turns, player-to-AI baseline resets, and idle-only ORA_callingEffect makeshift PD gating
+PAINTJOBS:
+  - Overhauled 6 ship livery families (Diable Vanguard, Scy Aegis, Vernal Bloom, Solstice Azure, Equinox Ember, Boreal Frost) and rebuilt weapon turret sprites across all 8 unlockable themes for cleaner contrast in combat
+  - Tied the 8 new paintjob themes to 4 combat and 4 diplomatic milestones (the 5 classic liveries remain unlocked from the start, and Imperial unlocks at Friendly standing or with an ORA Commission):
+    * Combat unlocks: Equinox Ember (Shuffle Station Scavengers bounty), Red Fractal (Omale Penal Breakout bounty), Crimson Obsidian (Ghosts of the Third Assembly bounty), Diable Vanguard (defeat a Diable Avionics fleet, or a large hostile fleet using an ORA ship if Diable is not installed)
+    * Diplomatic unlocks: Scy Aegis (Friendly with Scy Nation, or Tri-Tachyon if Scy is not installed), Vernal Bloom (sign the Reconstruction Accord or reach Cooperative with ORA), Boreal Frost (deliver the archive in "The Harmonic Echo"), Solstice Azure (Friendly with Independents)
 
 1.0
 
-STARSECTOR 0.98.5a-RC10 & COMPATIBILITY:
-  - Updated mod compatibility, data schemas, and mod_info.json to 1.0 for Starsector 0.98.5a-RC10 (Java 17 bytecode) and added ORA.version Version Checker metadata
-  - Added Extended Mode support across ORA star systems (Valis, Malachite, Joy, Groom, Godunov)
-  - Synchronized Nexerelin startRelationships with ORA_gen, isolated optional Nexerelin integration, and removed dead legacy cross-mod hooks
-  - Cleaned strict JSON config files (mod_info.json, ORA.version, settings.json, econ/*.json, faction/Nexerelin configs, .paintjob overrides)
+COMPATIBILITY:
+  - Updated ORA for Starsector 0.98.5a-RC10 (Java 17), including Extended Mode star-system scaling, Version Checker support, and optional Nexerelin integration
 
 COMBAT AI & SHIP SYSTEMS:
-  - Overhauled and streamlined ORA combat AI (ORA_broadsideShipAI / ORA_broadsideManeuver) into a lean, zero-allocation cooperative controller coaching Starsector's native BasicShipAI directly via ShipwideAIFlags, with FogOfWar-aware enemy scanning and large-battle performance optimizations
-  - Fixed broadside weapon recognition using Misc.isInArc() 4-category arc classification (port-exclusive, starboard-exclusive, shared, neither): shared centerline turrets now count toward available flank firepower while preserving exclusive-only <60% weapon-loss flank reversal logic, gated by live modified DPS weighting, reversal-benefit turn-time economics, same-side/low-hull (<25%) flip guards, and healthy-flank oscillation suppression (10s lock / 6s flip cooldown)
-  - Separated engagement ranges into projected hull-gap maxOffensiveRange, physical 50% sustained-DPS median effectiveBroadsideRange (with point-blank floor and explicit tactical weapon tiers), personality-scaled desiredEngageRange, and independent defensiveRange; added active gun-range closing coaching (HARASS_MOVE_IN / MANEUVER_RANGE_FROM_TARGET / PURSUING) and APPROACH/ENGAGE hysteresis so cruisers and destroyers close past long-range missile standoff cleanly
-  - Integrated full Officer & AI Core awareness across all combat and ship-system AIs: respects officer personality (Timid/Cautious/Steady/Aggressive/Reckless/Fearless) and AI Core status, scales commitment/survival/shield/armor gates with Field Modulation, Polarized Armor, Impact Mitigation, and Energy Weapon Mastery, excludes dual-purpose PD from inflating gun/defensive ranges under Elite Point Defense, and fixes Systems Expertise charge/regen/range scaling across ora_attitude, ora_solid, ora_coordination, and ora_newton
-  - Streamlined custom missile autofire (ORA_missileAutofireAI) and missile discipline (ORA_missileDiscipline) for both AI and player-piloted ORA ships: eliminated per-frame forceNoFireOneFrame spam via synchronous autofire authorization, preserved FINITE_SCARCE discipline under Missile Specialization (+100% ammo), scaled stagger/in-flight limits by live RoF x TimeMult, added DEM triggerDistance / MIRV sub-projectile / live missile speed & turn-rate scaling, tightened anti-frigate and low-flux shielded-target gating, and added constructor-time target capture in ORA_invocationAI and ORA_prayerAI
-  - Fixed ORA_invocationAI (3 heavy 850-HE anti-armor shards, dead/hulk checks, retargeting, target-bearing split) and ORA_prayerAI (forward cone, no fighter lock)
-  - Reworked Solid State Capacitors (ora_solid): requires >50% flux to activate, locks venting while active (0.5s in / 5s active / 0.5s out, 8s cooldown), grants +25% base scaling live up to +75% energy weapon damage (+50% at activation), -20% energy weapon flux cost, +25% energy projectile speed, and compact live HUD status readouts
-  - Synchronized ORA_solidAI across all 23 capacitor-equipped ORA variants (including non-broadsiders Elevation, Grace, and Mirth) with shared crossfire safety state, missile-discipline authorization & cooldown readiness checks, aggregate primary-battery flux headroom, Field Modulation / AI-core hard-flux safety scaling, and live weapon.getFluxCostToFire() evaluation
-  - Improved Attitude Thrusters (ora_attitude) AI with dynamic max-ammo scaling, strict last-charge emergency reservation (FLANK_FLIP, RUN_QUICKLY, EMERG_BACKOFF, MISSILE_DODGE, HAZARD_DODGE, URGENT_YAW), conservative gap-closing cooldowns, heavy-threat/capital-vs-frigate guards, and broadside/Defend-order preservation
-  - Unified all ORA carriers (Communion, Felicity, Discernment) on Coordinated Engagement (ora_coordination) with Systems Expertise range scaling, combat-proximity gating (preventing spawn-frame misfires on low-CR automated ships), multi-carrier aura staggering, carrier standoff vs projected launcher reach separation, and frame-rate independent VFX
-  - Fixed Newton Slinger (ora_newton / ORA_ascensionSystem): Systems Expertise range scaling, guaranteed retreat/unapply cleanup (preventing permanent enemy slows or stuck timeflow), non-stacking shared slow modifier across multiple Ascensions, phased-ship skip, matching AI target weighting, and Timeflow HUD readout
-  - Added friendly-fire LOS check to ORA_callingEffect PD casemate, hull-size-scaled inertial dampening in ORA_invoked_effect, moderated ORA_echoesAI piercing EMP (200 -> 125/tick), and kept ORA_aiTelemetry disabled by default for release builds (with honest APPROACH+ENGAGE out-of-range and locked-flank metrics when enabled)
+  - Rebuilt ORA's broadside combat AI to work smoothly alongside Starsector's native ship AI with better large-battle performance:
+    * Ships properly count centerline turrets alongside broadside mounts, hold a steady firing flank without fishtailing, and rotate to their fresh armored side once a flank loses weapons or armor
+    * Ships close cleanly into effective gun range instead of hanging back at max missile range, while respecting officer personality, officer skills, and AI cores
+  - Improved custom missile autofire and ammo conservation for both AI- and player-piloted ORA ships so strike weapons hold fire for vulnerable or high-flux targets instead of wasting salvos on healthy shields or nimble frigates
+  - Unified all ORA carriers (Communion, Felicity, Discernment) on Coordinated Engagement, halting CR decay and boosting nearby allied ships and fighters within range
+  - Fixed Ascension's timeflow/slow system so enemy speed debuffs and ship timeflow always clean up properly when retreating or powering down, and no longer stack across multiple Ascensions
+  - Added friendly-fire line-of-sight checks to Calling Scatterer's secondary PD turret, scaled inertial slow effects by target hull size, and toned down Echoes Caster's piercing EMP
 
 SHIPS, WEAPONS, VARIANTS & BALANCE:
-  - Added player-installable, S-moddable hullmod Alliance Broadside Optics (ora_stabilizers: +25% turret turn rate, +15% shield turn rate, +15% energy projectile speed; S-mod: -10% energy weapon flux cost)
-  - Assigned Solid State Capacitors (ora_solid) as mainstay across Mirth, Harmony, Grace, Revelation, and Elevation; buffed flux pools (Mirth 4500, Harmony 7500, Grace 8500) and widened base omni-shield arcs (60 -> 90 deg, expanding to 150 deg broadside) on slow broadsiders
-  - Rebalanced hull DP/OP/stats: Enlightenment (60 -> 50 DP, 1450 diss), Beatitude (25 -> 22 DP, 7000 hull, 850 armor), Revelation (180 OP, 9000 hull, 1050 armor, 850 diss), Grace (12 DP, 110 OP, 450 diss), Communion (70 -> 85 OP), Sanctuary (300 -> 375 diss), Ascension (11 -> 12 DP, 260 diss), Bliss (6 -> 7 DP), Allure bomber (165 speed, 75 turn rate)
-  - Added built-in Energy Bolt Coherer to remaining combat hulls (Ascension, Elevation, Grace, Mirth, Revelation)
-  - Rebalanced weapons & wings: Eschewal Projector & Fighter (ENERGY -> KINETIC anti-shield pressure), Invocation Launcher (3x850 = 2550 HE anti-armor lances), Incantation Horn (700 proj speed, 0.96 direct flux/dmg, HE blast splash), Calling Scatterer (28 OP, 380 dmg, 1.2/s regen, 200 orb HP), Sempiternal Repeater (max +100% flux ramp & updated tooltip), Animus (1300 dmg / 1300 flux 2-shot burst, 400 range, 0 spread), Prayer (0.3/s regen), Wisdom wing (4 -> 7 OP), Fervor wing (12 -> 14 OP), Awareness wing (15 OP), Allure wing (16 OP, 18s refit)
-  - Overhauled all 56 pilotable stock variants: converted all offensive-beam variants to non-beam ORA loadouts (0 offensive vanilla beams remaining), filled 100% of carrier/fighter bays (51/51) with ORA-only wings, fixed flux starvation and range mismatches, eliminated single-weapon ALTERNATING and mixed PD groups, enforced 0% Xeno-warfare Design asymmetry penalty and exact OP budgets across every variant
+  - Added a new installable, S-moddable hullmod: Alliance Broadside Optics (+25% weapon turn rate, +15% shield turn rate, +15% energy projectile speed; S-mod: -10% energy weapon flux cost)
+  - Assigned Solid State Capacitors across Mirth, Harmony, Grace, Revelation, and Elevation; increased flux capacity on Mirth (4500), Harmony (7500), and Grace (8500), and widened base omni-shield arcs on slow broadsiders (60 -> 90 deg, expanding to 150 deg with broadside hullmods)
+  - Rebalanced deployment points, ordnance points, and hull stats across Enlightenment, Beatitude, Revelation, Grace, Communion, Sanctuary, Ascension, Bliss, and Allure bombers, and built Energy Bolt Coherer into Ascension, Elevation, Grace, Mirth, and Revelation
+  - Rebalanced weapons and fighter wings: Eschewal Projector & Fighter (converted to Kinetic anti-shield damage), Invocation Launcher (splits into three 850-HE anti-armor lances), Incantation Horn (faster bolts, lower flux cost, HE splash detonation), Calling Scatterer, Sempiternal Repeater, Animus Blaster, Prayer Sender, and all 4 ORA fighter wings
+  - Overhauled all 56 stock ship variants: replaced all vanilla offensive beams with projectile loadouts, filled all carrier bays with ORA fighter wings, balanced flux budgets, and ensured zero Xeno-warfare Design asymmetry penalties
 
 PAINTJOBS & VISUALS:
-  - Reorganized paintjob assets under graphics/ORA/paintjobs/<Family>/ with per-paintjob .paintjob VFX color overrides across all families
-  - Added ORA-scoped deleted/orphaned paintjob cleanup on game load (ORA_PaintjobUtil) and progression unlocks for Imperial (ORA Friendly/Commission) and CrimsonObsidian (Third Assembly bounty)
-  - Added artist template sheets/masks and procedural paintjob build pipeline (src/paintjobs/build_ora_paintjobs.py) with accent-derived fallback colors and CSV description preservation
-  - Added 8 new full ship + weapon paintjob families (RedFractal, CrimsonObsidian, VernalBloom, SolsticeAzure, EquinoxEmber, BorealFrost, DiableVanguard, ScyAegis), renamed Aquamarine display name to Abyssal Teal, and populated concise (<5-word) descriptions across all 14 themes (238 ship paintjobs, 168 weapon paintjobs)
+  - Added 8 new ship and weapon paintjob themes (Red Fractal, Crimson Obsidian, Vernal Bloom, Solstice Azure, Equinox Ember, Boreal Frost, Diable Vanguard, Scy Aegis) alongside the classic liveries, complete with matching weapon/engine glow colors and renamed Aquamarine to Abyssal Teal
 
-CAMPAIGN, FACTION, MISSIONS & POLISH:
-  - Added 3 lore-grounded ORA MagicBounties (Shuffle Station Scavengers, Omale Penal Breakout, Ghosts of the Third Assembly) in data/config/modFiles/magicBounty_data.json
-  - Added 2 ORA campaign bar events (ORA_ClinicBarEvent and ORA_ArchivistBarEvent)
-  - Slimmed sector market footprint (converted redundant ora_collector, ora_portia, and ora_suffering markets into abandoned stations / surveyable planet; trimmed ORA market sizes from pop sum 37 -> 29)
-  - Purged 11 vanilla Tri-Tachyon combat hulls, 5 vanilla fighter wings, and 6 offensive vanilla beams from ora.faction; added ora_stabilizers to ORA markets; synced knownWeapons/knownFighters with all stock variants, normalized factionDoctrine and default_ship_roles.json weights, and removed ora_revelation_miner from utility slots
-  - Fixed Poincare Day-0 nanoforge pollution (moved Orbital Works + Corrupted Nanoforge to non-habitable Pendulum; added solar_array to Poincare), removed Pirate Heavy Industry from Reverie Fortress, and fixed bizarre station conditions
-  - Improved system worldgen: added jump points for Lum'en Station and Three Bodies, prevented Three Bodies orbit collisions, widened Pendulum Jump-Point gas giant clearance, added derelict defenders, scaled Malachite debris for Extended Mode, aligned rules.csv loot/lore, and replaced Math.random() with StarSystemGenerator.random
-  - Fixed Nexerelin startShipsSuper Option 1, restored ora_testingRange (with ora_revelation_pulse, deterministic nebulae, and mixed sparring fleet), added hull-matched Lv 2-6 officers across all 4 missions (ora_testingRange, ora_ratification, ora_appeasement, ora_payday), tuned ora.faction doctrine (steady aggression, 2-skill officer core, prioritized fleet commander skills), fixed Camillia ocean planet in ora_ratification, and cleaned mission scripts
-  - Updated ora_design hullmod card (accurate mirrored broadside wording, highlighted +50% shield turn rate, documented +60 deg broadside shield expansion), expanded ora_emp description, copy-edited descriptions.csv and rules.csv, and removed unused assets/keys/clutter
+CAMPAIGN, FACTION & MISSIONS:
+  - Added 3 ORA bounties (Shuffle Station Scavengers, Omale Penal Breakout, Ghosts of the Third Assembly) and 2 bar events
+  - Streamlined ORA's sector footprint and fleet rosters: removed vanilla Tri-Tachyon ships, fighters, and offensive beams from ORA fleets, converted 3 minor markets into abandoned stations or surveyable ruins, and moved Devaney's nanoforge industry to non-habitable Pendulum to prevent homeworld pollution
+  - Improved star-system layouts (new jump points, cleaner orbit spacing, derelict defenders) and updated all 4 main-menu combat missions with level-appropriate officers and updated loadouts
+  - Updated Xeno-warfare Design and ship/system descriptions for clarity
 
 0.99
 

@@ -8,11 +8,11 @@
         "job_description": "A ruthless scavenger-pirate outfit led by Captain $name has been stripping abandoned Camillian evacuation depots and preying on independent haulers near Groom's infamous Shuffle Station. Worse, $hisHerTheir crew salvaged and refitted a stolen Alliance Revelation-class cruiser—rechristened ==$shipName==—wearing stripped Camillian frontier-escort reserve coatings, and has been using Shuffle's eerie reputation and high crew turnover to mask their staging ground.\n\nBoth local traders and the Outer Rim Alliance have pooled a ==$reward== credit bounty for the neutralization of ==$shipName==.",
         "job_comm_reply": "You hear the hum too, don't you? Stay near Shuffle long enough and you stop sleeping—gives a crew plenty of time to weld heavier guns onto Alliance steel. Come try to take it.",
         "job_intel_success": "The Shuffle Station scavengers have been broken and their hijacked Revelation-class cruiser neutralized. Along with the bounty, your salvage teams recovered the Camillian frontier-escort reserve coating specs from the wreck—unlocking the Equinox Ember livery for your O.R.A. fleet.",
-        "job_intel_expired": "The scavenger outfit slipped out of Groom before you could intercept them.",
+        "job_intel_expired": "The scavenger outfit slipped out of $system before you could intercept them.",
         "job_forFaction": "ORA",
         "job_deadline": 180,
         "job_credit_reward": 120000,
-        "job_reward_scaling": 500,
+        "job_reward_scaling": 0.5,
         "job_reputation_reward": 5,
         "job_type": "assassination",
         "job_show_type": true,
@@ -21,6 +21,7 @@
         "job_show_distance": "exact",
         "job_show_arrow": false,
         "job_pick_option": "Accept the bounty",
+        "job_conclusion_script": "oraBountyConclusion",
         "job_memKey": "$ora_bounty_shuffle_done",
 
         "target_first_name": "Vaelen",
@@ -47,7 +48,7 @@
             ["cerberus_d_pirates_Standard", 2],
             ["hound_d_pirates_Overdriven", 2]
         ],
-        "fleet_preset_autofit": true,
+        "fleet_preset_autofit": false,
         "fleet_scaling_multiplier": 0.5,
         "fleet_min_FP": 75,
         "fleet_composition_faction": "pirates",
@@ -59,6 +60,7 @@
         "fleet_attitude": "HOSTILE",
 
         "location_entitiesID": ["ora_haunted", "ora_portia"],
+        "location_marketFactions": ["ORA", "independent"],
         "location_distance": "CORE",
         "location_themes": ["theme_core_populated", "theme_core_unpopulated", "procgen_no_theme"],
         "location_themes_blacklist": ["theme_hidden", "theme_already_occupied"],
@@ -79,7 +81,7 @@
         "job_forFaction": "ORA",
         "job_deadline": 180,
         "job_credit_reward": 210000,
-        "job_reward_scaling": 750,
+        "job_reward_scaling": 0.65,
         "job_reputation_reward": 8,
         "job_type": "assassination",
         "job_show_type": true,
@@ -88,6 +90,7 @@
         "job_show_distance": "exact",
         "job_show_arrow": false,
         "job_pick_option": "Accept the contract",
+        "job_conclusion_script": "oraBountyConclusion",
         "job_memKey": "$ora_bounty_malachite_done",
 
         "target_first_name": "Maren",
@@ -123,7 +126,7 @@
             ["ora_mirth_pulse", 2],
             ["ora_bliss_pulse", 2]
         ],
-        "fleet_preset_autofit": true,
+        "fleet_preset_autofit": false,
         "fleet_scaling_multiplier": 0.65,
         "fleet_min_FP": 140,
         "fleet_composition_faction": "ORA",
@@ -135,6 +138,7 @@
         "fleet_attitude": "HOSTILE",
 
         "location_entitiesID": ["ora_collector", "ora_relay", "ora_omale"],
+        "location_marketFactions": ["ORA"],
         "location_distance": "CORE",
         "location_themes": ["theme_core_populated", "theme_core_unpopulated", "procgen_no_theme"],
         "location_themes_blacklist": ["theme_hidden", "theme_already_occupied"],
@@ -155,7 +159,7 @@
         "job_forFaction": "ORA",
         "job_deadline": 240,
         "job_credit_reward": 380000,
-        "job_reward_scaling": 1000,
+        "job_reward_scaling": 0.85,
         "job_reputation_reward": 12,
         "job_type": "assassination",
         "job_show_type": true,
@@ -164,6 +168,7 @@
         "job_show_distance": "vanilla",
         "job_show_arrow": false,
         "job_pick_option": "Accept the priority directive",
+        "job_conclusion_script": "oraBountyConclusion",
         "job_memKey": "$ora_bounty_assembly_done",
 
         "target_first_name": "Cassian",
@@ -203,7 +208,7 @@
             ["ora_ascension_combat", 2],
             ["ora_bliss_pulse", 2]
         ],
-        "fleet_preset_autofit": true,
+        "fleet_preset_autofit": false,
         "fleet_scaling_multiplier": 0.85,
         "fleet_min_FP": 240,
         "fleet_composition_faction": "ORA",

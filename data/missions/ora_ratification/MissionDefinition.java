@@ -39,8 +39,8 @@ public class MissionDefinition implements MissionDefinitionPlugin {
                 
                 FleetMemberAPI flagship = api.addToFleet(FleetSide.PLAYER, "ora_enlightenment_artillery", FleetMemberType.SHIP, "ANS Illumination", true);
                 flagship.setCaptain(createOfficer(
-                    "Sera", "Vane", FullName.Gender.FEMALE,
-                    "graphics/ORA/portraits/ora_female1.png",
+                    "Marcus", "Johnson", FullName.Gender.MALE,
+                    "graphics/ORA/portraits/ora_male3.png",
                     Personalities.STEADY, 5,
                     new String[] {
                         Skills.HELMSMANSHIP,

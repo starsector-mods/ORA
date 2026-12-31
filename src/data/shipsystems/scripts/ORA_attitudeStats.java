@@ -9,9 +9,13 @@ public class ORA_attitudeStats extends BaseShipSystemScript {
     @Override
     public void apply(MutableShipStatsAPI stats, String id, State state, float effectLevel) {
         if (state == State.OUT) {
-            // Unmodify speed and turn rate caps on OUT while keeping accel/decel/turnAccel active to brake smoothly
+            // Unmodify speed and turn rate caps on OUT while ramping accel/decel/turnAccel smoothly with effectLevel
             stats.getMaxSpeed().unmodify(id);
             stats.getMaxTurnRate().unmodify(id);
+            stats.getAcceleration().modifyPercent(id, 100f * effectLevel);
+            stats.getDeceleration().modifyPercent(id, 100f * effectLevel);
+            stats.getTurnAcceleration().modifyFlat(id, 30f * effectLevel);
+            stats.getTurnAcceleration().modifyPercent(id, 200f * effectLevel);
         } else {
             stats.getMaxSpeed().modifyFlat(id, 100f * effectLevel);
             stats.getAcceleration().modifyPercent(id, 100f * effectLevel);

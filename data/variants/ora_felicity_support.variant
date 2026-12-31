@@ -1,11 +1,12 @@
 {
     "displayName": "Support",
-    "fluxCapacitors": 0,
-    "fluxVents": 10,
+    "fluxCapacitors": 4,
+    "fluxVents": 5,
     "goalVariant": true,
     "hullId": "ora_felicity",
     "hullMods": [
-        "expanded_deck_crew"
+        "expanded_deck_crew",
+        "stabilizedshieldemitter"
     ],
     "permaMods": [],
     "quality": 0.5,
@@ -28,17 +29,17 @@
                 "WS0007": "swarmer",
                 "WS0008": "swarmer",
                 "WS0009": "swarmer",
-                "WS0010": "swarmer",
-                "WS0011": "swarmer",
-                "WS0012": "swarmer"
+                "WS0010": "swarmer"
             }
         },
         {
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0001": "ora_choir",
-                "WS0004": "ora_choir"
+                "WS0001": "pdlaser",
+                "WS0004": "pdlaser",
+                "WS0011": "pdlaser",
+                "WS0012": "pdlaser"
             }
         }
     ],

@@ -1,12 +1,13 @@
 {
     "displayName": "Artillery",
-    "fluxCapacitors": 25,
+    "fluxCapacitors": 13,
     "fluxVents": 30,
     "goalVariant": true,
     "hullId": "ora_revelation",
     "hullMods": [
         "targetingunit",
-        "stabilizedshieldemitter"
+        "stabilizedshieldemitter",
+        "ora_stabilizers"
     ],
     "permaMods": [],
     "quality": 0.5,

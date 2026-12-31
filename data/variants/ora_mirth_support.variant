@@ -1,7 +1,7 @@
 {
     "displayName": "Support",
-    "fluxCapacitors": 1,
-    "fluxVents": 10,
+    "fluxCapacitors": 3,
+    "fluxVents": 8,
     "goalVariant": true,
     "hullId": "ora_mirth",
     "hullMods": [

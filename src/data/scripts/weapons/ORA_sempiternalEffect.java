@@ -64,6 +64,7 @@ public class ORA_sempiternalEffect implements EveryFrameWeaponEffectPlugin {
             } else if (OUT) {
                 // chargedown sound
                 OUT = false;
+                IN = true;
                 Global.getSoundPlayer().playSound("ora_sempiternal_out", 1, 1, weapon.getLocation(), ship.getVelocity());
             }
 
@@ -87,12 +88,14 @@ public class ORA_sempiternalEffect implements EveryFrameWeaponEffectPlugin {
                 if (weapon.getChargeLevel() == 1f) {
                     // EXTRA FLUX (scaled by live ship flux-cost and RoF modifiers; respects no_weapon_flux)
                     // Caps at +100% extra (2.0x total flux generation)
-                    flux = Math.min(flux + time.getElapsed() / 2f, MAX_EXTRA_FLUX_MULT);
+                    float rofMult = (ship.getMutableStats() != null)
+                            ? Math.max(0.25f, ship.getMutableStats().getEnergyRoFMult().getModifiedValue()) : 1f;
+                    flux = Math.min(flux + (time.getElapsed() * rofMult) / 2f, MAX_EXTRA_FLUX_MULT);
                     if (weapon.getFluxCostToFire() > 0f && ship.getFluxTracker() != null) {
                         float liveFps = weapon.getDerivedStats().getFluxPerSecond();
                         if (ship.getMutableStats() != null) {
                             liveFps = ship.getMutableStats().getEnergyWeaponFluxCostMod().computeEffective(liveFps)
-                                    * Math.max(0f, ship.getMutableStats().getEnergyRoFMult().getModifiedValue());
+                                    * Math.max(0f, rofMult);
                         }
                         ship.getFluxTracker().increaseFlux(time.getElapsed() * liveFps * flux, false);
                     }

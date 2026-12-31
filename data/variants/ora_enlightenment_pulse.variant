@@ -1,7 +1,7 @@
 {
     "displayName": "Pulse",
-    "fluxCapacitors": 0,
-    "fluxVents": 40,
+    "fluxCapacitors": 12,
+    "fluxVents": 28,
     "goalVariant": true,
     "hullId": "ora_enlightenment",
     "hullMods": [
@@ -57,7 +57,7 @@
             }
         },
         {
-            "autofire": true,
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0015": "harpoon",

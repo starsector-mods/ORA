@@ -1,11 +1,12 @@
 {
     "displayName": "Assault",
-    "fluxCapacitors": 15,
+    "fluxCapacitors": 9,
     "fluxVents": 20,
     "goalVariant": true,
     "hullId": "ora_harmony",
     "hullMods": [
-        "fluxdistributor"
+        "ora_stabilizers",
+        "stabilizedshieldemitter"
     ],
     "permaMods": [],
     "quality": 0.5,
@@ -42,7 +43,7 @@
             }
         },
         {
-            "autofire": true,
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0009": "sabot",

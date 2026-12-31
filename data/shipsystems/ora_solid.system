@@ -17,10 +17,14 @@
         "activeSpeedIncrease":0,
         "burstMovementPotential":0,
         "averageSpeedIncrease":0,
+        "threatRange":900,
+        "threatAmount":6,
+        "threatAngle":0,
+        "threatArc":360
     },
 
     "useSound":"system_high_energy_focus_activate",
     "deactivateSound":"system_high_energy_focus_deactivate",
     "loopSound":"system_high_energy_focus_loop",
-    "outOfUsesSound":"gun_out_of_ammo",	
+    "outOfUsesSound":"gun_out_of_ammo"
 }

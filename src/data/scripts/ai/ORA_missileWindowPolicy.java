@@ -50,7 +50,11 @@ final class ORA_missileWindowPolicy {
                 base = p.harass ? 1.05f : (p.weapon.getCooldown() >= 1.0f ? (cap ? 0.55f : 0.85f) : 0.28f);
                 break;
         }
-        return ((pods >= 4) ? Math.max(0.25f, base * 0.65f) : base) / liveRateScale(ship, p);
+        float stag = ((pods >= 4) ? Math.max(0.25f, base * 0.65f) : base) / liveRateScale(ship, p);
+        if (p.weapon != null && !p.weapon.usesAmmo()) {
+            stag = Math.min(stag, 0.35f);
+        }
+        return stag;
     }
 
     static int getMaxPerFrame(WeaponProfile p, ShipAPI tgt) {
@@ -110,7 +114,9 @@ final class ORA_missileWindowPolicy {
 
     static boolean passesTacticalFlags(CombatEngineAPI engine, ShipAPI ship, WeaponProfile p, float dist) {
         ShipwideAIFlags flags = ship.getAIFlags();
-        if ((p.role == MissileRole.STRIKE_FINISHER || p.scarce) && flags != null && flags.hasFlag(AIFlags.DELAY_STRIKE_FIRE)) {
+        boolean usesAmmo = p.weapon == null || p.weapon.usesAmmo();
+        if (usesAmmo && (p.role == MissileRole.STRIKE_FINISHER || p.scarce)
+                && flags != null && flags.hasFlag(AIFlags.DELAY_STRIKE_FIRE)) {
             return false;
         }
         if (ORA_broadsideShipAI.isCrossingViaWaypoint(engine, ship)) {
@@ -172,6 +178,9 @@ final class ORA_missileWindowPolicy {
         if (fireIneff) return true;
         boolean narrow = ORA_missileSpecClassifier.isShieldBypassable(w, tgt);
         boolean tankFrig = ORA_missileSpecClassifier.isShieldTankFrigate(tgt);
+        if (!w.usesAmmo()) {
+            return !(tankFrig && shOn && !ov && tFlux < 0.25f);
+        }
         if (!p.scarce) {
             if (ov || !shOn || narrow) return true;
             if (tankFrig && tFlux < (0.55f - hyst)) return false;

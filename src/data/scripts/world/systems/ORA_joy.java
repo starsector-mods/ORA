@@ -8,15 +8,12 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.SectorGeneratorPlugin;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
-import com.fs.starfarer.api.fleet.FleetMemberType;
 import com.fs.starfarer.api.impl.MusicPlayerPluginImpl;
 import com.fs.starfarer.api.impl.campaign.DerelictShipEntityPlugin;
-import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.impl.campaign.ids.Conditions;
 import com.fs.starfarer.api.impl.campaign.ids.Entities;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.StarTypes;
-import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.impl.campaign.ids.Terrain;
 import com.fs.starfarer.api.impl.campaign.procgen.StarSystemGenerator;
@@ -54,10 +51,12 @@ public class ORA_joy implements SectorGeneratorPlugin {
                 "ora_barycenter",
                 Factions.NEUTRAL);
         barycenter.setFixedLocation(0, 0);
+        system.setCenter(barycenter);
 
         star.setCircularOrbit(barycenter, 0, 350, 10);
 
         PlanetAPI joy0 = system.addPlanet("joy_0", barycenter, txt("joy_starB"), "star_white", 180, 175, 1400, 10);
+        system.addCorona(joy0, 200f, 3f, 0.1f, 1.5f);
 
         system.setType(StarSystemGenerator.StarSystemType.BINARY_CLOSE);
         system.setSecondary(joy0);
@@ -163,21 +162,7 @@ public class ORA_joy implements SectorGeneratorPlugin {
         PlanetAPI joy31 = system.addPlanet("joy_31", joy3, txt("joy_planetD1"), "frozen", 33, 50, 900, 900);
         joy31.setCustomDescriptionId("ora_ailment");
         joy31.setInteractionImage("illustrations", "abandoned_station");
-
-        Misc.setAbandonedStationMarket("ora_ailment_market", joy31);
-        if (joy31.getMarket() != null) {
-            joy31.getMarket().setName(txt("joy_planetD1m"));
-            float extLootMult = Misc.isExtended() ? Global.getSettings().getFloat("ext_commoditySalvageDropFraction") : 1f;
-            if (!Misc.isExtended()) {
-                joy31.getMarket().getSubmarket(Submarkets.SUBMARKET_STORAGE).getCargo().addMothballedShip(FleetMemberType.SHIP, "tarsus_d_Standard", "ISS Cold Comfort");
-            }
-            if (Misc.isExtended() && Misc.usePartsBasedDModRepairs()) {
-                joy31.getMarket().getSubmarket(Submarkets.SUBMARKET_STORAGE).getCargo().addCommodity(Commodities.PARTS, 1);
-            }
-            joy31.getMarket().getSubmarket(Submarkets.SUBMARKET_STORAGE).getCargo().addCommodity(Commodities.VOLATILES, Math.max(1, Math.round(45 * extLootMult)));
-            joy31.getMarket().getSubmarket(Submarkets.SUBMARKET_STORAGE).getCargo().addCommodity(Commodities.SUPPLIES, Math.max(1, Math.round(12 * extLootMult)));
-            joy31.getMarket().getSubmarket(Submarkets.SUBMARKET_STORAGE).getCargo().addCommodity(Commodities.FUEL, Math.max(1, Math.round(15 * extLootMult)));
-        }
+        joy31.getMemoryWithoutUpdate().set("$ora_ailment_cache", true);
 
         SectorEntityToken locationA = system.addCustomEntity("joy_stableA", null, "stable_location", Factions.NEUTRAL);
         locationA.setCircularOrbit(joy3, 167, 1750, 2200);

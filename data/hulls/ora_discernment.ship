@@ -12,8 +12,7 @@
   "shieldRadius": 258,
   "viewOffset": 0,
   "builtInMods": [
-    "ora_design",
-    "ora_shield",
+    "ora_design"
   ],
   "builtInWings": [
     "ora_wisdom_wing",

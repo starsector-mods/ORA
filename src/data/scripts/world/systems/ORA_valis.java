@@ -50,7 +50,7 @@ public class ORA_valis implements SectorGeneratorPlugin {
                 0, 0, // center of nebula
                 system, // location to add to
                 "terrain", "ora_nebula", // texture to use, uses xxx_map for map
-                8, 8, StarAge.OLD); // number of cells in texture
+                4, 4, StarAge.OLD); // dust_cloud00_sheet / dust_cloud01_sheet are 4x4 sprite sheets
 
         //2000
         PlanetAPI vls0 = system.addPlanet("vls_0", star, txt("vls_planetA"), "lava_minor", 90, 50, 2000, 110);
@@ -178,7 +178,7 @@ public class ORA_valis implements SectorGeneratorPlugin {
                 Factions.NEUTRAL);
         vls_station3.setCircularOrbitWithSpin(star, 140 + 60, 21000, 12000, 45, 45);
 
-        JumpPointAPI jumpPoint3 = Global.getFactory().createJumpPoint("vls_jumpPointC", "Lum'en Jump-Point");
+        JumpPointAPI jumpPoint3 = Global.getFactory().createJumpPoint("vls_jumpPointC", txt("vls_jp3"));
         jumpPoint3.setOrbit(Global.getFactory().createCircularOrbit(star, 140 + 67, 21000, 12000));
         jumpPoint3.setStandardWormholeToHyperspaceVisual();
         system.addEntity(jumpPoint3);

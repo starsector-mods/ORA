@@ -13,7 +13,7 @@
   "viewOffset": 0,
   "builtInMods": [
     "ora_design",
-    "coherer"
+    "ora_stabilizers"
   ],
   "weaponSlots": [
     {

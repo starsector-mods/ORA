@@ -1,12 +1,12 @@
 {
     "displayName": "Bomber",
-    "fluxCapacitors": 0,
-    "fluxVents": 7,
+    "fluxCapacitors": 3,
+    "fluxVents": 4,
     "goalVariant": true,
     "hullId": "ora_communion",
     "hullMods": [
         "expanded_deck_crew",
-        "recovery_shuttles"
+        "stabilizedshieldemitter"
     ],
     "permaMods": [],
     "quality": 0.5,

@@ -1,12 +1,12 @@
 {
     "displayName": "Assault",
-    "fluxCapacitors": 7,
+    "fluxCapacitors": 11,
     "fluxVents": 20,
     "goalVariant": true,
     "hullId": "ora_grace",
     "hullMods": [
-        "unstable_injector",
-        "hardenedshieldemitter"
+        "hardenedshieldemitter",
+        "stabilizedshieldemitter"
     ],
     "permaMods": [],
     "quality": 0.5,
@@ -21,17 +21,17 @@
         },
         {
             "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0002": "ionpulser"
+            }
+        },
+        {
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0003": "harpoonpod",
                 "WS0004": "harpoonpod"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0002": "ionpulser"
             }
         },
         {

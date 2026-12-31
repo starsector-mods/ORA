@@ -1,12 +1,13 @@
 {
     "displayName": "Long-Range",
-    "fluxCapacitors": 12,
-    "fluxVents": 20,
+    "fluxCapacitors": 6,
+    "fluxVents": 18,
     "goalVariant": true,
     "hullId": "ora_harmony",
     "hullMods": [
         "targetingunit",
-        "stabilizedshieldemitter"
+        "stabilizedshieldemitter",
+        "ora_stabilizers"
     ],
     "permaMods": [],
     "quality": 0.5,
@@ -35,7 +36,7 @@
             }
         },
         {
-            "autofire": true,
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0007": "breach",
@@ -43,7 +44,7 @@
             }
         },
         {
-            "autofire": true,
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0009": "harpoon",

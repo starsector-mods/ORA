@@ -1,14 +1,14 @@
 {
     "displayName": "EMP",
-    "fluxCapacitors": 0,
-    "fluxVents": 41,
+    "fluxCapacitors": 10,
+    "fluxVents": 19,
     "goalVariant": true,
     "hullId": "ora_enlightenment",
     "hullMods": [
         "targetingunit",
         "hardenedshieldemitter",
         "stabilizedshieldemitter",
-        "magazines"
+        "fluxdistributor"
     ],
     "permaMods": [],
     "quality": 0.5,
@@ -18,8 +18,8 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0001": "ora_calling",
-                "WS0002": "ora_calling"
+                "WS0001": "ora_incantation",
+                "WS0002": "ora_incantation"
             }
         },
         {
@@ -27,7 +27,13 @@
             "mode": "LINKED",
             "weapons": {
                 "WS0003": "ora_calling",
-                "WS0004": "ora_calling",
+                "WS0004": "ora_calling"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
                 "WS0005": "ionpulser"
             }
         },
@@ -42,21 +48,13 @@
             }
         },
         {
-            "autofire": true,
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0008": "sabotpod",
                 "WS0009": "sabotpod",
                 "WS0010": "sabotpod",
                 "WS0011": "sabotpod"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "ALTERNATING",
-            "weapons": {
-                "WS0019": "gorgon",
-                "WS0020": "gorgon"
             }
         },
         {
@@ -73,6 +71,8 @@
             "weapons": {
                 "WS0013": "ora_choir",
                 "WS0014": "ora_choir",
+                "WS0019": "ora_choir",
+                "WS0020": "ora_choir",
                 "WS0021": "ora_choir",
                 "WS0022": "ora_choir"
             }

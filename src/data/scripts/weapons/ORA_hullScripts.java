@@ -39,7 +39,10 @@ public class ORA_hullScripts implements EveryFrameWeaponEffectPlugin {
     
     @Override
     public void advance(float amount, CombatEngineAPI engine, WeaponAPI weapon) {
-        
+        if (engine == null || weapon == null) {
+            return;
+        }
+
         if(!runOnce){
             runOnce=true;
             
@@ -177,6 +180,10 @@ public class ORA_hullScripts implements EveryFrameWeaponEffectPlugin {
 
         float safeThrust = clamp01(thrust);
         float safeSys = clamp01(system);
+        if (safeThrust <= 0.01f) {
+            weapon.getAnimation().setFrame(0);
+            return;
+        }
         
         engine.addSmoothParticle(
                 weapon.getLocation(),

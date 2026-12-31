@@ -3,8 +3,10 @@ package data.hullmods;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.combat.BaseHullMod;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipAPI.HullSize;
+import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShieldSpecAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Stats;
 import com.fs.starfarer.api.loading.WeaponSlotAPI;
@@ -12,11 +14,12 @@ import com.fs.starfarer.api.loading.WeaponSpecAPI;
 import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import data.scripts.ai.ORA_broadsideShipAI;
+import java.awt.Color;
 import java.util.HashMap;
 import java.util.Map;
-import static data.scripts.util.ORA_txt.txt;
-import java.awt.Color;
+import org.lazywizard.lazylib.FastTrig;
 import org.lazywizard.lazylib.MathUtils;
+import static data.scripts.util.ORA_txt.txt;
 
 public class ORA_design extends BaseHullMod {
     
@@ -31,6 +34,18 @@ public class ORA_design extends BaseHullMod {
     }
     
     private static final float SHIELD_ROTATION = 50f;
+    private static final int BROADSIDE_SHIELD_ARC_BONUS = 60;
+    private static final String BASE_ARC_KEY = "ORA_shield_base_arc";
+
+    private static final Map<HullSize, Float> SHIELD_DEVIATION = new HashMap<>();
+    static {
+        SHIELD_DEVIATION.put(HullSize.DEFAULT, 20f);
+        SHIELD_DEVIATION.put(HullSize.FIGHTER, 12f);
+        SHIELD_DEVIATION.put(HullSize.FRIGATE, 26f);
+        SHIELD_DEVIATION.put(HullSize.DESTROYER, 32f);
+        SHIELD_DEVIATION.put(HullSize.CRUISER, 42f);
+        SHIELD_DEVIATION.put(HullSize.CAPITAL_SHIP, 72f);
+    }
     
     private static final Map<WeaponAPI.WeaponSize, Float> DEBUFF = new HashMap<>();
     static {
@@ -158,6 +173,9 @@ public class ORA_design extends BaseHullMod {
         if (index == 3) {
             return "+" + Math.round(SHIELD_ROTATION) + DECS0;
         }
+        if (index == 4) {
+            return "+" + BROADSIDE_SHIELD_ARC_BONUS;
+        }
         return null;
     }
 
@@ -165,8 +183,17 @@ public class ORA_design extends BaseHullMod {
     
     @Override
     public void addPostDescriptionSection(TooltipMakerAPI tooltip, ShipAPI.HullSize hullSize, ShipAPI ship, float width, boolean isForModSpec) {
-        if (ship == null || isForModSpec) return;
-        
+        if (ship == null || isForModSpec || Global.CODEX_TOOLTIP_MODE) return;
+
+        if (ORA_broadsideShipAI.isBroadsideHull(ship)) {
+            tooltip.addPara(
+                    "Broadside omni-shield emitter active on this hull (expands shield arc by up to %s degrees when angled broadside).",
+                    10f,
+                    HL,
+                    "+" + BROADSIDE_SHIELD_ARC_BONUS
+            );
+        }
+
         int asymetry = Math.round(100f * computeAsymetry(ship));
         
         if (asymetry == 0) {
@@ -193,12 +220,73 @@ public class ORA_design extends BaseHullMod {
             return;
         }
         ORA_broadsideShipAI.advanceForShip(ship, amount);
+        if (!ship.isAlive() || ship.isHulk() || !ORA_broadsideShipAI.isBroadsideHull(ship)) {
+            return;
+        }
+        advanceBroadsideShield(ship);
+    }
+
+    private static void advanceBroadsideShield(ShipAPI ship) {
+        if (ship.getShield() == null || ship.getShield().getType() == ShieldType.FRONT || ship.getHullSpec() == null) {
+            return;
+        }
+
+        ShieldSpecAPI shieldSpec = ship.getHullSpec().getShieldSpec();
+        float specArc = shieldSpec != null ? shieldSpec.getArc() : 0f;
+        float baseArc;
+        if (specArc > 0f) {
+            baseArc = ship.getMutableStats().getShieldArcBonus().computeEffective(specArc);
+        } else {
+            Object cachedObj = ship.getCustomData().get(BASE_ARC_KEY);
+            if (cachedObj instanceof Float) {
+                baseArc = (Float) cachedObj;
+            } else {
+                baseArc = ship.getShield().getArc();
+                ship.setCustomData(BASE_ARC_KEY, baseArc);
+            }
+        }
+        float centerX = shieldSpec != null ? shieldSpec.getCenterX() : 0f;
+        float centerY = shieldSpec != null ? shieldSpec.getCenterY() : 0f;
+        float baseRadius = (shieldSpec != null && shieldSpec.getRadius() > 0f)
+                ? shieldSpec.getRadius() : ship.getCollisionRadius();
+
+        // Reset deformed shield geometry cleanly when shield is off so it opens at true base shape
+        if (ship.getShield().isOff()) {
+            ship.getShield().setCenter(centerX, centerY);
+            ship.getShield().setRadius(baseRadius);
+            ship.getShield().setArc(Math.min(360f, baseArc));
+            return;
+        }
+
+        // Reach full broadside expansion (+60 deg) by 65 deg off bow/stern and plateau across 65..115 deg
+        float rawOffset = MathUtils.getShortestRotation(ship.getShield().getFacing(), ship.getFacing());
+        float side = Math.copySign(1f, rawOffset);
+        float absDeg = Math.abs(rawOffset);
+        float distFromBroadside = Math.abs(90f - absDeg);
+        float mappedDeg;
+        if (distFromBroadside <= 25f) {
+            mappedDeg = 90f;
+        } else {
+            mappedDeg = Math.max(0f, (90f - distFromBroadside) * (90f / 65f));
+        }
+        float rad = MathUtils.FPI * mappedDeg / 90f;
+        float radius = (1f - (float) FastTrig.cos(rad)) / 4f;
+        float centerShiftFactor = (float) FastTrig.sin(rad / 2f);
+
+        Float devObj = SHIELD_DEVIATION.get(ship.getHullSize());
+        float deviation = devObj != null ? devObj : 20f;
+
+        ship.getShield().setCenter(centerX, centerY + centerShiftFactor * side * deviation);
+        ship.getShield().setRadius(baseRadius + radius * deviation);
+        ship.getShield().setArc(Math.min(360f, baseArc + radius * 120f));
     }
 
     @Override
     public boolean isApplicableToShip(ShipAPI ship) {
         if (ship == null || ship.getHullSpec() == null) return false;
-        // Allows any ship with an ORA hull id
-        return ship.getHullSpec().getHullId().startsWith("ora_");
+        String baseId = ship.getHullSpec().getBaseHullId();
+        if (baseId != null && baseId.startsWith("ora_")) return true;
+        String hullId = ship.getHullSpec().getHullId();
+        return hullId != null && hullId.startsWith("ora_");
     }
 }

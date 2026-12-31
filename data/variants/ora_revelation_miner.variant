@@ -1,12 +1,12 @@
 {
     "displayName": "Frontier",
-    "fluxCapacitors": 0,
+    "fluxCapacitors": 6,
     "fluxVents": 15,
     "goalVariant": true,
     "hullId": "ora_revelation",
     "hullMods": [
         "targetingunit",
-        "reinforcedhull",
+        "stabilizedshieldemitter",
         "surveying_equipment",
         "efficiency_overhaul"
     ],
@@ -18,7 +18,7 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0001": "ora_calling"
+                "WS0001": "ora_incantation"
             }
         },
         {

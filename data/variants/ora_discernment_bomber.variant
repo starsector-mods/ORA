@@ -1,12 +1,11 @@
 {
     "displayName": "Bombardment",
-    "fluxCapacitors": 0,
-    "fluxVents": 9,
+    "fluxCapacitors": 10,
+    "fluxVents": 12,
     "goalVariant": true,
     "hullId": "ora_discernment",
     "hullMods": [
         "expanded_deck_crew",
-        "recovery_shuttles",
         "stabilizedshieldemitter"
     ],
     "permaMods": [],
@@ -19,12 +18,22 @@
             "weapons": {
                 "WS0004": "ora_prayer",
                 "WS0005": "ora_prayer",
+                "WS0006": "ora_prayer",
+                "WS0007": "ora_prayer",
                 "WS0008": "ora_prayer",
                 "WS0009": "ora_prayer"
             }
         },
         {
             "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0010": "salamanderpod",
+                "WS0011": "salamanderpod"
+            }
+        },
+        {
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0012": "harpoon",

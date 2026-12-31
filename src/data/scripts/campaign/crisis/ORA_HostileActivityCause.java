@@ -3,6 +3,7 @@ package data.scripts.campaign.crisis;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import com.fs.starfarer.api.campaign.econ.CommodityOnMarketAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.impl.campaign.ids.Conditions;
@@ -107,7 +108,7 @@ public class ORA_HostileActivityCause extends BaseHostileActivityCause2 {
         }
 
         // 2. Trafficking / exploitation exports (Harvested Organs)
-        boolean exportsOrgans = market.getCommodityData(Commodities.ORGANS).getMaxSupply() > 0;
+        boolean exportsOrgans = isExportingOrgans(market);
         if (exportsOrgans) {
             score += 4 + size * 2;
         }
@@ -121,12 +122,23 @@ public class ORA_HostileActivityCause extends BaseHostileActivityCause2 {
         return score;
     }
 
+    public static boolean isExportingOrgans(MarketAPI market) {
+        if (market == null || market.isHidden() || market.hasCondition(Conditions.DECIVILIZED)) {
+            return false;
+        }
+        CommodityOnMarketAPI organs = market.getCommodityData(Commodities.ORGANS);
+        return organs != null && !organs.isNonEcon()
+                && organs.getMaxSupply() > 0
+                && organs.getMaxSupply() > organs.getMaxDemand()
+                && organs.getExportIncome() > 0;
+    }
+
     public static boolean systemHasOraMarket(StarSystemAPI system) {
         if (system == null) {
             return false;
         }
         for (MarketAPI curr : Misc.getMarketsInLocation(system)) {
-            if (curr != null && !curr.hasCondition(Conditions.DECIVILIZED)
+            if (curr != null && !curr.isHidden() && !curr.hasCondition(Conditions.DECIVILIZED)
                     && ORA_People.ORA_FACTION_ID.equals(curr.getFactionId())) {
                 return true;
             }
@@ -139,7 +151,7 @@ public class ORA_HostileActivityCause extends BaseHostileActivityCause2 {
             return false;
         }
         for (MarketAPI curr : Global.getSector().getEconomy().getMarketsCopy()) {
-            if (curr == null || curr.hasCondition(Conditions.DECIVILIZED)
+            if (curr == null || curr.isHidden() || curr.hasCondition(Conditions.DECIVILIZED)
                     || !ORA_People.ORA_FACTION_ID.equals(curr.getFactionId())) {
                 continue;
             }

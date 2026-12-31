@@ -1,7 +1,8 @@
 {
 	"combatSmallForSmallFleet": {
-		"ora_bliss_assault": 4,
-		"ora_bliss_pulse": 4,
+		"ora_bliss_assault": 3,
+		"ora_bliss_pulse": 3,
+		"ora_bliss_beamer": 2,
 		"ora_bliss_support": 2,
 		"ora_mirth_pulse": 3,
 		"ora_mirth_blaster": 3,

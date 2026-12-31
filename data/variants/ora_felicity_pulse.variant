@@ -1,12 +1,12 @@
 {
     "displayName": "Pulse",
-    "fluxCapacitors": 0,
-    "fluxVents": 9,
+    "fluxCapacitors": 4,
+    "fluxVents": 5,
     "goalVariant": true,
     "hullId": "ora_felicity",
     "hullMods": [
         "expanded_deck_crew",
-        "recovery_shuttles"
+        "stabilizedshieldemitter"
     ],
     "permaMods": [],
     "quality": 0.5,

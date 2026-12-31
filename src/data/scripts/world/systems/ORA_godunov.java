@@ -185,7 +185,7 @@ public class ORA_godunov implements SectorGeneratorPlugin {
         system.addRingBand(gdnv6, "misc", "ora_ringsI", 256, 1, Color.WHITE, 256, 550, 30);
         system.addRingBand(gdnv6, "misc", "ora_ringsI", 256, 1, Color.WHITE, 256, 650, 40);
 
-        JumpPointAPI jumpPoint3 = Global.getFactory().createJumpPoint("gdnv_jumpPointC", "Three Bodies Jump-Point");
+        JumpPointAPI jumpPoint3 = Global.getFactory().createJumpPoint("gdnv_jumpPointC", txt("gdnv_jp3"));
         jumpPoint3.setOrbit(Global.getFactory().createCircularOrbit(star, 226, threeBodiesOrbit, 3200));
         jumpPoint3.setRelatedPlanet(gdnv6);
         jumpPoint3.setStandardWormholeToHyperspaceVisual();

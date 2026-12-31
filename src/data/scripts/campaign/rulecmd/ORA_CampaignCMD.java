@@ -3,18 +3,23 @@ package data.scripts.campaign.rulecmd;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
+import com.fs.starfarer.api.campaign.CoreInteractionListener;
 import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.RepLevel;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.TextPanelAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
+import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
+import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
+import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
 import com.fs.starfarer.api.impl.campaign.rulecmd.AddRemoveCommodity;
 import com.fs.starfarer.api.impl.campaign.rulecmd.BaseCommandPlugin;
+import com.fs.starfarer.api.impl.campaign.rulecmd.FireAll;
 import com.fs.starfarer.api.util.Misc;
 import com.fs.starfarer.api.util.Misc.Token;
 import data.scripts.campaign.ORA_People;
@@ -25,6 +30,10 @@ import data.scripts.campaign.missions.ORA_HarmonicEchoIntel;
 import data.scripts.util.ORA_PaintjobUtil;
 import java.util.List;
 import java.util.Map;
+import org.magiclib.bounty.ActiveBounty;
+import org.magiclib.bounty.MagicBountyCoordinator;
+import org.magiclib.bounty.MagicBountyLoader;
+import org.magiclib.bounty.MagicBountySpec;
 
 /**
  * Custom Starsector rule command handler for Outer Rim Alliance campaign content:
@@ -55,14 +64,6 @@ public class ORA_CampaignCMD extends BaseCommandPlugin {
         TextPanelAPI text = dialog != null ? dialog.getTextPanel() : null;
 
         switch (action) {
-            case "canStartHarmonicQuest": {
-                boolean can = ORA_HarmonicEchoIntel.canStartQuest();
-                if (can) {
-                    ORA_HarmonicEchoIntel.syncTargetTokens();
-                }
-                return can;
-            }
-
             case "canStartValeQuest": {
                 if (!ORA_HarmonicEchoIntel.canStartQuest()) {
                     return false;
@@ -123,7 +124,7 @@ public class ORA_CampaignCMD extends BaseCommandPlugin {
             case "advanceLumen": {
                 ORA_HarmonicEchoIntel intel = ORA_HarmonicEchoIntel.getActive();
                 if (intel != null) {
-                    intel.advanceToThreeBodies(text);
+                    intel.advanceToRelay(ORA_HarmonicEchoIntel.COURIER_MODE_CLEAN, text);
                     return true;
                 }
                 return false;
@@ -135,13 +136,17 @@ public class ORA_CampaignCMD extends BaseCommandPlugin {
                     sector.getPlayerMemoryWithoutUpdate().set("$ora_lumen_spoof_detected", true);
                     Misc.adjustRep(-0.05f, RepLevel.VENGEFUL, ORA_People.ORA_FACTION_ID,
                             0f, RepLevel.NEUTRAL, null, text);
-                    intel.advanceToThreeBodies(text);
+                    intel.advanceToRelay(ORA_HarmonicEchoIntel.COURIER_MODE_BURNED, text);
                     return true;
                 }
                 return false;
             }
 
             case "advanceLumenPaid": {
+                ORA_HarmonicEchoIntel intel = ORA_HarmonicEchoIntel.getActive();
+                if (intel == null) {
+                    return false;
+                }
                 CargoAPI cargo = getPlayerCargo(sector);
                 if (cargo == null || cargo.getCredits().get() < LUMEN_BROKER_FEE) {
                     return false;
@@ -150,11 +155,91 @@ public class ORA_CampaignCMD extends BaseCommandPlugin {
                 if (text != null) {
                     AddRemoveCommodity.addCreditsLossText(LUMEN_BROKER_FEE, text);
                 }
+                intel.advanceToRelay(ORA_HarmonicEchoIntel.COURIER_MODE_PAID, text);
+                return true;
+            }
+
+            case "isCourierMode": {
+                if (params.size() < 2) {
+                    return false;
+                }
+                String expected = params.get(1).getString(memoryMap);
                 ORA_HarmonicEchoIntel intel = ORA_HarmonicEchoIntel.getActive();
-                if (intel != null) {
-                    intel.advanceToThreeBodies(text);
+                return intel != null && expected != null
+                        && expected.equals(intel.getStage1Method());
+            }
+
+            case "resolveHarmonicCourier": {
+                ORA_HarmonicEchoIntel intel = ORA_HarmonicEchoIntel.getActive();
+                if (intel == null || !ORA_HarmonicEchoIntel.STAGE_RELAY.equals(intel.getStage())) {
+                    return false;
+                }
+                String mode = params.size() > 1 ? params.get(1).getString(memoryMap) : "BLUFF";
+                if ("BRIBE".equals(mode)) {
+                    CargoAPI cargo = getPlayerCargo(sector);
+                    if (cargo == null || cargo.getCredits().get() < ORA_HarmonicEchoIntel.COURIER_BRIBE_CREDITS) {
+                        return false;
+                    }
+                    cargo.getCredits().subtract(ORA_HarmonicEchoIntel.COURIER_BRIBE_CREDITS);
+                    if (text != null) {
+                        AddRemoveCommodity.addCreditsLossText(ORA_HarmonicEchoIntel.COURIER_BRIBE_CREDITS, text);
+                    }
+                    intel.advanceToThreeBodiesFromCourier(false, text);
+                    return true;
+                }
+                if ("ATTACK".equals(mode)) {
+                    intel.turnCourierHostile();
+                    return true;
+                }
+                intel.advanceToThreeBodiesFromCourier(false, text);
+                return true;
+            }
+
+            case "canLaunchAssemblyBounty": {
+                if (!"DONE".equals(sector.getPlayerMemoryWithoutUpdate().getString(ORA_HarmonicEchoIntel.QUEST_STAGE_KEY))) {
+                    return false;
+                }
+                if (sector.getMemoryWithoutUpdate().getBoolean("$ora_bounty_assembly_done_succeeded")) {
+                    return false;
+                }
+                MagicBountyCoordinator coord = MagicBountyCoordinator.getInstance();
+                if (coord == null || coord.getActiveBounty(ORA_HarmonicEchoIntel.ASSEMBLY_BOUNTY_ID) != null) {
+                    return false;
+                }
+                return MagicBountyLoader.getBountyData(ORA_HarmonicEchoIntel.ASSEMBLY_BOUNTY_ID) != null;
+            }
+
+            case "launchAssemblyBounty": {
+                if (sector.getMemoryWithoutUpdate().getBoolean("$ora_bounty_assembly_done_succeeded")) {
+                    return false;
+                }
+                MagicBountyCoordinator coord = MagicBountyCoordinator.getInstance();
+                if (coord == null || coord.getActiveBounty(ORA_HarmonicEchoIntel.ASSEMBLY_BOUNTY_ID) != null) {
+                    return false;
+                }
+                MagicBountySpec spec = MagicBountyLoader.getBountyData(ORA_HarmonicEchoIntel.ASSEMBLY_BOUNTY_ID);
+                if (spec == null) {
+                    return false;
+                }
+                ActiveBounty active = coord.createActiveBounty(ORA_HarmonicEchoIntel.ASSEMBLY_BOUNTY_ID, spec);
+                if (active == null) {
+                    return false;
+                }
+                active.acceptBounty(
+                        sector.getPlayerFleet(),
+                        spec.job_reputation_reward,
+                        spec.job_forFaction
+                );
+                if (text != null) {
+                    text.addPara("Priority bounty accepted: %s (%s). Tracking intel uploaded to your console.",
+                            Misc.getHighlightColor(), spec.job_name, "Vigil of Diana Maal");
                 }
                 return true;
+            }
+
+            case "isOraNotHostile": {
+                FactionAPI ora = sector.getFaction(ORA_People.ORA_FACTION_ID);
+                return ora != null && !ora.isHostileTo(Factions.PLAYER);
             }
 
             case "advanceThreeBodies": {
@@ -187,15 +272,6 @@ public class ORA_CampaignCMD extends BaseCommandPlugin {
                 return false;
             }
 
-            case "unlockContact": {
-                if (params.size() < 2) {
-                    return false;
-                }
-                String personId = params.get(1).getString(memoryMap);
-                ORA_People.ensureContactUnlocked(personId, getDialogMarket(dialog), text);
-                return true;
-            }
-
             case "hasCredits": {
                 if (params.size() < 2) {
                     return false;
@@ -209,7 +285,8 @@ public class ORA_CampaignCMD extends BaseCommandPlugin {
                 return playerExportsOrgans();
 
             case "canNegotiateAccord": {
-                if (ORA_HostileActivityFactor.isCrisisResolved()) {
+                if (ORA_HostileActivityFactor.isDefeatedExpedition()
+                        || ORA_HostileActivityFactor.isSignedAccord()) {
                     return false;
                 }
                 if (Misc.getPlayerMarkets(false).isEmpty()) {
@@ -220,7 +297,8 @@ public class ORA_CampaignCMD extends BaseCommandPlugin {
             }
 
             case "hasActiveCrisisPressure": {
-                if (ORA_HostileActivityFactor.isCrisisResolved()) {
+                if (ORA_HostileActivityFactor.isDefeatedExpedition()
+                        || ORA_HostileActivityFactor.isSignedAccord()) {
                     return false;
                 }
                 if (ORA_PeacekeepingExpedition.get() != null) {
@@ -235,11 +313,89 @@ public class ORA_CampaignCMD extends BaseCommandPlugin {
             }
 
             case "canSignAccordFree": {
+                if (ORA_HostileActivityFactor.isBrokeAccord()) {
+                    return false;
+                }
                 if (ORA_HostileActivityFactor.isOraCommissioned()) {
                     return true;
                 }
                 FactionAPI ora = sector.getFaction(ORA_People.ORA_FACTION_ID);
                 return ora != null && ora.isAtWorst(Factions.PLAYER, RepLevel.COOPERATIVE);
+            }
+
+            case "onBountyConclusion": {
+                ORA_PaintjobUtil.handleBountyConclusionsAndNotify();
+                ORA_People.checkBountyContactHandshakes();
+                return true;
+            }
+
+            case "hasStationCacheLoot": {
+                MarketAPI m = getDialogMarket(dialog);
+                SubmarketAPI storage = m != null ? m.getSubmarket(Submarkets.SUBMARKET_STORAGE) : null;
+                return storage != null && storage.getCargo() != null && !storage.getCargo().isEmpty();
+            }
+
+            case "lootStationCache": {
+                if (dialog == null) {
+                    return false;
+                }
+                MarketAPI m = getDialogMarket(dialog);
+                SubmarketAPI storage = m != null ? m.getSubmarket(Submarkets.SUBMARKET_STORAGE) : null;
+                if (storage == null || storage.getCargo() == null || storage.getCargo().isEmpty()) {
+                    return false;
+                }
+                CargoAPI salvage = Global.getFactory().createCargo(true);
+                salvage.addAll(storage.getCargo());
+                storage.getCargo().clear();
+                final InteractionDialogAPI activeDialog = dialog;
+                dialog.getVisualPanel().showLoot("Salvaged", salvage, false, true, true, new CoreInteractionListener() {
+                    @Override
+                    public void coreUIDismissed() {
+                        activeDialog.dismiss();
+                        activeDialog.hideTextPanel();
+                        activeDialog.hideVisualPanel();
+                    }
+                });
+                return true;
+            }
+
+            case "lootAilmentCache": {
+                if (dialog == null) {
+                    return false;
+                }
+                float extLootMult = Misc.isExtended()
+                        ? Global.getSettings().getFloat("ext_commoditySalvageDropFraction")
+                        : 1f;
+                if (!Misc.isExtended() && sector.getPlayerFleet() != null
+                        && sector.getPlayerFleet().getFleetData() != null) {
+                    FleetMemberAPI member = sector.getPlayerFleet().getFleetData().addFleetMember("tarsus_d_Standard");
+                    if (member != null) {
+                        member.setShipName("ISS Cold Comfort");
+                        member.getRepairTracker().setMothballed(true);
+                        if (text != null) {
+                            text.addPara("Recovered the trapped Tarsus-class freighter %s.",
+                                    Misc.getPositiveHighlightColor(), "ISS Cold Comfort");
+                        }
+                    }
+                }
+                CargoAPI salvage = Global.getFactory().createCargo(true);
+                if (Misc.isExtended() && Misc.usePartsBasedDModRepairs()) {
+                    salvage.addCommodity(Commodities.PARTS, 1);
+                }
+                salvage.addCommodity(Commodities.VOLATILES, Math.max(1, Math.round(45 * extLootMult)));
+                salvage.addCommodity(Commodities.SUPPLIES, Math.max(1, Math.round(12 * extLootMult)));
+                salvage.addCommodity(Commodities.FUEL, Math.max(1, Math.round(15 * extLootMult)));
+
+                final InteractionDialogAPI activeDialog = dialog;
+                final Map<String, MemoryAPI> activeMem = memoryMap;
+                dialog.getVisualPanel().showLoot("Salvaged", salvage, false, true, true, new CoreInteractionListener() {
+                    @Override
+                    public void coreUIDismissed() {
+                        activeDialog.getOptionPanel().clearOptions();
+                        FireAll.fire(null, activeDialog, activeMem, "PopulateOptions");
+                    }
+                });
+                return true;
             }
 
             case "signAccordFree": {
@@ -291,7 +447,7 @@ public class ORA_CampaignCMD extends BaseCommandPlugin {
 
     private static boolean playerExportsOrgans() {
         for (MarketAPI m : Misc.getPlayerMarkets(false)) {
-            if (m != null && m.getCommodityData(Commodities.ORGANS).getMaxSupply() > 0) {
+            if (ORA_HostileActivityCause.isExportingOrgans(m)) {
                 return true;
             }
         }

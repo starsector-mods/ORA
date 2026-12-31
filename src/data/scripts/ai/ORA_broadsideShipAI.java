@@ -4,11 +4,17 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.characters.PersonalityAPI;
 import com.fs.starfarer.api.combat.*;
+import com.fs.starfarer.api.combat.CombatFleetManagerAPI.AssignmentInfo;
+import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipHullSpecAPI.ShipTypeHints;
 import com.fs.starfarer.api.combat.ShipwideAIFlags.AIFlags;
 import com.fs.starfarer.api.util.IntervalUtil;
 import com.fs.starfarer.api.util.Misc;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.Set;
 import org.lazywizard.lazylib.MathUtils;
 import org.lazywizard.lazylib.VectorUtils;
 import org.lwjgl.util.vector.Vector2f;
@@ -21,6 +27,8 @@ import org.lwjgl.util.vector.Vector2f;
 public class ORA_broadsideShipAI {
 
     public static boolean TELEMETRY_ENABLED = false;
+    public static boolean BROADSIDE_AI_ENABLED = true;
+    public static boolean SOFT_NUDGE_ENABLED = false;
     public static final float WAYPOINT_HOLD_RADIUS = 500f;
     public static final float WAYPOINT_TRANSIT_MIN_DIST = 900f;
     private static final float WAYPOINT_TRANSIT_EXIT_DIST = 600f;
@@ -34,9 +42,10 @@ public class ORA_broadsideShipAI {
         ShipAIPlugin ai;
         ShipwideAIFlags flags;
         ShipAPI primaryTarget, biggestThreat, facingTarget;
-        boolean isBroadsider, isCarrier, shieldsOff, inCrossfire, overwhelmed;
+        boolean isBroadsider, isCarrier, isCapital, shieldsOff, inCrossfire, overwhelmed;
         boolean portMostlyEnergy, stbdMostlyEnergy, isAICore;
         boolean hasTransit, hasDest, crossingActive, crossingViaWaypoint, closingCoachActive;
+        boolean suppressClosingForAssignment;
         float captainAgg, energyFluxBonusMag, hardFluxDiss, shieldDmgMult = 1f, armorDmgMult = 1f;
         float now, fluxLevel, hardFluxLevel, fluxRiseRate;
         float maxOffensiveRange, effectiveBroadsideRange, desiredEngageRange;
@@ -93,6 +102,32 @@ public class ORA_broadsideShipAI {
         if (engine == null || ship == null) return null;
         IdentityHashMap<ShipAPI, ORA_broadsideShipAI> map = getRegistry(engine, false);
         return (map != null) ? map.get(ship) : null;
+    }
+
+    private static final Set<String> BROADSIDE_HULLS = Collections.unmodifiableSet(
+            new HashSet<>(Arrays.asList(
+                    "ora_bliss",
+                    "ora_harmony",
+                    "ora_sanctuary",
+                    "ora_beatitude",
+                    "ora_revelation",
+                    "ora_felicity",
+                    "ora_enlightenment",
+                    "ora_discernment"
+            ))
+    );
+
+    public static boolean isDedicatedBroadsideHullSpec(ShipHullSpecAPI hullSpec) {
+        if (hullSpec == null) return false;
+        String baseId = hullSpec.getBaseHullId();
+        if (baseId != null && BROADSIDE_HULLS.contains(baseId)) return true;
+        String hullId = hullSpec.getHullId();
+        return hullId != null && BROADSIDE_HULLS.contains(hullId);
+    }
+
+    public static boolean isBroadsideHull(ShipAPI ship) {
+        return ship != null && isDedicatedBroadsideHullSpec(ship.getHullSpec())
+                && (ship.getShield() == null || ship.getShield().getType() != ShieldType.FRONT);
     }
 
     public static ShipAPI getPrimaryTarget(CombatEngineAPI engine, ShipAPI ship) {
@@ -166,6 +201,13 @@ public class ORA_broadsideShipAI {
         if (ship == null || ship.isFighter() || ship.isStation() || ship.isStationModule()) return;
         CombatEngineAPI engine = Global.getCombatEngine();
         if (engine == null || engine.isPaused()) return;
+        if (!BROADSIDE_AI_ENABLED) {
+            IdentityHashMap<ShipAPI, ORA_broadsideShipAI> map = getRegistry(engine, false);
+            ORA_broadsideShipAI existing = (map != null) ? map.remove(ship) : null;
+            if (existing != null) existing.resetTransientState();
+            clearShipTransientFlags(ship);
+            return;
+        }
 
         if (!ship.isAlive() || ship.isHulk()) {
             IdentityHashMap<ShipAPI, ORA_broadsideShipAI> map = getRegistry(engine, false);
@@ -235,7 +277,7 @@ public class ORA_broadsideShipAI {
         ShipwideAIFlags flags = ai.getAIFlags();
         if (flags == null) return;
         float now = engine.getTotalElapsedTime(false);
-        boolean isBroadsider = ship.getVariant() != null && ship.getVariant().hasHullMod("ora_shield");
+        boolean isBroadsider = isBroadsideHull(ship);
         if (isBroadsider) ensureAIConfig(ai, true);
 
         tactics.tickTimers(amount);
@@ -260,7 +302,7 @@ public class ORA_broadsideShipAI {
 
         int lockedSide = tactics.getLockedSide();
         boolean breakawayActive = tactics.isBreakawayActive();
-        if (isBroadsider && !recovering && !breakawayActive && !bb.crossingActive && lockedSide != 0) {
+        if (SOFT_NUDGE_ENABLED && isBroadsider && !recovering && !breakawayActive && !bb.crossingActive && lockedSide != 0) {
             ShipAPI steerTarget = ORA_combatAIUtil.isLiveShip(bb.facingTarget) ? bb.facingTarget
                     : (ORA_combatAIUtil.isLiveShip(bb.primaryTarget) ? bb.primaryTarget : null);
             if (steerTarget != null) {
@@ -370,6 +412,8 @@ public class ORA_broadsideShipAI {
         bb.engine = engine; bb.ai = ai; bb.flags = flags; bb.isBroadsider = isBroadsider;
         bb.now = engine.getTotalElapsedTime(false);
         bb.isCarrier = ship.getHullSpec() != null && ship.getHullSpec().getHints().contains(ShipTypeHints.CARRIER);
+        bb.isCapital = ship.isCapital();
+        bb.suppressClosingForAssignment = checkSuppressClosingForAssignment(engine);
         bb.shieldsOff = ship.getShield() == null || ship.getShield().isOff();
         bb.fluxLevel = ORA_combatAIUtil.fluxLevel(ship);
         bb.hardFluxLevel = ORA_combatAIUtil.hardFluxLevel(ship);
@@ -416,6 +460,29 @@ public class ORA_broadsideShipAI {
         if (cfg == null) return;
         boolean nimbleHull = !ship.isCruiser() && !ship.isCapital() && !b.isCarrier;
         cfg.alwaysStrafeOffensively = nimbleHull && !b.crossingActive && b.captainAgg >= 0.5f;
+    }
+
+    private boolean checkSuppressClosingForAssignment(CombatEngineAPI engine) {
+        if (engine == null || ship.getLocation() == null) return false;
+        CombatFleetManagerAPI fm = engine.getFleetManager(ship.getOwner());
+        CombatTaskManagerAPI tm = (fm != null) ? fm.getTaskManager(ship.isAlly()) : null;
+        AssignmentInfo info = (tm != null) ? tm.getAssignmentFor(ship) : null;
+        if (info == null || info.getType() == null) return false;
+        CombatAssignmentType type = info.getType();
+        if (type == CombatAssignmentType.AVOID || type == CombatAssignmentType.HARASS
+                || type == CombatAssignmentType.RETREAT || type == CombatAssignmentType.REPAIR_AND_REFIT) {
+            return true;
+        }
+        if (type == CombatAssignmentType.LIGHT_ESCORT || type == CombatAssignmentType.MEDIUM_ESCORT
+                || type == CombatAssignmentType.HEAVY_ESCORT || type == CombatAssignmentType.DEFEND
+                || type == CombatAssignmentType.CONTROL || type == CombatAssignmentType.RALLY_TASK_FORCE
+                || type == CombatAssignmentType.RALLY_CARRIER || type == CombatAssignmentType.RALLY_CIVILIAN
+                || type == CombatAssignmentType.RALLY_STRIKE_FORCE) {
+            AssignmentTargetAPI at = info.getTarget();
+            return at != null && at.getLocation() != null
+                    && MathUtils.getDistance(ship.getLocation(), at.getLocation()) <= 1800f;
+        }
+        return false;
     }
 
     private void refreshLiveMoveDest(ShipwideAIFlags flags, Blackboard b) {

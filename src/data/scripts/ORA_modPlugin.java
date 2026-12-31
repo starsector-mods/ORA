@@ -13,9 +13,11 @@ import com.fs.starfarer.api.combat.MissileAIPlugin;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.WeaponAPI;
+import com.fs.starfarer.api.impl.campaign.econ.impl.Farming;
 import com.fs.starfarer.api.impl.campaign.ids.Skills;
 import com.fs.starfarer.api.impl.campaign.intel.bar.events.BarEventManager;
 import com.fs.starfarer.api.impl.campaign.shared.SharedData;
+import data.hullmods.ORA_CommissionedCrew;
 import data.scripts.ai.ORA_callingAI;
 import data.scripts.ai.ORA_echoesAI;
 import data.scripts.ai.ORA_invocationAI;
@@ -26,6 +28,7 @@ import data.scripts.campaign.ORA_People;
 import data.scripts.campaign.bar.ORA_ArchivistBarEvent;
 import data.scripts.campaign.bar.ORA_ClinicBarEvent;
 import data.scripts.campaign.crisis.ORA_CrisisSetupListener;
+import data.scripts.campaign.missions.ORA_HarmonicEchoIntel;
 import data.scripts.util.ORA_PaintjobUtil;
 import data.scripts.world.ORA_gen;
 
@@ -73,6 +76,7 @@ public class ORA_modPlugin extends BaseModPlugin {
 
     @Override
     public void onApplicationLoad() throws Exception {
+        Farming.AQUA_PLANETS.add("ora_water");
         if (Global.getSettings().getModManager().isModEnabled("shaderLib")) {
             ORA_ShaderIntegration.init();
         }
@@ -111,14 +115,20 @@ public class ORA_modPlugin extends BaseModPlugin {
         }
         ORA_CrisisSetupListener.attachToExistingIntelIfNeeded();
 
-        // Attach transient combat-paintjob listener (DiableVanguard, ScyAegis, SolsticeAzure)
+        // Attach transient combat-paintjob listener (DiableVanguard)
         ORA_PaintjobUtil.ensureCombatPaintjobListenerAttached(sector);
 
-        // Immediate check + transient daily script for progression paintjobs & bounty-to-contact handshakes
-        boolean allPaintjobsUnlocked = checkAndUnlockProgressionPaintjobs();
-        boolean bountyHandshakeDone = ORA_People.checkBountyContactHandshakes();
-        if ((!allPaintjobsUnlocked || !bountyHandshakeDone)
-                && !sector.hasTransientScript(ORA_PaintjobUnlockScript.class)) {
+        // Ensure active Harmonic Echo intel is registered as a sector script so advance() & endAfterDelay() tick
+        ORA_HarmonicEchoIntel activeQuest = ORA_HarmonicEchoIntel.getActive();
+        if (activeQuest != null && !activeQuest.isEnded() && !sector.getScripts().contains(activeQuest)) {
+            sector.addScript(activeQuest);
+        }
+
+        // Immediate check + transient script for progression paintjobs, bounty handshakes, commission crew & VIP relocation
+        ORA_CommissionedCrew.syncPlayerFleet();
+        checkAndUnlockProgressionPaintjobs();
+        ORA_People.checkBountyContactHandshakes();
+        if (!sector.hasTransientScript(ORA_PaintjobUnlockScript.class)) {
             sector.addTransientScript(new ORA_PaintjobUnlockScript());
         }
     }
@@ -174,8 +184,8 @@ public class ORA_modPlugin extends BaseModPlugin {
     }
 
     /**
-     * Checks all 6 ORA progression conditions and unlocks earned paintjob families
-     * (Imperial, EquinoxEmber, RedFractal, CrimsonObsidian, BorealFrost, VernalBloom).
+     * Checks all 9 ORA progression conditions and unlocks earned paintjob families
+     * (Imperial + 4 combat + 4 diplomatic).
      * Returns true once all progression families have been unlocked.
      */
     static boolean checkAndUnlockProgressionPaintjobs() {
@@ -183,12 +193,15 @@ public class ORA_modPlugin extends BaseModPlugin {
     }
 
     /**
-     * Lightweight transient campaign script checking ORA paintjob progression once per game day.
-     * Uses clock.convertToDays(amount) because EveryFrameScript.advance() passes seconds.
+     * Lightweight transient campaign script syncing ORA Commissioned Crew hullmods (~0.35s real-time,
+     * including while paused in Refit/Dialog) and checking ORA paintjob / VIP state once per game day.
      */
     private static final class ORA_PaintjobUnlockScript implements EveryFrameScript {
+        private float commissionSyncElapsed = 0f;
         private float daysElapsed = 0f;
         private boolean done = false;
+        private boolean allPaintjobsDone = false;
+        private boolean bountyHandshakeDone = false;
 
         @Override
         public boolean isDone() {
@@ -197,7 +210,7 @@ public class ORA_modPlugin extends BaseModPlugin {
 
         @Override
         public boolean runWhilePaused() {
-            return false;
+            return true;
         }
 
         @Override
@@ -209,15 +222,25 @@ public class ORA_modPlugin extends BaseModPlugin {
             if (sector == null || sector.getClock() == null) {
                 return;
             }
+            commissionSyncElapsed += amount;
+            if (commissionSyncElapsed >= 0.35f) {
+                commissionSyncElapsed = 0f;
+                ORA_CommissionedCrew.syncPlayerFleet();
+            }
+            if (sector.isPaused()) {
+                return;
+            }
             daysElapsed += sector.getClock().convertToDays(amount);
             if (daysElapsed < 1.0f) {
                 return;
             }
             daysElapsed -= 1.0f;
-            boolean allPaintjobsUnlocked = checkAndUnlockProgressionPaintjobs();
-            boolean bountyHandshakeDone = ORA_People.checkBountyContactHandshakes();
-            if (allPaintjobsUnlocked && bountyHandshakeDone) {
-                done = true;
+            ORA_People.ensurePeopleCreated();
+            if (!allPaintjobsDone) {
+                allPaintjobsDone = checkAndUnlockProgressionPaintjobs();
+            }
+            if (!bountyHandshakeDone) {
+                bountyHandshakeDone = ORA_People.checkBountyContactHandshakes();
             }
         }
     }

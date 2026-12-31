@@ -67,6 +67,9 @@ public class ORA_callingEffect implements EveryFrameWeaponEffectPlugin {
         float projSpeed = BASE_PROJ_SPEED;
         if (ship.getMutableStats() != null) {
             pdRange = ship.getMutableStats().getEnergyWeaponRangeBonus().computeEffective(BASE_PD_RANGE);
+            if (weapon.getRange() > 0f) {
+                pdRange = Math.min(pdRange, weapon.getRange());
+            }
             projSpeed = BASE_PROJ_SPEED
                     * ship.getMutableStats().getEnergyProjectileSpeedMult().getModifiedValue()
                     * ship.getMutableStats().getProjectileSpeedMult().getModifiedValue();
@@ -120,7 +123,8 @@ public class ORA_callingEffect implements EveryFrameWeaponEffectPlugin {
                 lead = secondaryTarget.getLocation();
             }
 
-            if (isFriendlyShipBlockingLineOfFire(engine, ship, weaponLoc, lead)) {
+            float aimAngle = VectorUtils.getAngle(weaponLoc, lead);
+            if (isFriendlyShipBlockingLineOfFire(engine, ship, weaponLoc, aimAngle, Math.max(pdRange, 750f))) {
                 return;
             }
 
@@ -129,7 +133,7 @@ public class ORA_callingEffect implements EveryFrameWeaponEffectPlugin {
                     weapon,
                     "ora_choir",
                     weaponLoc,
-                    VectorUtils.getAngle(weaponLoc, lead),
+                    aimAngle,
                     shipVel
             );
 
@@ -156,22 +160,20 @@ public class ORA_callingEffect implements EveryFrameWeaponEffectPlugin {
 
     /**
      * Lightweight zero-allocation friendly-fire LOS check: returns true if a friendly
-     * non-fighter ship's collision circle sits directly between turret muzzle and aim point.
+     * non-fighter ship's collision circle sits along the spawned PD bolt's flight path
+     * (including allies behind close-in missiles).
      */
     private static boolean isFriendlyShipBlockingLineOfFire(CombatEngineAPI engine, ShipAPI self,
-            Vector2f muzzle, Vector2f aimPoint) {
+            Vector2f muzzle, float aimAngle, float maxRayRange) {
         List<ShipAPI> ships = engine.getShips();
-        if (ships == null || ships.isEmpty()) {
+        if (ships == null || ships.isEmpty() || maxRayRange <= 1f) {
             return false;
         }
+        double rad = Math.toRadians(aimAngle);
+        float dirX = (float) Math.cos(rad);
+        float dirY = (float) Math.sin(rad);
         float ax = muzzle.x;
         float ay = muzzle.y;
-        float dx = aimPoint.x - ax;
-        float dy = aimPoint.y - ay;
-        float segLenSq = dx * dx + dy * dy;
-        if (segLenSq < 1f) {
-            return false;
-        }
 
         int owner = self.getOwner();
         for (int i = 0, size = ships.size(); i < size; i++) {
@@ -184,16 +186,18 @@ public class ORA_callingEffect implements EveryFrameWeaponEffectPlugin {
             if (loc == null) {
                 continue;
             }
-            float t = ((loc.x - ax) * dx + (loc.y - ay) * dy) / segLenSq;
-            if (t <= 0f || t >= 1f) {
+            float dx = loc.x - ax;
+            float dy = loc.y - ay;
+            float along = dx * dirX + dy * dirY;
+            float r = other.getCollisionRadius();
+            if (along <= 0f || along > maxRayRange + r) {
                 continue;
             }
-            float closestX = ax + t * dx;
-            float closestY = ay + t * dy;
-            float px = loc.x - closestX;
-            float py = loc.y - closestY;
-            float r = other.getCollisionRadius();
-            if (px * px + py * py <= r * r) {
+            float clamped = Math.max(0f, Math.min(maxRayRange, along));
+            float px = loc.x - (ax + clamped * dirX);
+            float py = loc.y - (ay + clamped * dirY);
+            float clearR = r + 12f;
+            if (px * px + py * py <= clearR * clearR) {
                 return true;
             }
         }

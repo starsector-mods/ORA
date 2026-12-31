@@ -1,13 +1,13 @@
 {
     "displayName": "Standoff",
-    "fluxCapacitors": 0,
+    "fluxCapacitors": 7,
     "fluxVents": 11,
     "goalVariant": true,
     "hullId": "ora_discernment",
     "hullMods": [
+        "targetingunit",
         "expanded_deck_crew",
-        "stabilizedshieldemitter",
-        "defensive_targeting_array"
+        "stabilizedshieldemitter"
     ],
     "permaMods": [],
     "quality": 0.5,
@@ -18,13 +18,7 @@
             "mode": "LINKED",
             "weapons": {
                 "WS0002": "ora_eschewal",
-                "WS0003": "ora_eschewal"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
+                "WS0003": "ora_eschewal",
                 "WS0005": "ora_eschewal"
             }
         },
@@ -39,12 +33,22 @@
             "autofire": true,
             "mode": "ALTERNATING",
             "weapons": {
+                "WS0006": "salamanderpod",
+                "WS0007": "salamanderpod",
+                "WS0010": "salamanderpod",
+                "WS0011": "salamanderpod"
+            }
+        },
+        {
+            "autofire": false,
+            "mode": "ALTERNATING",
+            "weapons": {
                 "WS0008": "typhoon",
                 "WS0009": "typhoon"
             }
         },
         {
-            "autofire": true,
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0012": "breach",
@@ -66,14 +70,14 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0018": "ora_choir",
-                "WS0019": "ora_choir",
-                "WS0020": "ora_choir",
-                "WS0021": "ora_choir",
-                "WS0022": "ora_choir",
-                "WS0023": "ora_choir",
-                "WS0024": "ora_choir",
-                "WS0025": "ora_choir"
+                "WS0018": "lrpdlaser",
+                "WS0019": "lrpdlaser",
+                "WS0020": "lrpdlaser",
+                "WS0021": "lrpdlaser",
+                "WS0022": "lrpdlaser",
+                "WS0023": "lrpdlaser",
+                "WS0024": "lrpdlaser",
+                "WS0025": "lrpdlaser"
             }
         }
     ],

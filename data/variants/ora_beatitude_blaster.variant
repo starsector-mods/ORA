@@ -1,33 +1,17 @@
 {
     "displayName": "Blaster",
-    "fluxCapacitors": 0,
-    "fluxVents": 27,
+    "fluxCapacitors": 12,
+    "fluxVents": 24,
     "goalVariant": true,
     "hullId": "ora_beatitude",
     "hullMods": [
-        "stabilizedshieldemitter",
-        "fluxdistributor"
+        "targetingunit",
+        "stabilizedshieldemitter"
     ],
     "permaMods": [],
     "quality": 0.5,
     "variantId": "ora_beatitude_blaster",
     "weaponGroups": [
-        {
-            "autofire": true,
-            "mode": "ALTERNATING",
-            "weapons": {
-                "WS0009": "harpoonpod",
-                "WS0010": "harpoonpod"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "ALTERNATING",
-            "weapons": {
-                "WS0013": "breach",
-                "WS0014": "breach"
-            }
-        },
         {
             "autofire": true,
             "mode": "LINKED",
@@ -59,15 +43,31 @@
             }
         },
         {
+            "autofire": false,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0009": "harpoonpod",
+                "WS0010": "harpoonpod"
+            }
+        },
+        {
+            "autofire": false,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0013": "breach",
+                "WS0014": "breach"
+            }
+        },
+        {
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0003": "ora_choir",
-                "WS0004": "ora_choir",
+                "WS0003": "pdlaser",
+                "WS0004": "pdlaser",
                 "WS0011": "pdlaser",
                 "WS0012": "pdlaser",
-                "WS0015": "ora_choir",
-                "WS0016": "ora_choir"
+                "WS0015": "pdlaser",
+                "WS0016": "pdlaser"
             }
         }
     ],

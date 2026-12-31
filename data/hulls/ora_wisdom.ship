@@ -14,11 +14,15 @@
   "builtInMods": [
     "no_weapon_flux"
   ],
+  "builtInWeapons": {
+    "WS0001": "ora_choir",
+    "WS0002": "swarmer_fighter"
+  },
   "weaponSlots": [
     {
       "id": "WS0001",
       "size": "SMALL",
-      "type": "ENERGY",
+      "type": "BUILT_IN",
       "mount": "HIDDEN",
       "arc": 0,
       "angle": 0,
@@ -27,7 +31,7 @@
     {
       "id": "WS0002",
       "size": "SMALL",
-      "type": "MISSILE",
+      "type": "BUILT_IN",
       "mount": "HIDDEN",
       "arc": 25,
       "angle": 0,

@@ -39,7 +39,7 @@ public class MissionDefinition implements MissionDefinitionPlugin {
 			
                 FleetMemberAPI flagship = api.addToFleet(FleetSide.PLAYER, "falcon_CS", FleetMemberType.SHIP, "ISS Red Maw", true);
                 flagship.setCaptain(createOfficer(
-                    "Ronan", "Vex", FullName.Gender.MALE,
+                    "Ronan", "Lin", FullName.Gender.MALE,
                     "graphics/portraits/portrait15.png",
                     Personalities.STEADY, 4,
                     new String[] {

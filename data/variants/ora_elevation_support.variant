@@ -1,7 +1,7 @@
 {
     "displayName": "Support",
-    "fluxCapacitors": 21,
-    "fluxVents": 30,
+    "fluxCapacitors": 7,
+    "fluxVents": 24,
     "goalVariant": true,
     "hullId": "ora_elevation",
     "hullMods": [
@@ -13,7 +13,7 @@
     "variantId": "ora_elevation_support",
     "weaponGroups": [
         {
-            "autofire": false,
+            "autofire": true,
             "mode": "LINKED",
             "weapons": {
                 "WS0001": "ora_incantation"
@@ -31,6 +31,22 @@
             "mode": "LINKED",
             "weapons": {
                 "WS0003": "ora_eschewal"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0008": "ora_litany",
+                "WS0009": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0010": "heatseeker",
+                "WS0011": "heatseeker"
             }
         },
         {

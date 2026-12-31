@@ -6,7 +6,7 @@
     "hullId": "ora_communion",
     "hullMods": [
         "expanded_deck_crew",
-        "recovery_shuttles"
+        "stabilizedshieldemitter"
     ],
     "permaMods": [],
     "quality": 0.5,

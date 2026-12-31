@@ -1,64 +1,76 @@
 {
-  "displayName": "Assault",
-  "fluxCapacitors": 4,
-  "fluxVents": 9,
-  "goalVariant": true,
-  "hullId": "ora_sanctuary",
-  "hullMods": [
-    "safetyoverrides"
-  ],
-  "permaMods": [],
-  "sMods": [],
-  "variantId": "ora_sanctuary_assault",
-  "weaponGroups": [
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0011": "sabot",
-        "WS0012": "sabot"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "ALTERNATING",
-      "weapons": {
-        "WS0013": "harpoon_single",
-        "WS0014": "harpoon_single"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0005": "irpulse",
-        "WS0007": "ora_recital",
-        "WS0009": "ora_recital",
-        "WS0015": "irpulse"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0006": "irpulse",
-        "WS0008": "ora_recital",
-        "WS0010": "ora_recital",
-        "WS0016": "irpulse"
-      }
-    },
-    {
-      "autofire": true,
-      "mode": "LINKED",
-      "weapons": {
-        "WS0001": "pdlaser",
-        "WS0002": "pdlaser",
-        "WS0003": "pdlaser",
-        "WS0004": "pdlaser"
-      }
-    }
-  ],
-  "wings": [
-    "ora_wisdom_wing"
-  ]
+    "displayName": "Assault",
+    "fluxCapacitors": 4,
+    "fluxVents": 9,
+    "goalVariant": true,
+    "hullId": "ora_sanctuary",
+    "hullMods": [
+        "safetyoverrides"
+    ],
+    "permaMods": [],
+    "sMods": [],
+    "variantId": "ora_sanctuary_assault",
+    "weaponGroups": [
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0007": "ora_recital",
+                "WS0009": "ora_recital"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0008": "ora_recital",
+                "WS0010": "ora_recital"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0005": "irpulse",
+                "WS0015": "irpulse"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0006": "irpulse",
+                "WS0016": "irpulse"
+            }
+        },
+        {
+            "autofire": false,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0011": "sabot",
+                "WS0012": "sabot"
+            }
+        },
+        {
+            "autofire": false,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0013": "harpoon_single",
+                "WS0014": "harpoon_single"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0001": "pdlaser",
+                "WS0002": "pdlaser",
+                "WS0003": "pdlaser",
+                "WS0004": "pdlaser"
+            }
+        }
+    ],
+    "wings": [
+        "ora_wisdom_wing"
+    ]
 }

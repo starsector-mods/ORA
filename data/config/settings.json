@@ -6,7 +6,8 @@
     ],
 
     "bonusXP": {
-        "ora_lumen_spoof": 0.75
+        "ora_lumen_spoof": 0.75,
+        "ora_courier_bluff": 0.75
     },
 
     "designTypeColors": {

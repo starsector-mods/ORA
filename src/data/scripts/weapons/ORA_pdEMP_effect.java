@@ -19,15 +19,21 @@ public class ORA_pdEMP_effect implements OnHitEffectPlugin {
         }
 
         if (target instanceof MissileAPI) {
-            ShipAPI s = ((MissileAPI) target).getSource();
+            MissileAPI missile = (MissileAPI) target;
+            if (missile.isFlare()
+                    || (missile.getEngineController() != null && missile.getEngineController().isFlamedOut())) {
+                return;
+            }
+            ShipAPI s = missile.getSource();
             boolean hasEccm = s != null
                     && s.getVariant() != null
                     && s.getVariant().getHullMods() != null
                     && s.getVariant().getHullMods().contains("eccm");
+            float hpScale = 1f / Math.max(1f, missile.getMaxHitpoints() / 150f);
             if (hasEccm) {
-                zap(engine, (MissileAPI) target, projectile, 0.10f, 0.20f, 0.40f);
+                zap(engine, missile, projectile, 0.10f * hpScale, 0.20f * hpScale, 0.40f * Math.max(0.25f, hpScale));
             } else {
-                zap(engine, (MissileAPI) target, projectile, 0.15f, 0.35f, 0.60f);
+                zap(engine, missile, projectile, 0.15f * hpScale, 0.35f * hpScale, 0.60f * Math.max(0.25f, hpScale));
             }
         }
     }

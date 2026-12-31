@@ -1,33 +1,17 @@
 {
     "displayName": "Blaster",
-    "fluxCapacitors": 6,
+    "fluxCapacitors": 10,
     "fluxVents": 20,
     "goalVariant": true,
     "hullId": "ora_harmony",
     "hullMods": [
-        "missleracks",
+        "ora_stabilizers",
         "stabilizedshieldemitter"
     ],
     "permaMods": [],
     "quality": 0.5,
     "variantId": "ora_harmony_blaster",
     "weaponGroups": [
-        {
-            "autofire": true,
-            "mode": "ALTERNATING",
-            "weapons": {
-                "WS0009": "sabot",
-                "WS0010": "sabot"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "ALTERNATING",
-            "weapons": {
-                "WS0007": "harpoon",
-                "WS0008": "harpoon"
-            }
-        },
         {
             "autofire": false,
             "mode": "LINKED",
@@ -54,6 +38,22 @@
             "mode": "LINKED",
             "weapons": {
                 "WS0006": "ora_litany"
+            }
+        },
+        {
+            "autofire": false,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0009": "sabot",
+                "WS0010": "sabot"
+            }
+        },
+        {
+            "autofire": false,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0007": "harpoon",
+                "WS0008": "harpoon"
             }
         },
         {

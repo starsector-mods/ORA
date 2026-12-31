@@ -1,19 +1,19 @@
 {
     "displayName": "Long-Range",
-    "fluxCapacitors": 7,
+    "fluxCapacitors": 5,
     "fluxVents": 30,
     "goalVariant": true,
     "hullId": "ora_elevation",
     "hullMods": [
         "targetingunit",
-        "magazines"
+        "stabilizedshieldemitter"
     ],
     "permaMods": [],
     "quality": 0.5,
     "variantId": "ora_elevation_beamer",
     "weaponGroups": [
         {
-            "autofire": false,
+            "autofire": true,
             "mode": "LINKED",
             "weapons": {
                 "WS0001": "autopulse"

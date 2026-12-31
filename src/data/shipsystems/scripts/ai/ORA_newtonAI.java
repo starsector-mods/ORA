@@ -19,7 +19,7 @@ import org.lazywizard.lazylib.MathUtils;
 import org.lwjgl.util.vector.Vector2f;
 
 /**
- * Custom AI for ORA Newton Slinger (ora_newton on ora_ascension).
+ * Custom AI for ORA Newtonian Sling (ora_newton on ora_ascension).
  * Matches ORA_ascensionSystem's effective leech radius (including SystemRangeBonus),
  * phased/fighter/drone exclusions, station-module deduplication, and hull-size
  * weighting (30/15/7/3) so Ascension activates when meaningful non-fighter enemy
@@ -89,6 +89,7 @@ public class ORA_newtonAI implements ShipSystemAIScript {
         int shipOwner = ship.getOwner();
         float gunRange = ORA_broadsideShipAI.getBroadsideGunRange(engine, ship);
         float leechRange = ORA_ascensionSystem.getEffectiveRange(ship) * 0.95f;
+        float closeNonFighterRange = Math.min(leechRange, Math.max(CLOSE_DUEL_RANGE, gunRange));
         float closeDuelRange = Math.max(600f, gunRange + 150f);
         float engageRange = Math.max(700f, gunRange + 150f);
 
@@ -105,7 +106,7 @@ public class ORA_newtonAI implements ShipSystemAIScript {
                     || !ORA_combatAIUtil.isVisibleToSide(engine, e, shipOwner)) continue;
 
             float actualDist = MathUtils.getDistance(ship, e);
-            if (!hasCloseNonFighter && actualDist <= CLOSE_DUEL_RANGE) hasCloseNonFighter = true;
+            if (!hasCloseNonFighter && actualDist <= closeNonFighterRange) hasCloseNonFighter = true;
             if (!hasCloseDuelEnemy && actualDist <= closeDuelRange) hasCloseDuelEnemy = true;
 
             ShipAPI root = ORA_combatAIUtil.resolveRootStation(e);
@@ -118,7 +119,7 @@ public class ORA_newtonAI implements ShipSystemAIScript {
             }
         }
 
-        // Never pop Newton Slinger solely for fighters/drones
+        // Never pop Newtonian Sling solely for fighters/drones
         if (!hasAnyNonFighter) return;
 
         ShipAPI effTarget = ORA_combatAIUtil.resolveCombatTarget(engine, ship, target, false);
@@ -132,7 +133,7 @@ public class ORA_newtonAI implements ShipSystemAIScript {
 
         boolean engagedInCombat = escaping || incoming || missileDangerDir != null
                 || (effTarget != null && targetDist <= engageRange);
-        if (leechWeight >= 10f && engagedInCombat) {
+        if (leechWeight >= 6f && engagedInCombat) {
             ship.useSystem();
             return;
         }

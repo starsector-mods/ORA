@@ -9,6 +9,7 @@ import com.fs.starfarer.api.combat.FogOfWarAPI;
 import com.fs.starfarer.api.combat.GuidedMissileAI;
 import com.fs.starfarer.api.combat.MissileAIPlugin;
 import com.fs.starfarer.api.combat.MissileAPI;
+import com.fs.starfarer.api.combat.MutableShipStatsAPI;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipCommand;
 import com.fs.starfarer.api.util.IntervalUtil;
@@ -38,6 +39,20 @@ public class ORA_callingAI implements MissileAIPlugin, GuidedMissileAI {
         missile.setCollisionClass(CollisionClass.MISSILE_NO_FF);
 
         ShipAPI source = missile.getSource() != null ? missile.getSource() : launchingShip;
+        // Preserve energy projectile speed bonuses (e.g., ora_solid, ora_stabilizers) on missile-class orbs
+        if (source != null && source.getMutableStats() != null && missile.getEngineStats() != null) {
+            MutableShipStatsAPI st = source.getMutableStats();
+            float spdMult = (st.getEnergyProjectileSpeedMult() != null ? st.getEnergyProjectileSpeedMult().getModifiedValue() : 1f)
+                    * (st.getProjectileSpeedMult() != null ? st.getProjectileSpeedMult().getModifiedValue() : 1f);
+            if (Math.abs(spdMult - 1f) > 0.01f) {
+                missile.getEngineStats().getMaxSpeed().modifyMult("ORA_energy_proj_spd", spdMult);
+                missile.getEngineStats().getAcceleration().modifyMult("ORA_energy_proj_spd", spdMult);
+                missile.updateMaxSpeed();
+                if (missile.getVelocity() != null) {
+                    missile.getVelocity().scale(spdMult);
+                }
+            }
+        }
         FogOfWarAPI fog = (engine != null && (source == null || !source.isDrone())) ? engine.getFogOfWar(side) : null;
         float range = missile.getWeapon() != null
                 ? missile.getWeapon().getRange()

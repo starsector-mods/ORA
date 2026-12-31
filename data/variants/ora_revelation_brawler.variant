@@ -6,7 +6,7 @@
     "hullId": "ora_revelation",
     "hullMods": [
         "ora_stabilizers",
-        "unstable_injector",
+        "hardenedshieldemitter",
         "stabilizedshieldemitter"
     ],
     "permaMods": [],
@@ -31,7 +31,13 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0003": "heavyblaster",
+                "WS0003": "heavyblaster"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
                 "WS0004": "pulselaser"
             }
         },

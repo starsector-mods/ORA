@@ -1,28 +1,31 @@
 {
     "displayName": "Pulse",
     "fluxCapacitors": 7,
-    "fluxVents": 20,
+    "fluxVents": 18,
     "goalVariant": true,
     "hullId": "ora_sanctuary",
-    "hullMods": [],
+    "hullMods": [
+        "ora_stabilizers",
+        "stabilizedshieldemitter"
+    ],
     "permaMods": [],
     "sMods": [],
     "variantId": "ora_sanctuary_pulse",
     "weaponGroups": [
         {
             "autofire": true,
-            "mode": "ALTERNATING",
+            "mode": "LINKED",
             "weapons": {
-                "WS0011": "harpoon",
-                "WS0012": "harpoon"
+                "WS0007": "ioncannon",
+                "WS0009": "ioncannon"
             }
         },
         {
             "autofire": true,
-            "mode": "ALTERNATING",
+            "mode": "LINKED",
             "weapons": {
-                "WS0013": "sabot",
-                "WS0014": "sabot"
+                "WS0008": "ioncannon",
+                "WS0010": "ioncannon"
             }
         },
         {
@@ -30,8 +33,6 @@
             "mode": "LINKED",
             "weapons": {
                 "WS0005": "irpulse",
-                "WS0007": "ioncannon",
-                "WS0009": "ioncannon",
                 "WS0015": "irpulse"
             }
         },
@@ -40,19 +41,33 @@
             "mode": "LINKED",
             "weapons": {
                 "WS0006": "irpulse",
-                "WS0008": "ioncannon",
-                "WS0010": "ioncannon",
                 "WS0016": "irpulse"
+            }
+        },
+        {
+            "autofire": false,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0013": "sabot",
+                "WS0014": "sabot"
+            }
+        },
+        {
+            "autofire": false,
+            "mode": "ALTERNATING",
+            "weapons": {
+                "WS0011": "harpoon",
+                "WS0012": "harpoon"
             }
         },
         {
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0001": "ora_choir",
-                "WS0002": "ora_choir",
-                "WS0003": "ora_choir",
-                "WS0004": "ora_choir"
+                "WS0001": "pdlaser",
+                "WS0002": "pdlaser",
+                "WS0003": "pdlaser",
+                "WS0004": "pdlaser"
             }
         }
     ],

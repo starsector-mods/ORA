@@ -51,7 +51,8 @@ public final class ORA_missileDiscipline {
             } else {
                 res = effRange * (live / rawRange);
             }
-            if (kinematicCap < Float.MAX_VALUE) res = Math.min(res, kinematicCap);
+            float liveCap = ORA_missileSpecClassifier.computeLiveKinematicCap(weapon, rawRange, demTrig, kinematicCap);
+            if (liveCap < Float.MAX_VALUE) res = Math.min(res, liveCap);
             return Math.max(300f, res);
         }
     }
@@ -90,7 +91,7 @@ public final class ORA_missileDiscipline {
             for (int i = ships.size() - 1; i >= 0; i--) {
                 ShipAPI s = ships.get(i);
                 if (s == null || !s.isAlive() || s.isHulk() || s.isExpired()
-                        || s.isRetreating() || !engine.isEntityInPlay(s)) {
+                        || !engine.isEntityInPlay(s)) {
                     remove(s);
                     if (discMap != null && s != null) discMap.remove(s);
                 } else {
@@ -158,7 +159,7 @@ public final class ORA_missileDiscipline {
 
     public static ORA_missileDiscipline getForShip(CombatEngineAPI engine, ShipAPI ship) {
         if (engine == null || ship == null || ship.isFighter() || ship.isStation() || ship.isStationModule()
-                || !ship.isAlive() || ship.isHulk() || ship.isRetreating()) return null;
+                || !ship.isAlive() || ship.isHulk()) return null;
         IdentityHashMap<ShipAPI, ORA_missileDiscipline> map = getShipMap(engine, true);
         ORA_missileDiscipline ex = map.get(ship);
         if (ex != null) return ex;
@@ -252,10 +253,10 @@ public final class ORA_missileDiscipline {
     }
 
     private void syncMissileGroups(float now) {
-        List<WeaponGroupAPI> gs = ship.getWeaponGroupsCopy();
-        if (gs == null || gs.isEmpty()) { groupsSynced = true; return; }
-        recordInitialGroupStates(gs);
         if (groupsSynced && now < nextGroupSyncTime) return;
+        List<WeaponGroupAPI> gs = ship.getWeaponGroupsCopy();
+        if (gs == null || gs.isEmpty()) { groupsSynced = true; nextGroupSyncTime = now + GROUP_SYNC_INTERVAL; return; }
+        recordInitialGroupStates(gs);
         ShipwideAIFlags f = ship.getAIFlags();
         boolean fluxLim = f != null && (f.hasFlag(AIFlags.DO_NOT_USE_FLUX)
                 || f.hasFlag(AIFlags.DO_NOT_AUTOFIRE_NON_ESSENTIAL_GROUPS)
@@ -528,7 +529,7 @@ public final class ORA_missileDiscipline {
     public static boolean isExemptLauncher(WeaponAPI w) { return ORA_missileSpecClassifier.isExemptLauncher(w); }
     static float computeEffectiveRange(WeaponAPI w) { WeaponProfile p = ORA_missileSpecClassifier.buildProfile(w); return (p != null) ? p.effRange : 0f; }
     static GuidanceClass classifyGuidance(WeaponAPI w) { return ORA_missileSpecClassifier.classifyGuidance(w); }
-    static float computeCommitFlux(WeaponAPI w) { return ORA_missileSpecClassifier.computeCommitFlux(w); }
+    public static float computeCommitFlux(WeaponAPI w) { return ORA_missileSpecClassifier.computeCommitFlux(w); }
     static boolean isTargetInArc(WeaponAPI w, GuidanceClass g, boolean omniArc, ShipAPI t) { return ORA_missileSpecClassifier.isTargetInArc(w, g, omniArc, t); }
     static boolean isBarrelAligned(WeaponAPI w, GuidanceClass g, Vector2f aim, ShipAPI t) { return ORA_missileSpecClassifier.isBarrelAligned(w, g, aim, t); }
     static boolean isValidTarget(ShipAPI t, boolean skipPhased) { return ORA_missileSpecClassifier.isValidTarget(t, skipPhased); }

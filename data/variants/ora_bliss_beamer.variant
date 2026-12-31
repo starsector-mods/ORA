@@ -1,11 +1,12 @@
 {
     "displayName": "Escort",
-    "fluxCapacitors": 0,
+    "fluxCapacitors": 3,
     "fluxVents": 7,
     "goalVariant": true,
     "hullId": "ora_bliss",
     "hullMods": [
-        "targetingunit"
+        "targetingunit",
+        "stabilizedshieldemitter"
     ],
     "permaMods": [],
     "quality": 0.5,
@@ -45,8 +46,8 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0001": "ora_choir",
-                "WS0004": "ora_choir"
+                "WS0001": "pdlaser",
+                "WS0004": "pdlaser"
             }
         }
     ],

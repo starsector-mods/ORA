@@ -34,7 +34,7 @@ final class ORA_broadsideTactics {
     private final Vector2f escapeDest = new Vector2f();
 
     private ShipAPI lastLockedTarget;
-    private boolean engagedCommitted, breakawayActive, survivalActive, sysCooldownActive, weSetEscapeSidetrack;
+    private boolean engagedCommitted, breakawayActive, survivalActive, weSetEscapeSidetrack;
     private int lockedSide = 0, approachSide = 0; // +1 = LEFT (port, +90), -1 = RIGHT (starboard, -90), 0 = unlocked
     private float lockRemaining, flipCooldown, reevalCooldown, flipShieldUntil, breakawayUntil;
     private float survivalUntil, approachSideCooldown;
@@ -49,7 +49,7 @@ final class ORA_broadsideTactics {
     int getApproachSide() { return approachSide; }
     boolean isBreakawayActive() { return breakawayActive; }
     float getFlipShieldUntil() { return flipShieldUntil; }
-    void clearSysCooldown() { sysCooldownActive = false; }
+    void clearSysCooldown() {}
 
     void tickTimers(float amount) {
         if (lockRemaining > 0f) lockRemaining = Math.max(0f, lockRemaining - amount);
@@ -60,7 +60,7 @@ final class ORA_broadsideTactics {
 
     void resetTransientState(ShipwideAIFlags curFlags) {
         clearEscapeSidetrack(curFlags);
-        engagedCommitted = false; breakawayActive = false; survivalActive = false; sysCooldownActive = false;
+        engagedCommitted = false; breakawayActive = false; survivalActive = false;
         lockedSide = 0; approachSide = 0;
         lockRemaining = 0f; flipCooldown = 0f; reevalCooldown = 0f;
         flipShieldUntil = 0f; breakawayUntil = 0f; survivalUntil = 0f; approachSideCooldown = 0f;
@@ -102,7 +102,7 @@ final class ORA_broadsideTactics {
         telemetry.setActiveBranch("YIELD");
         lockRemaining = 0f;
         breakawayActive = false; breakawayUntil = 0f;
-        survivalActive = false; survivalUntil = 0f; sysCooldownActive = false;
+        survivalActive = false; survivalUntil = 0f;
         b.crossingActive = false; b.crossingViaWaypoint = false; b.closingCoachActive = false;
         b.crossingAngle = Float.NaN;
         disengageBroadside(b, true);
@@ -112,32 +112,19 @@ final class ORA_broadsideTactics {
     void applyNonBroadsiderSolidCommitAndCooldown(Blackboard b) {
         ShipSystemAPI sys = ship.getSystem();
         if (sys == null || !"ora_solid".equals(sys.getId())) {
-            sysCooldownActive = false;
             telemetry.setActiveBranch("NATIVE");
             return;
         }
-        if (isSolidSystemActive(sys)) {
-            sysCooldownActive = false;
-            if (!canCommitSolidSystem(b)) {
-                telemetry.setActiveBranch("NATIVE");
-                return;
-            }
+        if (isSolidSystemActive(sys) && canCommitSolidSystem(b)) {
             telemetry.setActiveBranch("SYS_ACTIVE");
             applySolidActiveFlags(b);
             return;
         }
-        if (shouldEnterSolidCooldown(b, sys)) {
-            sysCooldownActive = true;
-            telemetry.setActiveBranch("SYS_COOLDOWN");
-            applyBackOffFlags(b, b.primaryTarget, 0.60f, (b.defensiveRange > 100f) ? b.defensiveRange * 1.05f : 0f, 0f, 0.75f);
-            return;
-        }
-        sysCooldownActive = false;
         telemetry.setActiveBranch("NATIVE");
     }
 
     private void runBreakaway(Blackboard b) {
-        survivalActive = false; survivalUntil = 0f; sysCooldownActive = false;
+        survivalActive = false; survivalUntil = 0f;
         telemetry.setActiveBranch("BREAKAWAY");
         engagedCommitted = false; approachSide = 0; maneuver.resetNudge();
         if (!breakawayActive) {
@@ -165,7 +152,7 @@ final class ORA_broadsideTactics {
 
     private boolean tryActiveSystemCommit(Blackboard b) {
         if (!isSolidSystemActive(ship.getSystem()) || !canCommitSolidSystem(b)) return false;
-        survivalActive = false; survivalUntil = 0f; sysCooldownActive = false;
+        survivalActive = false; survivalUntil = 0f;
         clearEscapeSidetrack(b.flags);
         telemetry.setActiveBranch("SYS_ACTIVE");
         engagedCommitted = true;
@@ -206,7 +193,6 @@ final class ORA_broadsideTactics {
                 survivalActive = true;
                 survivalUntil = b.now + SURVIVAL_MIN_HOLD_SECONDS;
             }
-            sysCooldownActive = false;
             telemetry.setActiveBranch("SURVIVAL");
             if (b.primaryTarget == null || (exitRange > 0f && b.targetDist > exitRange)) engagedCommitted = false;
 
@@ -233,26 +219,14 @@ final class ORA_broadsideTactics {
         }
         survivalActive = false;
         survivalUntil = 0f;
-
-        if (shouldEnterSolidCooldown(b, ship.getSystem())) {
-            sysCooldownActive = true;
-            telemetry.setActiveBranch("SYS_COOLDOWN");
-            if (exitRange > 0f && b.targetDist > exitRange) engagedCommitted = false;
-            updateLockWithFlipCheck(b, 2.5f, true);
-            if (lockedSide != 0) lastLockedTarget = b.primaryTarget;
-            float defEnv = Math.max(1800f, b.maxOffensiveRange + 450f);
-            setBroadsidePosture(b, lockedSide, b.primaryTarget, b.targetDist, defEnv, defEnv, b.angleToTarget);
-            applyBackOffFlags(b, b.primaryTarget, 0.60f, (b.defensiveRange > 100f) ? b.defensiveRange * 1.05f : 0f, 0f, 0.75f);
-            syncCrossfireEscape(b);
-            return true;
-        }
-        sysCooldownActive = false;
         return false;
     }
 
     private boolean isWaypointPressure(Blackboard b) {
-        return b.inCrossfire || b.threatRatio >= 1.15f || isHeavyDps(b, 0.45f, 0.55f, false, 1f)
-                || b.fluxLevel >= 0.55f || b.hardFluxLevel >= 0.35f || getActiveFlankArmor(b) < 0.55f;
+        // Explicit waypoint transit should only break for immediate crossfire/heavy DPS or severe flux,
+        // so bruised cruisers ordered to reposition keep crossing instead of squaring up to chasers.
+        return b.inCrossfire || b.threatRatio >= 1.15f || isHeavyDps(b, 0.55f, 0.70f, false, 1f)
+                || b.fluxLevel >= 0.78f || b.hardFluxLevel >= 0.60f;
     }
 
     private boolean tryWaypointTransit(Blackboard b) {
@@ -429,8 +403,9 @@ final class ORA_broadsideTactics {
     private void applyClosingCoach(Blackboard b) {
         b.closingCoachActive = false;
         ShipSystemAPI sys = ship.getSystem();
-        boolean fortressOn = sys != null && "ora_fortressshield".equals(sys.getId()) && sys.isOn();
-        if (b.isCarrier || b.hasTransit || b.hasDest || b.captainAgg < -0.2f || fortressOn
+        boolean fortressOn = sys != null && "fortressshield".equals(sys.getId()) && sys.isOn();
+        if (b.isCarrier || b.hasTransit || b.hasDest || b.suppressClosingForAssignment
+                || b.captainAgg < -0.2f || fortressOn
                 || b.primaryTarget == null || b.effectiveBroadsideRange <= 0f || b.desiredEngageRange <= 0f
                 || (ship.isCapital() && b.primaryTarget.isFrigate())
                 || b.inCrossfire || b.overwhelmed || breakawayActive || b.threatRatio >= 1.10f
@@ -468,13 +443,14 @@ final class ORA_broadsideTactics {
     }
 
     private boolean canCommitSolidSystem(Blackboard b) {
+        if (b.suppressClosingForAssignment) return false;
         float engR = b.maxOffensiveRange;
         if (b.primaryTarget == null || engR <= 0f || b.targetDist > engR + 650f) return false;
         float maxHard = ORA_combatAIUtil.computeSolidMaxHardFlux(
                 ship, b.hardFluxDiss, b.shieldDmgMult, b.isAICore, b.captainAgg, b.threatRatio);
-        float commitMaxHard = Math.min(0.82f, maxHard + 0.08f);
-        return b.fluxLevel < 0.86f && b.hardFluxLevel < commitMaxHard
-                && !(b.captainAgg < -0.2f && b.fluxLevel > 0.66f)
+        float commitMaxHard = Math.min(0.76f, maxHard + 0.04f);
+        return b.fluxLevel < 0.76f && b.hardFluxLevel < commitMaxHard
+                && !(b.captainAgg < -0.2f && b.fluxLevel > 0.62f)
                 && getActiveFlankArmor(b) >= 0.45f && !b.inCrossfire
                 && !b.flags.hasFlag(AIFlags.RUN_QUICKLY);
     }
@@ -485,21 +461,11 @@ final class ORA_broadsideTactics {
         b.flags.unsetFlag(AIFlags.BACK_OFF_MAX_RANGE);
         ORA_combatAIUtil.setFlagFresh(b.flags, AIFlags.DO_NOT_BACK_OFF, 0.50f);
         ORA_combatAIUtil.setFlagFresh(b.flags, AIFlags.DO_NOT_VENT, 0.50f);
-        if (b.fluxLevel < Math.max(0.75f, getKeepShieldsCutoff(b))
+        if (b.fluxLevel < Math.max(0.72f, getKeepShieldsCutoff(b))
                 && b.flags.hasFlag(AIFlags.HAS_INCOMING_DAMAGE)
                 && !b.flags.hasFlag(AIFlags.SAFE_VENT)) {
             ORA_combatAIUtil.setFlagFresh(b.flags, AIFlags.KEEP_SHIELDS_ON, 0.45f);
         }
-    }
-
-    private boolean shouldEnterSolidCooldown(Blackboard b, ShipSystemAPI sys) {
-        if (sys == null || !"ora_solid".equals(sys.getId()) || !sys.isCoolingDown() || sys.getCooldownRemaining() <= 2.0f) {
-            return false;
-        }
-        float cdHard = Math.max(0.48f, Math.min(0.74f, 0.58f + b.hardFluxDiss * 0.30f + b.captainAgg * 0.06f));
-        float effCdHard = sysCooldownActive ? Math.max(0.36f, cdHard - 0.08f) : cdHard;
-        return b.hardFluxLevel > effCdHard && b.primaryTarget != null
-                && b.maxOffensiveRange > 0f && b.targetDist <= b.maxOffensiveRange + 650f;
     }
 
     private void disengageBroadside(Blackboard b, boolean clearApproach) {

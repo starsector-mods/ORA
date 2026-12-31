@@ -1,29 +1,18 @@
 {
 	"id":"ora_emp",
-	"type":"EMP",
-	"aiType":"EMP",
-	
-	"range":1000,
-	
-	"empDamage":500,
-	"damage":100,
-	"damageType":KINETIC,
-	
-	#"effectColor1":[150,150,255,200],
-	#"effectColor2":[175,175,255,255],
-	"effectColor1":[255,150,255,200],
-	"effectColor2":[255,175,255,255],
-
+	"type":"STAT_MOD",
+	"aiType":"CUSTOM",
+	"aiScript":"data.shipsystems.scripts.ai.ORA_empAI",
+	"statsScript":"data.shipsystems.scripts.ORA_emp",
 
 	"useSound":"system_emp_emitter_activate",
 	"loopSound":"system_emp_emitter_loop",
-	"impactSound":"system_emp_emitter_impact",
 	"outOfUsesSound":"gun_out_of_ammo",
-	
+
 	"aiHints":{
-		"threatRange":1000,
-		"threatAmount":5,
+		"threatRange":800,
+		"threatAmount":8,
 		"threatAngle":0,
-		"threatArc":360,
+		"threatArc":360
 	}
 }

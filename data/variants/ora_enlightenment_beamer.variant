@@ -1,13 +1,14 @@
 {
     "displayName": "Siege",
-    "fluxCapacitors": 0,
-    "fluxVents": 49,
+    "fluxCapacitors": 10,
+    "fluxVents": 19,
     "goalVariant": true,
     "hullId": "ora_enlightenment",
     "hullMods": [
         "targetingunit",
         "fluxdistributor",
-        "stabilizedshieldemitter"
+        "stabilizedshieldemitter",
+        "ora_stabilizers"
     ],
     "permaMods": [],
     "quality": 0.5,
@@ -40,7 +41,7 @@
             }
         },
         {
-            "autofire": true,
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0010": "sabotpod",
@@ -48,7 +49,7 @@
             }
         },
         {
-            "autofire": true,
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0015": "harpoon",

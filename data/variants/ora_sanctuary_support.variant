@@ -1,11 +1,12 @@
 {
     "displayName": "Support",
-    "fluxCapacitors": 0,
+    "fluxCapacitors": 6,
     "fluxVents": 9,
     "goalVariant": true,
     "hullId": "ora_sanctuary",
     "hullMods": [
-        "targetingunit"
+        "targetingunit",
+        "stabilizedshieldemitter"
     ],
     "permaMods": [],
     "quality": 0.5,
@@ -13,6 +14,38 @@
     "weaponGroups": [
         {
             "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0005": "ora_litany",
+                "WS0007": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0006": "ora_litany",
+                "WS0008": "ora_litany"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0009": "ioncannon",
+                "WS0015": "ioncannon"
+            }
+        },
+        {
+            "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0010": "ioncannon",
+                "WS0016": "ioncannon"
+            }
+        },
+        {
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0011": "sabot",
@@ -20,7 +53,7 @@
             }
         },
         {
-            "autofire": true,
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0013": "breach",
@@ -31,30 +64,10 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0005": "ora_litany",
-                "WS0007": "ora_litany",
-                "WS0009": "ioncannon",
-                "WS0015": "ioncannon"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0006": "ora_litany",
-                "WS0008": "ora_litany",
-                "WS0010": "ioncannon",
-                "WS0016": "ioncannon"
-            }
-        },
-        {
-            "autofire": true,
-            "mode": "LINKED",
-            "weapons": {
-                "WS0001": "ora_choir",
-                "WS0002": "ora_choir",
-                "WS0003": "ora_choir",
-                "WS0004": "ora_choir"
+                "WS0001": "pdlaser",
+                "WS0002": "pdlaser",
+                "WS0003": "pdlaser",
+                "WS0004": "pdlaser"
             }
         }
     ],

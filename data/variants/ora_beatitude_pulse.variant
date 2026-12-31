@@ -1,10 +1,11 @@
 {
     "displayName": "Pulse",
-    "fluxCapacitors": 0,
-    "fluxVents": 28,
+    "fluxCapacitors": 8,
+    "fluxVents": 23,
     "goalVariant": true,
     "hullId": "ora_beatitude",
     "hullMods": [
+        "targetingunit",
         "hardenedshieldemitter",
         "stabilizedshieldemitter"
     ],
@@ -31,8 +32,7 @@
             "mode": "LINKED",
             "weapons": {
                 "WS0005": "pulselaser",
-                "WS0007": "pulselaser",
-                "WS0013": "ioncannon"
+                "WS0007": "pulselaser"
             }
         },
         {
@@ -40,12 +40,19 @@
             "mode": "LINKED",
             "weapons": {
                 "WS0006": "pulselaser",
-                "WS0008": "pulselaser",
-                "WS0014": "ioncannon"
+                "WS0008": "pulselaser"
             }
         },
         {
             "autofire": true,
+            "mode": "LINKED",
+            "weapons": {
+                "WS0013": "ioncannon",
+                "WS0014": "ioncannon"
+            }
+        },
+        {
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0009": "sabotpod",
@@ -56,12 +63,12 @@
             "autofire": true,
             "mode": "LINKED",
             "weapons": {
-                "WS0003": "ora_choir",
-                "WS0004": "ora_choir",
-                "WS0011": "ora_choir",
-                "WS0012": "ora_choir",
-                "WS0015": "ora_choir",
-                "WS0016": "ora_choir"
+                "WS0003": "pdlaser",
+                "WS0004": "pdlaser",
+                "WS0011": "pdlaser",
+                "WS0012": "pdlaser",
+                "WS0015": "pdlaser",
+                "WS0016": "pdlaser"
             }
         }
     ],

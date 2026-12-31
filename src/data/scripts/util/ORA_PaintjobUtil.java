@@ -10,15 +10,18 @@ import com.fs.starfarer.api.campaign.RepLevel;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.TextPanelAPI;
 import com.fs.starfarer.api.campaign.comm.CommMessageAPI.MessageClickAction;
+import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.combat.DeployedFleetMemberAPI;
 import com.fs.starfarer.api.combat.EngagementResultAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.impl.campaign.ids.Conditions;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.impl.campaign.ids.Sounds;
 import com.fs.starfarer.api.impl.campaign.intel.MessageIntel;
 import com.fs.starfarer.api.util.Misc;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -51,6 +54,7 @@ public final class ORA_PaintjobUtil {
     public static final String FAMILY_SOLSTICE_AZURE = "SolsticeAzure";
 
     public static final String UNLOCKED_DIABLE_KEY = "$ora_pj_unlocked_diable";
+    public static final int DIABLE_MIN_ENEMY_FP = 50;
     public static final int DIABLE_FALLBACK_MIN_ENEMY_FP = 100;
 
     private static final String BOUNTY_SHUFFLE_SUCCEEDED_KEY = "$ora_bounty_shuffle_done_succeeded";
@@ -96,11 +100,11 @@ public final class ORA_PaintjobUtil {
         boolean earnedDiable = playerMem.getBoolean(UNLOCKED_DIABLE_KEY);
 
         // 4 Diplomatic unlocks
-        boolean hasScy = hasInstalledFaction(sector, SCY_FACTION_ID);
-        FactionAPI scyOrFallback = hasScy
-                ? getInstalledFaction(sector, SCY_FACTION_ID)
-                : sector.getFaction(Factions.TRITACHYON);
-        boolean earnedScy = scyOrFallback != null && scyOrFallback.isAtWorst(Factions.PLAYER, RepLevel.FRIENDLY);
+        FactionAPI scy = getInstalledFaction(sector, SCY_FACTION_ID);
+        FactionAPI tritach = sector.getFaction(Factions.TRITACHYON);
+        boolean scyActiveInSector = hasLiveMarketForFaction(sector, SCY_FACTION_ID);
+        boolean earnedScy = (scy != null && scy.isAtWorst(Factions.PLAYER, RepLevel.FRIENDLY))
+                || (!scyActiveInSector && tritach != null && tritach.isAtWorst(Factions.PLAYER, RepLevel.FRIENDLY));
 
         boolean earnedVernal = playerMem.getBoolean(SIGNED_ACCORD_KEY)
                 || (ora != null && ora.isAtWorst(Factions.PLAYER, RepLevel.COOPERATIVE));
@@ -146,14 +150,14 @@ public final class ORA_PaintjobUtil {
     }
 
     /**
-     * Unlocks every ORA paintjob belonging to {@code family}.
+     * Unlocks every non-fighter ORA paintjob belonging to {@code family}.
      * Returns true if at least one paintjob spec was newly unlocked by this call.
      */
     public static boolean unlockOraPaintjobFamily(String family) {
         if (family == null || !MagicPaintjobManager.isEnabled()) {
             return false;
         }
-        Set<MagicPaintjobSpec> allSpecs = MagicPaintjobManager.getPaintjobs();
+        Set<MagicPaintjobSpec> allSpecs = MagicPaintjobManager.getPaintjobs(false, false, true, false);
         if (allSpecs == null || allSpecs.isEmpty()) {
             return false;
         }
@@ -172,6 +176,32 @@ public final class ORA_PaintjobUtil {
             }
         }
         return unlockedAny;
+    }
+
+    /**
+     * Synchronously unlocks and announces any newly earned ORA MagicBounty combat liveries.
+     */
+    public static void handleBountyConclusionsAndNotify() {
+        SectorAPI sector = Global.getSector();
+        if (sector == null || !MagicPaintjobManager.isEnabled()) {
+            return;
+        }
+        MemoryAPI sectorMem = sector.getMemoryWithoutUpdate();
+        if (sectorMem.getBoolean(BOUNTY_SHUFFLE_SUCCEEDED_KEY)
+                && unlockOraPaintjobFamily(FAMILY_EQUINOX_EMBER)) {
+            notifyCombatLiveryUnlocked("Equinox Ember",
+                    "Recovered Camillian frontier-escort reserve coatings from the Shuffle Station Scavengers.");
+        }
+        if (sectorMem.getBoolean(BOUNTY_MALACHITE_SUCCEEDED_KEY)
+                && unlockOraPaintjobFamily(FAMILY_RED_FRACTAL)) {
+            notifyCombatLiveryUnlocked("Red Fractal",
+                    "Recovered red-oxide dust-belt splinter dazzle templates from the Omale Dissident Flotilla.");
+        }
+        if (sectorMem.getBoolean(BOUNTY_ASSEMBLY_SUCCEEDED_KEY)
+                && unlockOraPaintjobFamily(FAMILY_CRIMSON_OBSIDIAN)) {
+            notifyCombatLiveryUnlocked("Crimson Obsidian",
+                    "Recovered pre-Collapse Third Assembly interdictor coating schematics from the Vigil of Diana Maal.");
+        }
     }
 
     /**
@@ -277,32 +307,71 @@ public final class ORA_PaintjobUtil {
         return false;
     }
 
-    private static boolean sideHasFaction(List<CampaignFleetAPI> fleets, String factionId, CampaignFleetAPI exclude) {
+    private static int sumLostFactionFleetPoints(List<CampaignFleetAPI> fleets, String factionId) {
         if (fleets == null || factionId == null) {
-            return false;
+            return 0;
         }
+        int total = 0;
         for (CampaignFleetAPI fleet : fleets) {
-            if (fleet == null || fleet == exclude || fleet.getFaction() == null) {
+            if (fleet == null || fleet.getFaction() == null) {
                 continue;
             }
             if (factionId.equals(fleet.getFaction().getId())) {
-                return true;
+                total += sumMembersFleetPoints(Misc.getSnapshotMembersLost(fleet));
             }
         }
-        return false;
+        return total;
     }
 
-    private static int sumFleetPoints(List<CampaignFleetAPI> fleets) {
+    private static int sumLostFleetPoints(List<CampaignFleetAPI> fleets) {
         if (fleets == null) {
             return 0;
         }
         int total = 0;
         for (CampaignFleetAPI fleet : fleets) {
             if (fleet != null) {
-                total += Math.max(0, fleet.getFleetPoints());
+                total += sumMembersFleetPoints(Misc.getSnapshotMembersLost(fleet));
             }
         }
         return total;
+    }
+
+    private static int sumMembersFleetPoints(List<FleetMemberAPI> members) {
+        if (members == null) {
+            return 0;
+        }
+        int total = 0;
+        for (FleetMemberAPI member : members) {
+            if (member != null) {
+                total += Math.max(0, member.getFleetPointCost());
+            }
+        }
+        return total;
+    }
+
+    private static boolean hasLiveMarketForFaction(SectorAPI sector, String factionId) {
+        if (sector == null || sector.getEconomy() == null || factionId == null) {
+            return false;
+        }
+        for (MarketAPI curr : sector.getEconomy().getMarketsCopy()) {
+            if (curr != null && curr.isInEconomy() && !curr.isHidden()
+                    && !curr.hasCondition(Conditions.DECIVILIZED)
+                    && factionId.equals(curr.getFactionId())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void addUniqueMembers(Set<FleetMemberAPI> out, List<FleetMemberAPI> members) {
+        if (members == null) {
+            return;
+        }
+        for (FleetMemberAPI member : members) {
+            if (member != null) {
+                out.add(member);
+            }
+        }
     }
 
     private static FactionAPI getInstalledFaction(SectorAPI sector, String factionId) {
@@ -324,29 +393,31 @@ public final class ORA_PaintjobUtil {
         return getInstalledFaction(sector, factionId) != null;
     }
 
-    private static void evaluateBattleUnlocks(BattleAPI battle, boolean deployedOra) {
+    private static void evaluateBattleUnlocks(BattleAPI battle, boolean deployedOra,
+                                              int trackedLostEnemyFp, int trackedLostDiableFp) {
         SectorAPI sector = Global.getSector();
-        if (sector == null || battle == null || !battle.isPlayerInvolved()) {
+        if (sector == null || battle == null || !battle.isPlayerInvolved()
+                || battle.getPlayerInvolvementFraction() <= 0f) {
             return;
         }
         MemoryAPI playerMem = sector.getPlayerMemoryWithoutUpdate();
         if (playerMem.getBoolean(UNLOCKED_DIABLE_KEY)) {
             return;
         }
-        CampaignFleetAPI playerFleet = sector.getPlayerFleet();
         List<CampaignFleetAPI> enemySide = battle.getNonPlayerSideSnapshot();
-        int enemyFp = sumFleetPoints(enemySide);
-        boolean playerHasOra = deployedOra || fleetHasOraHull(playerFleet);
+        int lostEnemyFp = Math.max(sumLostFleetPoints(enemySide), trackedLostEnemyFp);
+        int lostDiableFp = Math.max(sumLostFactionFleetPoints(enemySide, DIABLE_FACTION_ID), trackedLostDiableFp);
 
-        // DiableVanguard: defeat a Diable Avionics fleet (or 100+ FP hostile fleet with an ORA hull if Diable absent)
-        boolean hasDiableMod = hasInstalledFaction(sector, DIABLE_FACTION_ID);
-        boolean earnedDiable = hasDiableMod
-                ? sideHasFaction(enemySide, DIABLE_FACTION_ID, null)
-                : (playerHasOra && enemyFp >= DIABLE_FALLBACK_MIN_ENEMY_FP);
-        if (earnedDiable) {
+        // DiableVanguard: defeat 50+ FP of Diable Avionics ships, or (when Diable is absent/eliminated)
+        // defeat 100+ FP of hostile ships in a battle where an ORA hull was deployed
+        boolean diableActiveInSector = hasLiveMarketForFaction(sector, DIABLE_FACTION_ID);
+        boolean earnedFromDiable = lostDiableFp >= DIABLE_MIN_ENEMY_FP;
+        boolean earnedFromFallback = !diableActiveInSector
+                && deployedOra && lostEnemyFp >= DIABLE_FALLBACK_MIN_ENEMY_FP;
+        if (earnedFromDiable || earnedFromFallback) {
             playerMem.set(UNLOCKED_DIABLE_KEY, true);
             unlockOraPaintjobFamily(FAMILY_DIABLE_VANGUARD);
-            String reason = hasDiableMod
+            String reason = earnedFromDiable
                     ? "Recovered oxide-iron trophy coatings from a defeated Diable Avionics force."
                     : "Recovered experimental vanguard oxide-iron coatings after breaking a heavy hostile fleet.";
             notifyCombatLiveryUnlocked("Diable Vanguard", reason);
@@ -355,33 +426,107 @@ public final class ORA_PaintjobUtil {
 
     /**
      * Transient listener tracking live combat victories for DiableVanguard.
+     * Accumulates destroyed/disabled enemy FP across engagement rounds and evaluates
+     * unlocks only on battle victory (reportBattleOccurred), never on partial
+     * skirmish or retreat rounds.
      */
     public static final class ORA_CombatPaintjobListener extends BaseCampaignEventListener {
+        private BattleAPI trackedBattle = null;
+        private final Set<FleetMemberAPI> lostEnemyMembers = new HashSet<FleetMemberAPI>();
+        private final Set<FleetMemberAPI> lostDiableMembers = new HashSet<FleetMemberAPI>();
+        private boolean trackedDeployedOra = false;
+
         public ORA_CombatPaintjobListener() {
             super(false);
         }
 
+        private void clearTracked() {
+            trackedBattle = null;
+            lostEnemyMembers.clear();
+            lostDiableMembers.clear();
+            trackedDeployedOra = false;
+        }
+
         @Override
         public void reportPlayerEngagement(EngagementResultAPI result) {
-            if (result == null) {
+            if (result == null || result.getBattle() == null || !result.getBattle().isPlayerInvolved()) {
                 return;
             }
+            BattleAPI battle = result.getBattle();
+            if (trackedBattle != battle) {
+                clearTracked();
+                trackedBattle = battle;
+            }
+
             EngagementResultForFleetAPI winner = result.getWinnerResult();
-            if (winner == null || !winner.isPlayer()) {
-                return;
+            EngagementResultForFleetAPI loser = result.getLoserResult();
+            EngagementResultForFleetAPI playerRes = null;
+            EngagementResultForFleetAPI enemyRes = null;
+            if (winner != null && (winner.isPlayer() || battle.isPlayerSide(winner))) {
+                playerRes = winner;
+                enemyRes = loser;
+            } else if (loser != null && (loser.isPlayer() || battle.isPlayerSide(loser))) {
+                playerRes = loser;
+                enemyRes = winner;
             }
-            evaluateBattleUnlocks(result.getBattle(), hasDeployedOraHull(winner));
+
+            if (hasDeployedOraHull(playerRes)) {
+                trackedDeployedOra = true;
+            }
+
+            if (enemyRes != null) {
+                Set<FleetMemberAPI> roundLosses = new HashSet<FleetMemberAPI>();
+                addUniqueMembers(roundLosses, enemyRes.getDestroyed());
+                addUniqueMembers(roundLosses, enemyRes.getDisabled());
+                CampaignFleetAPI enemyFleet = enemyRes.getFleet();
+                for (FleetMemberAPI member : roundLosses) {
+                    lostEnemyMembers.add(member);
+                    CampaignFleetAPI src = battle.getSourceFleet(member);
+                    if (src == null) {
+                        src = enemyFleet;
+                    }
+                    if (src != null && src.getFaction() != null
+                            && DIABLE_FACTION_ID.equals(src.getFaction().getId())) {
+                        lostDiableMembers.add(member);
+                    }
+                }
+            }
         }
 
         @Override
         public void reportBattleOccurred(CampaignFleetAPI primaryWinner, BattleAPI battle) {
-            if (battle == null || !battle.isPlayerInvolved() || primaryWinner == null) {
+            if (battle == null) {
+                return;
+            }
+            boolean sameBattle = trackedBattle == battle;
+            int lostEnemyFp = 0;
+            int lostDiableFp = 0;
+            if (sameBattle) {
+                for (FleetMemberAPI m : lostEnemyMembers) {
+                    lostEnemyFp += Math.max(0, m.getFleetPointCost());
+                }
+                for (FleetMemberAPI m : lostDiableMembers) {
+                    lostDiableFp += Math.max(0, m.getFleetPointCost());
+                }
+            }
+            boolean deployedOra = sameBattle && trackedDeployedOra;
+            if (sameBattle) {
+                clearTracked();
+            }
+            if (!battle.isPlayerInvolved() || primaryWinner == null) {
                 return;
             }
             if (!battle.isOnPlayerSide(primaryWinner)) {
                 return;
             }
-            evaluateBattleUnlocks(battle, false);
+            evaluateBattleUnlocks(battle, deployedOra, lostEnemyFp, lostDiableFp);
+        }
+
+        @Override
+        public void reportBattleFinished(CampaignFleetAPI primaryWinner, BattleAPI battle) {
+            if (battle != null && trackedBattle == battle) {
+                clearTracked();
+            }
         }
     }
 
@@ -405,10 +550,15 @@ public final class ORA_PaintjobUtil {
     }
 
     private static boolean isOraHull(ShipVariantAPI variant) {
-        return variant != null
-                && variant.getHullSpec() != null
-                && variant.getHullSpec().getHullId() != null
-                && variant.getHullSpec().getHullId().startsWith(ORA_HULL_PREFIX);
+        if (variant == null || variant.getHullSpec() == null) {
+            return false;
+        }
+        String baseId = variant.getHullSpec().getBaseHullId();
+        if (baseId != null && baseId.startsWith(ORA_HULL_PREFIX)) {
+            return true;
+        }
+        String hullId = variant.getHullSpec().getHullId();
+        return hullId != null && hullId.startsWith(ORA_HULL_PREFIX);
     }
 
     private static boolean isPaintjobRegistered(String paintjobId) {

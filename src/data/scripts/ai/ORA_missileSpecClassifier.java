@@ -38,6 +38,7 @@ final class ORA_missileSpecClassifier {
                 || "PHASE_CHARGE".equals(mt) || "BOMB".equals(mt) || "BOMB_WITH_SLOW".equals(mt)) return true;
         if (w.getType() == WeaponType.MISSILE) return false;
         if (ms == null) return true;
+        if ("ora_calling".equals(w.getId())) return false;
         float dmg = (w.getDerivedStats() != null)
                 ? w.getDerivedStats().getDamagePerShot()
                 : (w.getDamage() != null ? w.getDamage().getDamage() : 0f);
@@ -76,14 +77,7 @@ final class ORA_missileSpecClassifier {
         float eff = resolveBaseEffectiveRange(role, g, scarce, harass, raw, demTrig, kinematicCap);
         if (kinematicCap < Float.MAX_VALUE) eff = Math.min(eff, kinematicCap);
         if (beh != null && "MIRV".equals(beh.optString("behavior", ""))) mirv = Math.max(1, beh.optInt("numShots", 1));
-        if (spec instanceof ProjectileWeaponSpecAPI) {
-            String bm = ((ProjectileWeaponSpecAPI) spec).getBarrelModeString();
-            if ("DUAL".equals(bm)) barrels = 2;
-            else if ("LINKED".equals(bm)) {
-                List<Float> o = w.getSlot().isHardpoint() ? spec.getHardpointAngleOffsets() : spec.getTurretAngleOffsets();
-                if (o != null && !o.isEmpty()) barrels = o.size();
-            }
-        }
+        barrels = countLinkedBarrels(w);
         boolean guidedNoAim = w.hasAIHint(AIHints.DO_NOT_AIM) && (g == GuidanceClass.GUIDED || maxTurnRate(w, ms) >= 110f);
         boolean omniArc = w.hasAIHint(AIHints.DO_NOT_AIM) || w.getSlot().getArc() >= 359f;
         int salvo = Math.max(1, Math.min(36, burst * barrels * mirv));
@@ -151,19 +145,52 @@ final class ORA_missileSpecClassifier {
         return w.hasAIHint(AIHints.GUIDED_POOR) ? GuidanceClass.POORLY_GUIDED : GuidanceClass.GUIDED;
     }
 
-    static float computeCommitFlux(WeaponAPI w) {
-        if (w == null) return 0f;
-        float shotFlux = Math.max(0f, w.getFluxCostToFire());
-        if (shotFlux <= 0f) return 0f;
+    static int countLinkedBarrels(WeaponAPI w) {
+        if (w == null || w.getSpec() == null) return 1;
         WeaponSpecAPI spec = w.getSpec();
-        if (spec != null) {
-            int burst = Math.max(1, spec.getBurstSize());
-            if (burst > 1 && spec instanceof ProjectileWeaponSpecAPI
-                    && !((ProjectileWeaponSpecAPI) spec).isInterruptibleBurst()) {
-                shotFlux *= burst;
+        if (spec instanceof ProjectileWeaponSpecAPI) {
+            String bm = ((ProjectileWeaponSpecAPI) spec).getBarrelModeString();
+            if ("DUAL".equals(bm)) return 2;
+            if ("LINKED".equals(bm)) {
+                boolean hp = w.getSlot() != null && w.getSlot().isHardpoint();
+                List<Float> o = hp ? spec.getHardpointAngleOffsets() : spec.getTurretAngleOffsets();
+                if (o != null && !o.isEmpty()) return o.size();
             }
         }
-        return shotFlux;
+        return 1;
+    }
+
+    static float computeLiveKinematicCap(WeaponAPI w, float rawRange, float demTrig, float baseCap) {
+        if (w == null || baseCap >= Float.MAX_VALUE) return Float.MAX_VALUE;
+        MissileSpecAPI ms = getMissileSpec(w);
+        if (ms == null) return baseCap;
+        float msSpeed = effectiveMissileMaxSpeed(w, ms);
+        float msTime = ms.getMaxFlightTime();
+        if (msSpeed <= 0f || msTime <= 0f) return baseCap;
+        // Vanilla Missile.<init> scales maxFlightTime proportionally with weapon range modifiers (e.g., ITU)
+        float specRange = (w.getSpec() != null && w.getSpec().getMaxRange() > 0f) ? w.getSpec().getMaxRange() : rawRange;
+        float liveRange = w.getRange();
+        if (specRange > 0f && liveRange > 0f) {
+            msTime *= Math.max(0.5f, liveRange / specRange);
+        }
+        float msReach = msSpeed * msTime * 0.85f;
+        if (demTrig >= 0f) {
+            return Math.min(msReach + demTrig, 3750f);
+        }
+        if (w.getType() == WeaponType.ENERGY) {
+            float extraRadius = "ora_invocation".equals(w.getId()) ? 300f : 0f;
+            return msReach + extraRadius;
+        }
+        return baseCap;
+    }
+
+    static float computeCommitFlux(WeaponAPI w) {
+        if (w == null) return 0f;
+        // Vanilla Weapon.getFluxCostToFire() already includes burstSize when !isInterruptibleBurst(),
+        // but omits simultaneous linked/dual barrels (e.g., x5 on ora_calling, x2 on ora_incantation).
+        float shotFlux = Math.max(0f, w.getFluxCostToFire());
+        if (shotFlux <= 0f) return 0f;
+        return shotFlux * countLinkedBarrels(w);
     }
 
     static boolean isTargetInArc(WeaponAPI w, GuidanceClass g, boolean omniArc, ShipAPI t) {
@@ -230,8 +257,18 @@ final class ORA_missileSpecClassifier {
         float raw = Math.max(0f, ms.getHullSpec().getEngineSpec().getMaxSpeed());
         if (raw <= 0f) return 0f;
         ShipAPI o = (w != null) ? w.getShip() : null;
-        return (o != null && o.getMutableStats() != null && o.getMutableStats().getMissileMaxSpeedBonus() != null)
-                ? Math.max(0f, o.getMutableStats().getMissileMaxSpeedBonus().computeEffective(raw)) : raw;
+        MutableShipStatsAPI st = (o != null) ? o.getMutableStats() : null;
+        float eff = (st != null && st.getMissileMaxSpeedBonus() != null)
+                ? Math.max(0f, st.getMissileMaxSpeedBonus().computeEffective(raw)) : raw;
+        if (w != null && w.getType() == WeaponType.ENERGY && st != null) {
+            if (st.getEnergyProjectileSpeedMult() != null) {
+                eff *= st.getEnergyProjectileSpeedMult().getModifiedValue();
+            }
+            if (st.getProjectileSpeedMult() != null) {
+                eff *= st.getProjectileSpeedMult().getModifiedValue();
+            }
+        }
+        return eff;
     }
 
     static float maxTurnRate(WeaponAPI w, MissileSpecAPI ms) {

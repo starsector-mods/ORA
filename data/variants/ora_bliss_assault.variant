@@ -1,11 +1,11 @@
 {
     "displayName": "Assault",
-    "fluxCapacitors": 0,
+    "fluxCapacitors": 5,
     "fluxVents": 9,
     "goalVariant": true,
     "hullId": "ora_bliss",
     "hullMods": [
-        "missleracks",
+        "hardenedshieldemitter",
         "fluxdistributor"
     ],
     "permaMods": [],
@@ -17,11 +17,11 @@
             "mode": "LINKED",
             "weapons": {
                 "WS0002": "irpulse",
-                "WS0003": "ioncannon"
+                "WS0003": "irpulse"
             }
         },
         {
-            "autofire": true,
+            "autofire": false,
             "mode": "ALTERNATING",
             "weapons": {
                 "WS0007": "sabot",

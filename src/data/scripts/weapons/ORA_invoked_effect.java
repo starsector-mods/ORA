@@ -19,10 +19,14 @@ public class ORA_invoked_effect implements OnHitEffectPlugin {
     private static final float INVOKED_SLOW = 0.12f;
     private static final float MIN_HIT_SCALE = 0.55f;
     private static final float MIN_SPEED_FRAC = 0.25f;
+    private static final float SHIELD_MIN_SPEED_FRAC = 0.60f;
 
     @Override
     public void onHit(DamagingProjectileAPI projectile, CombatEntityAPI target, Vector2f point, boolean shieldHit, ApplyDamageResultAPI damageResult, CombatEngineAPI engine) {
         if (projectile == null || target == null || target.getVelocity() == null || point == null || engine == null) {
+            return;
+        }
+        if (target.getOwner() == projectile.getOwner()) {
             return;
         }
 
@@ -55,7 +59,8 @@ public class ORA_invoked_effect implements OnHitEffectPlugin {
         if (currSpeed > 0.01f) {
             float newSpeed = currSpeed * scaleFactor;
             if (target instanceof ShipAPI) {
-                float minSpeed = ((ShipAPI) target).getMaxSpeed() * MIN_SPEED_FRAC;
+                float minFrac = shieldHit ? SHIELD_MIN_SPEED_FRAC : MIN_SPEED_FRAC;
+                float minSpeed = ((ShipAPI) target).getMaxSpeed() * minFrac;
                 if (currSpeed <= minSpeed) {
                     scaleFactor = 1f;
                 } else if (newSpeed < minSpeed) {
