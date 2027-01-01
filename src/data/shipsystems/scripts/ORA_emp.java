@@ -7,9 +7,14 @@ import com.fs.starfarer.api.combat.DamageType;
 import com.fs.starfarer.api.combat.FogOfWarAPI;
 import com.fs.starfarer.api.combat.MissileAPI;
 import com.fs.starfarer.api.combat.MutableShipStatsAPI;
+import com.fs.starfarer.api.combat.ShieldAPI;
+import com.fs.starfarer.api.combat.ShieldAPI.ShieldType;
 import com.fs.starfarer.api.combat.ShipAPI;
 import com.fs.starfarer.api.combat.ShipSystemAPI;
 import com.fs.starfarer.api.combat.ShipSystemAPI.SystemState;
+import com.fs.starfarer.api.combat.WeaponAPI;
+import com.fs.starfarer.api.combat.WeaponAPI.WeaponSize;
+import com.fs.starfarer.api.combat.WeaponAPI.WeaponType;
 import com.fs.starfarer.api.impl.combat.BaseShipSystemScript;
 import data.scripts.ai.ORA_combatAIUtil;
 import java.awt.Color;
@@ -42,6 +47,10 @@ public class ORA_emp extends BaseShipSystemScript {
     public static final float CHAIN_DAMAGE = 100f;
     public static final float CHAIN_EMP = 325f;
 
+    public static final float COOKOFF_DMG_SMALL = 75f;
+    public static final float COOKOFF_DMG_MEDIUM = 125f;
+    public static final float COOKOFF_DMG_LARGE = 200f;
+
     public static final float EMERGENCY_MISSILE_RANGE = 350f;
     public static final float AI_MISSILE_DEFENSE_RANGE = 450f;
     public static final float HEAVY_MISSILE_DAMAGE = 400f;
@@ -50,9 +59,13 @@ public class ORA_emp extends BaseShipSystemScript {
     private static final float PRIMARY_THICKNESS = 28f;
     private static final float CHAIN_THICKNESS = 18f;
     private static final String IMPACT_SOUND = "system_emp_emitter_impact";
+    private static final String COOKOFF_SOUND = "explosion_missile";
 
     private static final Color FRINGE_COLOR = new Color(215, 130, 255, 220);
     private static final Color CORE_COLOR = new Color(255, 240, 255, 255);
+    private static final Color COOKOFF_FLASH_COLOR = new Color(255, 210, 120, 245);
+    private static final Color COOKOFF_BURST_COLOR = new Color(255, 115, 35, 185);
+    private static final Color COOKOFF_TEXT_COLOR = new Color(255, 175, 70, 255);
 
     private static final class ArcState {
         int pulsesFired = 0;
@@ -296,17 +309,132 @@ public class ORA_emp extends BaseShipSystemScript {
         return result;
     }
 
+    private static boolean isShieldProtectingFrom(ShipAPI target, Vector2f arcOrigin) {
+        if (target == null || arcOrigin == null) {
+            return false;
+        }
+        ShieldAPI shield = target.getShield();
+        if (shield == null || shield.getType() == ShieldType.NONE
+                || shield.getType() == ShieldType.PHASE || shield.isOff()) {
+            return false;
+        }
+        return shield.isWithinArc(arcOrigin);
+    }
+
+    private static boolean isCookoffCandidate(WeaponAPI w) {
+        if (w == null || w.getType() != WeaponType.MISSILE
+                || w.isDecorative() || w.isPermanentlyDisabled() || w.getLocation() == null) {
+            return false;
+        }
+        return w.usesAmmo() ? w.getAmmo() > 0 : !w.isDisabled();
+    }
+
+    public static boolean hasCookoffTarget(ShipAPI ship) {
+        if (ship == null || !ship.isAlive() || ship.isHulk() || ship.isFighter()) {
+            return false;
+        }
+        List<WeaponAPI> weapons = ship.getAllWeapons();
+        if (weapons == null) {
+            return false;
+        }
+        for (int i = 0, n = weapons.size(); i < n; i++) {
+            if (isCookoffCandidate(weapons.get(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static float getCookoffDamage(WeaponSize size) {
+        if (size == WeaponSize.LARGE) {
+            return COOKOFF_DMG_LARGE;
+        }
+        if (size == WeaponSize.MEDIUM) {
+            return COOKOFF_DMG_MEDIUM;
+        }
+        return COOKOFF_DMG_SMALL;
+    }
+
+    /**
+     * When an arc strikes exposed armor or hull (bypassing shields), cooks off the closest loaded
+     * missile mount: deals small internal HE damage, disables the rack briefly, and strips 1 round
+     * from finite-ammo launchers.
+     */
+    private static void tryMissileCookoff(CombatEngineAPI engine, ShipAPI source,
+            CombatEntityAPI targetEntity, Vector2f arcOrigin) {
+        if (engine == null || source == null || !(targetEntity instanceof ShipAPI) || arcOrigin == null) {
+            return;
+        }
+        ShipAPI target = (ShipAPI) targetEntity;
+        if (!target.isAlive() || target.isHulk() || target.isFighter() || target.isPhased()
+                || isShieldProtectingFrom(target, arcOrigin)) {
+            return;
+        }
+        List<WeaponAPI> weapons = target.getAllWeapons();
+        if (weapons == null || weapons.isEmpty()) {
+            return;
+        }
+
+        WeaponAPI closest = null;
+        float bestDistSq = Float.MAX_VALUE;
+        for (int i = 0, n = weapons.size(); i < n; i++) {
+            WeaponAPI w = weapons.get(i);
+            if (!isCookoffCandidate(w)) {
+                continue;
+            }
+            float dSq = MathUtils.getDistanceSquared(arcOrigin, w.getLocation());
+            if (dSq < bestDistSq) {
+                bestDistSq = dSq;
+                closest = w;
+            }
+        }
+        if (closest == null) {
+            return;
+        }
+
+        Vector2f mountLoc = new Vector2f(closest.getLocation());
+        float dmg = getCookoffDamage(closest.getSize());
+        if (closest.usesAmmo() && closest.getAmmo() > 0) {
+            closest.setAmmo(Math.max(0, closest.getAmmo() - 1));
+        }
+        closest.disable(false);
+
+        engine.applyDamage(
+                target,
+                mountLoc,
+                dmg,
+                DamageType.HIGH_EXPLOSIVE,
+                0f,
+                true,
+                false,
+                source,
+                false
+        );
+
+        Vector2f tVel = target.getVelocity() != null ? target.getVelocity() : new Vector2f();
+        engine.addHitParticle(mountLoc, tVel, 45f + dmg * 0.25f, 0.90f, 0.22f, COOKOFF_FLASH_COLOR);
+        engine.addSmoothParticle(mountLoc, tVel, 70f + dmg * 0.35f, 0.65f, 0.45f, COOKOFF_BURST_COLOR);
+        Global.getSoundPlayer().playSound(COOKOFF_SOUND, 1.15f, 0.45f, mountLoc, tVel);
+
+        int viewerSide = (engine.getPlayerShip() != null) ? engine.getPlayerShip().getOwner() : 0;
+        if (ORA_combatAIUtil.isVisibleToSide(engine, target, viewerSide)) {
+            engine.addFloatingText(mountLoc, "COOK-OFF -" + Math.round(dmg), 18f,
+                    COOKOFF_TEXT_COLOR, target, 0.5f, 0.8f);
+        }
+    }
+
     private static void firePulse(CombatEngineAPI engine, ShipAPI ship, float range, ShipAPI preferredTarget) {
         CombatEntityAPI primary = findPrimaryTarget(engine, ship, range, preferredTarget);
         if (primary == null || primary.getLocation() == null) {
             return;
         }
+        Vector2f shipLoc = new Vector2f(ship.getLocation());
         Vector2f primaryLoc = new Vector2f(primary.getLocation());
         List<CombatEntityAPI> chains = findChainTargets(engine, ship, primary, primaryLoc);
 
         engine.spawnEmpArc(
                 ship,
-                ship.getLocation(),
+                shipLoc,
                 ship,
                 primary,
                 DamageType.KINETIC,
@@ -318,6 +446,7 @@ public class ORA_emp extends BaseShipSystemScript {
                 FRINGE_COLOR,
                 CORE_COLOR
         );
+        tryMissileCookoff(engine, ship, primary, shipLoc);
 
         CombatEntityAPI chainAnchor = (primary instanceof MissileAPI || !engine.isEntityInPlay(primary))
                 ? null : primary;
@@ -338,6 +467,7 @@ public class ORA_emp extends BaseShipSystemScript {
                     FRINGE_COLOR,
                     CORE_COLOR
             );
+            tryMissileCookoff(engine, ship, secondary, primaryLoc);
         }
     }
 

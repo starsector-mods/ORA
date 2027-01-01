@@ -86,7 +86,10 @@ public class ORA_empAI implements ShipSystemAIScript {
                         || (s.getFluxTracker() != null && (s.getFluxTracker().isOverloadedOrVenting()
                                 || s.getFluxTracker().getFluxLevel() >= 0.45f))
                         || s.getShield() == null || s.getShield().isOff()
-                        || s.getHullLevel() <= 0.60f;
+                        || s.getHullLevel() <= 0.60f
+                        || (ORA_emp.hasCookoffTarget(s)
+                                && (s.getShield() == null || s.getShield().isOff()
+                                        || !s.getShield().isWithinArc(ship.getLocation())));
                 if (!highValue) return;
             }
         }
