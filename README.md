@@ -25,7 +25,7 @@ Optional integrations supported cleanly: **GraphicsLib**, **Nexerelin** (Corvus 
 - **Combat, Ships & Systems:**
   - 13 pilotable broadside ships + 4 fighter wings and 55 overhauled combat variants (+ 1 Frontier miner variant)
   - **Xeno-warfare Design:** unified broadside hullmod combining mirrored-loadout balance, `+1/+2/+3` beam OP / `-2` PD OP, `+50%` shield turn rate, and dynamic `+60°` broadside omni-shield expansion on dedicated broadsider hulls
-  - Reworked **Solid State Capacitors** (2-charge energy weapon overclock: `+100%` RoF, `-50%` energy flux cost, `+50%` projectile speed), **Arc Emitter** (3-charge chaining kinetic/EMP barrage), and **Coordinated Engagement** (tiered aura with faint tactical hull link tethers and live carrier link counter)
+  - Reworked **Solid State Capacitors** (2-charge energy weapon overclock: `+100%` RoF, `-50%` energy flux cost, `+50%` projectile speed on Revelation, Harmony, Mirth, Bliss), **Arc Emitter** (3-charge chaining kinetic/EMP barrage with **Missile Cook-Off** on exposed enemy armor/hull across Elevation, Grace, Sanctuary; flat `600` flux/use), and **Coordinated Engagement** (tiered aura with faint tactical hull link tethers and live carrier link counter)
   - Infinite-ammo ship-mounted ORA weapons (fighter weapons unchanged) and custom broadside combat AI coaching
 - **Bounties & Paintjobs:**
   - 3 tiered MagicBounties (*The Shuffle Station Scavengers*, *The Omale Penal Breakout*, *Ghosts of the Third Assembly*)
