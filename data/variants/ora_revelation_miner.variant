@@ -2,7 +2,7 @@
     "displayName": "Frontier",
     "fluxCapacitors": 6,
     "fluxVents": 15,
-    "goalVariant": true,
+    "goalVariant": false,
     "hullId": "ora_revelation",
     "hullMods": [
         "targetingunit",

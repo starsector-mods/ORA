@@ -271,7 +271,7 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
             int fighterCount = 0;
             for (int i = aura.trackedList.size() - 1; i >= 0; i--) {
                 ShipAPI s = aura.trackedList.get(i);
-                if (s == null || !s.isAlive() || s.isHulk()) {
+                if (s == null || !s.isAlive() || s.isHulk() || s.isRetreating() || !engine.isEntityInPlay(s)) {
                     if (s != null) {
                         removeEffect(engine, s, caster.getId());
                         aura.tracked.remove(s);
@@ -285,8 +285,7 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
                 }
                 if (s.isFighter() || s.isDrone()) {
                     fighterCount++;
-                } else if (!s.isStationModule() || s.getParentStation() == null
-                        || !aura.tracked.contains(s.getParentStation())) {
+                } else if (!isSecondaryModuleTracked(aura, s)) {
                     hullCount++;
                 }
                 if (jitterAlpha > 0.01f) {
@@ -321,16 +320,23 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
 
         int casterOwner = caster.getOwner();
         Vector2f casterLoc = caster.getLocation();
+        if (casterLoc == null) {
+            return;
+        }
         float casterRadius = caster.getCollisionRadius();
         List<ShipAPI> ships = engine.getShips();
         for (int i = 0, size = ships.size(); i < size; i++) {
             ShipAPI s = ships.get(i);
             if (s == null || s == caster || s.getOwner() != casterOwner
-                    || s.isHulk() || s.isShuttlePod() || !s.isAlive()) {
+                    || s.isHulk() || s.isShuttlePod() || !s.isAlive()
+                    || s.isRetreating() || !engine.isEntityInPlay(s)) {
                 continue;
             }
             float maxDist = effectArea + casterRadius + s.getCollisionRadius();
             Vector2f sLoc = s.getLocation();
+            if (sLoc == null) {
+                continue;
+            }
             float dx = sLoc.x - casterLoc.x;
             if (dx > maxDist || dx < -maxDist) continue;
             float dy = sLoc.y - casterLoc.y;
@@ -411,7 +417,28 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
         }
     }
 
-    private void removeEffect(CombatEngineAPI engine, ShipAPI s, String casterId) {
+    private static boolean isSecondaryModuleTracked(AuraState aura, ShipAPI ship) {
+        if (!ship.isStationModule() || ship.getParentStation() == null) {
+            return false;
+        }
+        ShipAPI parent = ship.getParentStation();
+        if (aura.tracked.contains(parent)) {
+            return true;
+        }
+        // When parent hull is out of range or dead, only keep the first tracked module of that station
+        for (int i = 0, n = aura.trackedList.size(); i < n; i++) {
+            ShipAPI other = aura.trackedList.get(i);
+            if (other == ship) {
+                return false;
+            }
+            if (other != null && other.isStationModule() && other.getParentStation() == parent) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void removeEffect(CombatEngineAPI engine, ShipAPI s, String casterId) {
         if (s == null || s.getMutableStats() == null) return;
         Map<String, AllyBuffState> allyStates = getAllyStatesMap(engine, false);
         String allyId = s.getId();
@@ -559,10 +586,58 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
         @Override
         public void advance(float amount) {
             CombatEngineAPI engine = Global.getCombatEngine();
-            if (engine == null || engine.isPaused()) {
+            if (engine == null) {
+                return;
+            }
+            pruneStaleAuras(engine);
+            if (engine.isPaused()) {
                 return;
             }
             pulseClock = (pulseClock + amount * 0.55f) % 1000f;
+        }
+
+        private void pruneStaleAuras(CombatEngineAPI engine) {
+            Map<String, AuraState> activeAuras = getActiveAurasMap(engine, false);
+            if (activeAuras == null || activeAuras.isEmpty()) {
+                return;
+            }
+            List<String> staleKeys = null;
+            for (Map.Entry<String, AuraState> entry : activeAuras.entrySet()) {
+                AuraState aura = entry.getValue();
+                ShipAPI caster = aura != null ? aura.caster : null;
+                boolean stale = aura == null || caster == null || !caster.isAlive()
+                        || caster.isHulk() || caster.isRetreating() || !engine.isEntityInPlay(caster)
+                        || caster.getSystem() == null || !caster.getSystem().isActive();
+                if (stale) {
+                    if (staleKeys == null) {
+                        staleKeys = new ArrayList<>();
+                    }
+                    staleKeys.add(entry.getKey());
+                }
+            }
+            if (staleKeys == null) {
+                return;
+            }
+            for (int i = 0, n = staleKeys.size(); i < n; i++) {
+                String key = staleKeys.get(i);
+                AuraState aura = activeAuras.remove(key);
+                if (aura != null) {
+                    String casterId = (aura.caster != null) ? aura.caster.getId() : null;
+                    if (casterId != null) {
+                        for (int j = 0, m = aura.trackedList.size(); j < m; j++) {
+                            removeEffect(engine, aura.trackedList.get(j), casterId);
+                        }
+                    }
+                    aura.tracked.clear();
+                    aura.trackedList.clear();
+                    aura.inRange.clear();
+                    aura.inRangeList.clear();
+                    aura.visualLevel = 0f;
+                    aura.linkedHullCount = 0;
+                    aura.linkedFighterCount = 0;
+                }
+                engine.getCustomData().remove(key);
+            }
         }
 
         @Override
@@ -583,9 +658,10 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
             float vy0 = viewport.getLLY() - 40f;
             float vx1 = viewport.getLLX() + viewport.getVisibleWidth() + 40f;
             float vy1 = viewport.getLLY() + viewport.getVisibleHeight() + 40f;
+            int viewerSide = (engine.getPlayerShip() != null) ? engine.getPlayerShip().getOwner() : 0;
 
             GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT
-                    | GL11.GL_LINE_BIT | GL11.GL_CURRENT_BIT);
+                    | GL11.GL_LINE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_HINT_BIT);
             GL11.glPushMatrix();
             try {
                 GL11.glDisable(GL11.GL_TEXTURE_2D);
@@ -597,17 +673,23 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
 
                 // Pass 1: Soft feathered world-space glow & inner core ribbons (zero hard edges)
                 GL11.glBegin(GL11.GL_QUADS);
-                for (AuraState aura : activeAuras.values()) {
-                    renderAuraTethers(engine, aura, vx0, vy0, vx1, vy1, true);
+                try {
+                    for (AuraState aura : activeAuras.values()) {
+                        renderAuraTethers(engine, aura, viewerSide, vx0, vy0, vx1, vy1, true);
+                    }
+                } finally {
+                    GL11.glEnd();
                 }
-                GL11.glEnd();
 
                 // Pass 2: Faint 1px sub-pixel hairline so tethers stay readable at max tactical zoom-out
                 GL11.glBegin(GL11.GL_LINES);
-                for (AuraState aura : activeAuras.values()) {
-                    renderAuraTethers(engine, aura, vx0, vy0, vx1, vy1, false);
+                try {
+                    for (AuraState aura : activeAuras.values()) {
+                        renderAuraTethers(engine, aura, viewerSide, vx0, vy0, vx1, vy1, false);
+                    }
+                } finally {
+                    GL11.glEnd();
                 }
-                GL11.glEnd();
             } finally {
                 GL11.glColor4f(1f, 1f, 1f, 1f);
                 GL11.glPopMatrix();
@@ -615,16 +697,17 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
             }
         }
 
-        private void renderAuraTethers(CombatEngineAPI engine, AuraState aura,
+        private void renderAuraTethers(CombatEngineAPI engine, AuraState aura, int viewerSide,
                 float vx0, float vy0, float vx1, float vy1, boolean quadPass) {
             if (aura == null || aura.visualLevel <= 0.005f) {
                 return;
             }
             ShipAPI caster = aura.caster;
-            if (caster == null || !caster.isAlive() || caster.isHulk() || caster.isRetreating()) {
+            if (caster == null || !caster.isAlive() || caster.isHulk()
+                    || caster.isRetreating() || !engine.isEntityInPlay(caster)) {
                 return;
             }
-            if (!ORA_combatAIUtil.isVisibleToSide(engine, caster, 0)) {
+            if (!ORA_combatAIUtil.isVisibleToSide(engine, caster, viewerSide)) {
                 return;
             }
 
@@ -637,14 +720,14 @@ public class ORA_coordinationStats extends BaseShipSystemScript {
             for (int i = 0, size = aura.trackedList.size(); i < size; i++) {
                 ShipAPI ally = aura.trackedList.get(i);
                 if (ally == null || ally == caster || !ally.isAlive() || ally.isHulk()
+                        || ally.isRetreating() || !engine.isEntityInPlay(ally)
                         || ally.isFighter() || ally.isDrone() || ally.isShuttlePod() || ally.isPhased()) {
                     continue;
                 }
-                if (ally.isStationModule() && ally.getParentStation() != null
-                        && aura.tracked.contains(ally.getParentStation())) {
+                if (isSecondaryModuleTracked(aura, ally)) {
                     continue;
                 }
-                if (!ORA_combatAIUtil.isVisibleToSide(engine, ally, 0)) {
+                if (!ORA_combatAIUtil.isVisibleToSide(engine, ally, viewerSide)) {
                     continue;
                 }
 

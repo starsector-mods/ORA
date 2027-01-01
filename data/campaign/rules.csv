@@ -489,24 +489,29 @@ oraKestrelVancePitch,DialogOptionSelected,$option == oraKestrelVanceAsk,,"Kestre
 
 ""The harmonic logs you recovered led straight to him,"" she says grimly. ""Cassian Vance—self-styled High Knight of the True Regency of Toban—commands the Vigil of Diana Maal and a heavy cruiser escort. Bring capital-class tonnage if you take this contract. Shall I authorize the intercept tracking beacon?""","10:oraVanceAcceptKestrel:""Authorize the priority bounty on Cassian Vance (capital-class threat).""
 20:oraVanceDecline:""Not yet—I need a heavier fleet.""",
-oraVanceAcceptKestrelDo,DialogOptionSelected,$option == oraVanceAcceptKestrel,"ORA_CampaignCMD launchAssemblyBounty
-FireAll PopulateOptions","Kestrel signs the warrant immediately and beams live hyperspace intercept vectors to your tactical console. ""Break the Vigil of Diana Maal and the Council pays in full.""",,
+oraVanceAcceptKestrelDo,DialogOptionSelected,"$option == oraVanceAcceptKestrel
+ORA_CampaignCMD launchAssemblyBounty score:10",FireAll PopulateOptions,"Kestrel signs the warrant immediately and beams live hyperspace intercept vectors to your tactical console. ""Break the Vigil of Diana Maal and the Council pays in full.""",,
+oraVanceAcceptKestrelFail,DialogOptionSelected,$option == oraVanceAcceptKestrel,FireAll PopulateOptions,"Kestrel frowns at a routing error on her console. ""The priority warrant channel failed to sync—try checking an Alliance bounty board shortly.""",,
 oraValeVanceOpt,PopulateOptions,"$id == ora_steward_soren
-ORA_CampaignCMD canLaunchAssemblyBounty",,,"18:oraValeVanceAsk:""Share the coordinates of Cassian Vance's rogue Third Assembly taskforce.""",
+ORA_CampaignCMD canLaunchAssemblyBounty
+ORA_CampaignCMD isOraNotHostile",,,"18:oraValeVanceAsk:""Share the coordinates of Cassian Vance's rogue Third Assembly taskforce.""",
 oraValeVancePitch,DialogOptionSelected,$option == oraValeVanceAsk,,"Vale lowers his voice and slides a sealed star-chart across the archival feed.
 
 ""With the relay broken, High Knight Cassian Vance has dropped all pretense of stealth. His Enlightenment—the Vigil of Diana Maal—sails with a full fanatic taskforce. Do not approach lightly; bring warships built to crack a capital line. Shall I upload the Council's bounty warrant directly?""","10:oraVanceAcceptVale:""Upload the tracking warrant on Cassian Vance (capital-class threat).""
 20:oraVanceDecline:""I'll return when my fleet is ready.""",
-oraVanceAcceptValeDo,DialogOptionSelected,$option == oraVanceAcceptVale,"ORA_CampaignCMD launchAssemblyBounty
-FireAll PopulateOptions","Vale transmits the tracking beacon alongside a quiet prayer for your crew. ""Bring an end to his crusade before more blood is spilled in Master Maal's name.""",,
+oraVanceAcceptValeDo,DialogOptionSelected,"$option == oraVanceAcceptVale
+ORA_CampaignCMD launchAssemblyBounty score:10",FireAll PopulateOptions,"Vale transmits the tracking beacon alongside a quiet prayer for your crew. ""Bring an end to his crusade before more blood is spilled in Master Maal's name.""",,
+oraVanceAcceptValeFail,DialogOptionSelected,$option == oraVanceAcceptVale,FireAll PopulateOptions,"Vale checks his archival relay with quiet regret. ""The warrant uplink failed to register—check back once the Council beacons resync.""",,
 oraMarlowVanceOpt,PopulateOptions,"$id == ora_marlow_twins
-ORA_CampaignCMD canLaunchAssemblyBounty",,,"18:oraMarlowVanceAsk:""Any word on the rogue Assembly battleship stirring up the Rim?""",
+ORA_CampaignCMD canLaunchAssemblyBounty
+ORA_CampaignCMD isOraNotHostile",,,"18:oraMarlowVanceAsk:""Any word on the rogue Assembly battleship stirring up the Rim?""",
 oraMarlowVancePitch,DialogOptionSelected,$option == oraMarlowVanceAsk,,"Sera taps a red triangle pulsing near the outer rim on her shipping board.
 
 ""Cassian Vance—the fanatic running the Vigil of Diana Maal. He's bad for business, bad for grain lanes, and sitting on a massive Alliance priority payout. Bring real capital firepower if you want that check. Want me to pull the official warrant straight onto your console?""","10:oraVanceAcceptMarlow:""Put the Cassian Vance warrant on my console (capital-class threat).""
 20:oraVanceDecline:""Maybe later.""",
-oraVanceAcceptMarlowDo,DialogOptionSelected,$option == oraVanceAcceptMarlow,"ORA_CampaignCMD launchAssemblyBounty
-FireAll PopulateOptions","Sera flicks the warrant through an untraceable Joy relay. ""Go collect that Alliance check, Captain—and watch his cruiser screen.""",,
+oraVanceAcceptMarlowDo,DialogOptionSelected,"$option == oraVanceAcceptMarlow
+ORA_CampaignCMD launchAssemblyBounty score:10",FireAll PopulateOptions,"Sera flicks the warrant through an untraceable Joy relay. ""Go collect that Alliance check, Captain—and watch his cruiser screen.""",,
+oraVanceAcceptMarlowFail,DialogOptionSelected,$option == oraVanceAcceptMarlow,FireAll PopulateOptions,"Sera curses lightly at a dead feed. ""No lock on the Alliance warrant server—try a portside bounty board once it clears.""",,
 oraVanceDeclineDo,DialogOptionSelected,$option == oraVanceDecline,FireAll PopulateOptions,"""Wise caution. The warrant stays ready whenever your fleet is.""",,
 ,,,,,,
 oraKestrelVanceDebriefOpt,PopulateOptions,"$id == ora_director_kestrel

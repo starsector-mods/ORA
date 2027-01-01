@@ -35,7 +35,7 @@ SHIP SYSTEMS, WEAPONS & VARIANTS:
     * Incantation Horn: 4.0s firing cycle with Energy-damage-scaled 375 HE splash detonation
     * Eschewal Projector: 400 flux per shot (0.80 flux/damage) with higher shield-hit slow floor
     * Invocation Launcher: sub-lance range increased to 550 with per-frame terminal split and continuous infinite-ammo firing
-  - Sharpened ship roles and overhauled all 56 stock combat variants:
+  - Sharpened ship roles and overhauled all 55 stock combat variants (+ 1 Frontier miner variant):
     * Reinforced Bliss (2100 hull, 260 armor, 4500 flux, 240 dissipation, 0.55/105-deg shield), Revelation (14000 flux, 0.6 shield), and Discernment (16000 flux, 305 OP)
     * Built Alliance Broadside Optics into Grace (12 DP) and Elevation (15 DP), adjusted Harmony to 11 DP, merged Alliance Broadsider Shield directly into Xeno-warfare Design, added faint tactical link tethers to Coordinated Engagement, and fixed Wisdom's built-in weapon slots
     * Filled all 21 previously empty weapon mounts across Mirth, Elevation, and Discernment variants, removed obsolete/conflicting hullmods (Recovery Shuttles, ECCM range penalties, Defensive Targeting Array on bomber carriers, dead Magazines/Expanded Missile Racks), added flux capacitors and Alliance Broadside Optics across stock builds, and separated mixed weapon groups

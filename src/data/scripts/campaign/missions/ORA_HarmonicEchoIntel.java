@@ -270,7 +270,7 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
             failQuest();
         } else if (STAGE_RELAY.equals(stage)) {
             if (courierFleet == null || !courierFleet.isAlive() || courierFleet.isDespawning()) {
-                advanceToThreeBodiesFromCourier(true, null);
+                advanceToThreeBodiesFromCourier(false, null);
             }
         } else if (STAGE_THREE_BODIES.equals(stage) && getStage2Market() == null) {
             failQuest();
@@ -371,7 +371,9 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
         syncMemoryFlags();
         syncTargetTokens();
         spawnRelayCourierFleet();
-        sendUpdateIfPlayerHasIntel(STAGE_RELAY, text);
+        if (STAGE_RELAY.equals(stage)) {
+            sendUpdateIfPlayerHasIntel(STAGE_RELAY, text);
+        }
     }
 
     public void advanceToThreeBodies(TextPanelAPI text) {
@@ -643,8 +645,12 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
         if (fleet == null || !fleet.isAlive()) {
             return;
         }
-        fleet.getMemoryWithoutUpdate().unset(MemFlags.MEMORY_KEY_MAKE_HOSTILE);
-        fleet.getMemoryWithoutUpdate().unset(MemFlags.MEMORY_KEY_MAKE_AGGRESSIVE);
+        MemoryAPI fmem = fleet.getMemoryWithoutUpdate();
+        fmem.unset(AMBUSH_FLEET_FLAG);
+        fmem.unset(MemFlags.MEMORY_KEY_MAKE_HOSTILE);
+        fmem.unset(MemFlags.MEMORY_KEY_MAKE_AGGRESSIVE);
+        fmem.unset(MemFlags.MEMORY_KEY_EVERYONE_JOINS_BATTLE_AGAINST);
+        fmem.set(MemFlags.MEMORY_KEY_MAKE_NON_HOSTILE, true);
         if (fleet.getAI() instanceof ModularFleetAIAPI) {
             ModularFleetAIAPI mAI = (ModularFleetAIAPI) fleet.getAI();
             if (mAI.getTacticalModule() != null) {

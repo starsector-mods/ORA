@@ -96,34 +96,34 @@ public class ORA_CommissionedCrew extends BaseHullMod {
             if (variant == null) {
                 continue;
             }
-            boolean changed = false;
-            if (variant.getPermaMods().contains("ora_shield")
-                    || variant.getNonBuiltInHullmods().contains("ora_shield")) {
+            boolean hasLegacyShield = variant.getPermaMods().contains("ora_shield")
+                    || variant.getNonBuiltInHullmods().contains("ora_shield");
+            boolean hasMod = variant.hasHullMod(HULLMOD_ID);
+            boolean needAdd = commissioned && !hasMod;
+            boolean needRemove = !commissioned
+                    && (variant.getPermaMods().contains(HULLMOD_ID)
+                        || variant.getNonBuiltInHullmods().contains(HULLMOD_ID));
+            if (!hasLegacyShield && !needAdd && !needRemove) {
+                continue;
+            }
+            if (variant.isStockVariant() || variant.getSource() != VariantSource.REFIT) {
+                variant = variant.clone();
+                variant.setOriginalVariant(null);
+                variant.setHullVariantId(Misc.genUID());
+                variant.setSource(VariantSource.REFIT);
+                member.setVariant(variant, false, false);
+            }
+            if (hasLegacyShield) {
                 variant.removePermaMod("ora_shield");
                 variant.removeMod("ora_shield");
-                changed = true;
             }
-            boolean hasMod = variant.hasHullMod(HULLMOD_ID);
-            if (commissioned && !hasMod) {
-                if (variant.isStockVariant() || variant.getSource() != VariantSource.REFIT) {
-                    variant = variant.clone();
-                    variant.setOriginalVariant(null);
-                    variant.setHullVariantId(Misc.genUID());
-                    variant.setSource(VariantSource.REFIT);
-                    member.setVariant(variant, false, false);
-                }
+            if (needAdd) {
                 variant.addPermaMod(HULLMOD_ID, false);
-                changed = true;
-            } else if (!commissioned
-                    && (variant.getPermaMods().contains(HULLMOD_ID)
-                        || variant.getNonBuiltInHullmods().contains(HULLMOD_ID))) {
+            } else if (needRemove) {
                 variant.removePermaMod(HULLMOD_ID);
                 variant.removeMod(HULLMOD_ID);
-                changed = true;
             }
-            if (changed) {
-                member.updateStats();
-            }
+            member.updateStats();
         }
     }
 }

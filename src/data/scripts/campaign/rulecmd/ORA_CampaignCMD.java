@@ -203,7 +203,15 @@ public class ORA_CampaignCMD extends BaseCommandPlugin {
                     return false;
                 }
                 MagicBountyCoordinator coord = MagicBountyCoordinator.getInstance();
-                if (coord == null || coord.getActiveBounty(ORA_HarmonicEchoIntel.ASSEMBLY_BOUNTY_ID) != null) {
+                if (coord == null) {
+                    return false;
+                }
+                if (coord.getCompletedBounties() != null
+                        && coord.getCompletedBounties().contains(ORA_HarmonicEchoIntel.ASSEMBLY_BOUNTY_ID)) {
+                    return false;
+                }
+                ActiveBounty existing = coord.getActiveBounty(ORA_HarmonicEchoIntel.ASSEMBLY_BOUNTY_ID);
+                if (existing != null && existing.getStage() != ActiveBounty.Stage.NotAccepted) {
                     return false;
                 }
                 return MagicBountyLoader.getBountyData(ORA_HarmonicEchoIntel.ASSEMBLY_BOUNTY_ID) != null;
@@ -214,16 +222,27 @@ public class ORA_CampaignCMD extends BaseCommandPlugin {
                     return false;
                 }
                 MagicBountyCoordinator coord = MagicBountyCoordinator.getInstance();
-                if (coord == null || coord.getActiveBounty(ORA_HarmonicEchoIntel.ASSEMBLY_BOUNTY_ID) != null) {
+                if (coord == null) {
+                    return false;
+                }
+                if (coord.getCompletedBounties() != null
+                        && coord.getCompletedBounties().contains(ORA_HarmonicEchoIntel.ASSEMBLY_BOUNTY_ID)) {
                     return false;
                 }
                 MagicBountySpec spec = MagicBountyLoader.getBountyData(ORA_HarmonicEchoIntel.ASSEMBLY_BOUNTY_ID);
                 if (spec == null) {
                     return false;
                 }
-                ActiveBounty active = coord.createActiveBounty(ORA_HarmonicEchoIntel.ASSEMBLY_BOUNTY_ID, spec);
-                if (active == null) {
-                    return false;
+                ActiveBounty active = coord.getActiveBounty(ORA_HarmonicEchoIntel.ASSEMBLY_BOUNTY_ID);
+                if (active != null) {
+                    if (active.getStage() != ActiveBounty.Stage.NotAccepted) {
+                        return false;
+                    }
+                } else {
+                    active = coord.createActiveBounty(ORA_HarmonicEchoIntel.ASSEMBLY_BOUNTY_ID, spec);
+                    if (active == null) {
+                        return false;
+                    }
                 }
                 active.acceptBounty(
                         sector.getPlayerFleet(),

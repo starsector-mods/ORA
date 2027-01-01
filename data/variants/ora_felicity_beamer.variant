@@ -6,7 +6,7 @@
     "hullId": "ora_felicity",
     "hullMods": [
         "expanded_deck_crew",
-        "defensive_targeting_array",
+        "turretgyros",
         "stabilizedshieldemitter"
     ],
     "permaMods": [],
