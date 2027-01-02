@@ -238,11 +238,12 @@ public class ORA_invocationAI implements MissileAIPlugin, GuidedMissileAI {
     }
 
     private void updateLead() {
+        Vector2f tVel = target.getVelocity() != null ? target.getVelocity() : new Vector2f();
         lead = AIUtils.getBestInterceptPoint(
                 missile.getLocation(),
                 MAX_SPEED,
                 target.getLocation(),
-                target.getVelocity()
+                tVel
         );
         if (lead == null) lead = target.getLocation();
     }

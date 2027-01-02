@@ -403,7 +403,9 @@ final class ORA_broadsideTactics {
     private void applyClosingCoach(Blackboard b) {
         b.closingCoachActive = false;
         ShipSystemAPI sys = ship.getSystem();
-        boolean fortressOn = sys != null && "fortressshield".equals(sys.getId()) && sys.isOn();
+        boolean fortressOn = sys != null
+                && ("fortressshield".equals(sys.getId()) || "ora_bulwark".equals(sys.getId()))
+                && sys.isOn();
         if (b.isCarrier || b.hasTransit || b.hasDest || b.suppressClosingForAssignment
                 || b.captainAgg < -0.2f || fortressOn
                 || b.primaryTarget == null || b.effectiveBroadsideRange <= 0f || b.desiredEngageRange <= 0f

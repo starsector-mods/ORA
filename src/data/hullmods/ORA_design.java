@@ -230,8 +230,21 @@ public class ORA_design extends BaseHullMod {
         if (ship.getShield() == null || ship.getShield().getType() == ShieldType.FRONT || ship.getHullSpec() == null) {
             return;
         }
-
         ShieldSpecAPI shieldSpec = ship.getHullSpec().getShieldSpec();
+        float centerX = shieldSpec != null ? shieldSpec.getCenterX() : 0f;
+        float centerY = shieldSpec != null ? shieldSpec.getCenterY() : 0f;
+        float baseRadius = (shieldSpec != null && shieldSpec.getRadius() > 0f)
+                ? shieldSpec.getRadius() : ship.getCollisionRadius();
+
+        if (ship.getSystem() != null && ship.getSystem().isActive()
+                && ("ora_bulwark".equals(ship.getSystem().getId())
+                    || "fortressshield".equals(ship.getSystem().getId()))) {
+            // Reset center/radius before returning so a 360-degree system shield is not left deformed
+            ship.getShield().setCenter(centerX, centerY);
+            ship.getShield().setRadius(baseRadius);
+            return;
+        }
+
         float specArc = shieldSpec != null ? shieldSpec.getArc() : 0f;
         float baseArc;
         if (specArc > 0f) {
@@ -245,10 +258,6 @@ public class ORA_design extends BaseHullMod {
                 ship.setCustomData(BASE_ARC_KEY, baseArc);
             }
         }
-        float centerX = shieldSpec != null ? shieldSpec.getCenterX() : 0f;
-        float centerY = shieldSpec != null ? shieldSpec.getCenterY() : 0f;
-        float baseRadius = (shieldSpec != null && shieldSpec.getRadius() > 0f)
-                ? shieldSpec.getRadius() : ship.getCollisionRadius();
 
         // Reset deformed shield geometry cleanly when shield is off so it opens at true base shape
         if (ship.getShield().isOff()) {

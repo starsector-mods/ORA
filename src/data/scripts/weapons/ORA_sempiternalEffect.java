@@ -18,6 +18,7 @@ public class ORA_sempiternalEffect implements EveryFrameWeaponEffectPlugin {
     private static final float FLUX_DECAY_RATE = 0.5f;
     private static final float MAX_EXTRA_FLUX_MULT = 1f;
     private boolean IN = true, OUT = false;
+    private float prevChargeLevel = 0f;
     private float flux = 0f;
     private final IntervalUtil time = new IntervalUtil(0.0333f, 0.1f);
 
@@ -32,17 +33,23 @@ public class ORA_sempiternalEffect implements EveryFrameWeaponEffectPlugin {
             flux = 0f;
             IN = true;
             OUT = false;
+            prevChargeLevel = 0f;
             return;
         }
 
+        float chargeLevel = weapon.getChargeLevel();
+        boolean rising = chargeLevel > prevChargeLevel + 0.0001f;
+        boolean falling = chargeLevel < prevChargeLevel - 0.0001f;
+        prevChargeLevel = chargeLevel;
+
         // Smoothly decay accumulated extra flux when not at full charge (prevents tap-fire reset exploit)
-        if (weapon.getChargeLevel() < 1f && flux > 0f) {
+        if (chargeLevel < 1f && flux > 0f) {
             flux = Math.max(0f, flux - amount * FLUX_DECAY_RATE);
         }
 
         // Only check firing weapons
-        if (weapon.getChargeLevel() > 0f) {
-            if (IN) {
+        if (chargeLevel > 0f) {
+            if (IN && rising) {
                 // chargeup sound
                 IN = false;
                 Global.getSoundPlayer().playSound("ora_sempiternal_in", 1, 1, weapon.getLocation(), ship.getVelocity());
@@ -57,15 +64,18 @@ public class ORA_sempiternalEffect implements EveryFrameWeaponEffectPlugin {
                             new Color(255, 175, 255, 255)
                     );
                 }
-            } else if (weapon.getChargeLevel() == 1f) {
+            } else if (chargeLevel == 1f) {
                 // fire loop
                 OUT = true;
+                IN = false;
                 Global.getSoundPlayer().playLoop("ora_sempiternal_loop", weapon, 1, 1, weapon.getLocation(), ship.getVelocity());
-            } else if (OUT) {
-                // chargedown sound
-                OUT = false;
+            } else if (falling) {
+                // Re-arm IN on any falling edge so re-triggering after an aborted chargeup replays spool sound
+                if (OUT) {
+                    OUT = false;
+                    Global.getSoundPlayer().playSound("ora_sempiternal_out", 1, 1, weapon.getLocation(), ship.getVelocity());
+                }
                 IN = true;
-                Global.getSoundPlayer().playSound("ora_sempiternal_out", 1, 1, weapon.getLocation(), ship.getVelocity());
             }
 
             // random delay
@@ -158,6 +168,7 @@ public class ORA_sempiternalEffect implements EveryFrameWeaponEffectPlugin {
             // weapon isn't firing
             IN = true;
             OUT = false;
+            prevChargeLevel = 0f;
         }
     }
 }

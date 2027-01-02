@@ -46,7 +46,7 @@ CMSNTextHasOther_ora,CMSNTextHasOther,$faction.id == ORA,,"""Sadly your allegian
 CMSNTextUnsuited_ora,CMSNTextUnsuited,$faction.id == ORA,,"""$TheFaction only accepts the help of able and trustworthy candidates, if on the other hand you want to apply to our refugee program I can redirect your call toward the proper service.""",,
 CMSNTextSuitedPart1_ora,CMSNTextSuitedPart1,$faction.id == ORA,,"""Indeed individuals such as you can greatly contribute to the Reconstruction efforts. $theFaction would gladly welcome you among their ranks.\n\nWhile our main mission is peaceful, please note that it also encompasses eradicating the scourge of piracy from the entire Sector and as such your help may be requested for that purpose. \n\nOf course no one is ever forced to forever be bound to the Reconstruction effort, but we would like you to consider the consequences of abandoning your duties later on.""",,
 CMSNTextSuitedPart2_ora,CMSNTextSuitedPart2,$faction.id == ORA,,"""All the paperwork is automated and will only take a moment, we only need your verbal approval to validate the process.""",,
-CMSNTextWelcomePart1_ora,CMSNTextWelcomePart1,$faction.id == ORA,,"""Great! Allow me to officially welcome you as an honorary member of $theFaction. Your file will be processed momentarily, your communication officer will receive our operational briefing, and our orbital dockyards have cleared your fleet for Alliance Conservation Methods logistics support and the gilded Imperial parade livery.""",,
+CMSNTextWelcomePart1_ora,CMSNTextWelcomePart1,$faction.id == ORA,,"""Great! Allow me to officially welcome you as an honorary member of $theFaction. Your file will be processed momentarily, your communication officer will receive our operational briefing, and our orbital dockyards have cleared your fleet to carry the gilded Imperial parade livery.""",,
 CMSNTextWelcomePart2_ora,CMSNTextWelcomePart2,$faction.id == ORA,,"""Anything else I can do for you?""",,
 CMSNTextChangeMind_ora,CMSNTextChangeMind,$faction.id == ORA,,"""I understand. Hopefully as you get further exposed to the harsh conditions of the Sector you will see the benefits of $theFaction Reconstruction efforts and change your mind.\n\nAnything else I can do for you?""",,
 CMSNResignAskToConfirm_ora,CMSNResignAskToConfirm,$faction.id == ORA,,"""Is this decision final? $TheFaction and the Sector as a whole need all the help they can get.""",,
@@ -145,7 +145,7 @@ FireAll PopulateOptions","After a brief verification tone, the seal of the Recon
 ""Captain. I am Elaine Kestrel, Director of Reconstruction. If you are bringing honest tonnage, reliable intelligence, or sensible diplomacy to the Rim, you have my attention.""",,
 oraKestrelLoreOpt,PopulateOptions,"$id == ora_director_kestrel
 !$ora_kestrel_askedLore",,,"40:oraKestrelLoreAsk:""What does the Reconstruction Directorate actually oversee?""",
-oraKestrelLoreResp,DialogOptionSelected,$option == oraKestrelLoreAsk,"$ora_kestrel_askedLore = true 0
+oraKestrelLoreResp,DialogOptionSelected,$option == oraKestrelLoreAsk,"$ora_kestrel_askedLore = true
 FireAll PopulateOptions","""Evacuation schedules, nanoforge allocations, freighter escorts, and keeping three dozen fragile outer-rim habitats from slipping back into piracy or starvation,"" Kestrel says evenly. ""People in the Core laugh at our gilded hulls and talk of utopia. Down on the ground, Reconstruction is mostly water recyclers, convoy manifests, and hard choices nobody else wants to sign.""",,
 ,,,,,,
 oraValeGreeting,PickGreeting,"$id == ora_steward_soren
@@ -156,7 +156,7 @@ FireAll PopulateOptions","A quiet chimes tone precedes the video feed. Soren Val
 ""Peace to your vessel, Captain. I am Steward Soren Vale, Archivist for the Third Assembly. Few outsiders ask after the history behind our halls—what brings you to my channel?""",,
 oraValeLoreOpt,PopulateOptions,"$id == ora_steward_soren
 !$ora_vale_askedLore",,,"40:oraValeLoreAsk:""Tell me about the Third Assembly and the Spore-ship.""",
-oraValeLoreResp,DialogOptionSelected,$option == oraValeLoreAsk,"$ora_vale_askedLore = true 0
+oraValeLoreResp,DialogOptionSelected,$option == oraValeLoreAsk,"$ora_vale_askedLore = true
 FireAll PopulateOptions","""Before the Collapse, the Third Assembly of Toban commissioned the Spore-ship to carry humanity's memory intact through the dark,"" Vale replies softly. ""The Council turned its autofactories into the spine of an alliance, and perhaps that was necessary. My duty is to ensure we never forget why Master Diana Maal built those sanctuaries in the first place—and to watch for those who would twist her legacy.""",,
 ,,,,,,
 oraMarlowGreeting,PickGreeting,"$id == ora_marlow_twins
@@ -167,7 +167,7 @@ FireAll PopulateOptions","The comm-link skips the usual port-authority queue and
 ""Captain $playerLastName. Dax and I make it our business to know every capable hull passing through Joy. Stick to the house rules on Famine Orbital and there's plenty of profit to split. What's on your mind?""",,
 oraMarlowLoreOpt,PopulateOptions,"$id == ora_marlow_twins
 !$ora_marlow_askedLore",,,"40:oraMarlowLoreAsk:""How did the Casaba Syndicate keep Joy out of the Alliance's pocket?""",
-oraMarlowLoreResp,DialogOptionSelected,$option == oraMarlowLoreAsk,"$ora_marlow_askedLore = true 0
+oraMarlowLoreResp,DialogOptionSelected,$option == oraMarlowLoreAsk,"$ora_marlow_askedLore = true
 FireAll PopulateOptions","Sera chuckles softly. ""By giving the Alliance something cleaner than a war and quieter than a pirate den. We swept the worst scav-gangs off Satiate, opened a disciplined gray market on Famine, and kept the lanes moving. The Council doesn't love us—especially Kestrel—but even saints need a back door when official manifests get too polite.""",,
 ,,,,,,
 # ORA Colony Crisis - Peaceful Reconstruction Accord Negotiation with Kestrel,,,,,,
@@ -191,7 +191,11 @@ oraKestrelAccordAskQuiet,DialogOptionSelected,$option == oraKestrelAccordAsk,Fir
 
 ""Sign the Outer Rim Reconstruction Accord now, and your colonies will be permanently chartered as recognized Reconstruction partners, exempt from Directorate enforcement expeditions.""",,
 oraKestrelAccordChoiceFree,oraKestrelAccordChoices,ORA_CampaignCMD canSignAccordFree,,,"10:oraKestrelAccordSignFree:""Sign the Outer Rim Reconstruction Accord on the strength of our standing.""",
-oraKestrelAccordChoicePaid,oraKestrelAccordChoices,!ORA_CampaignCMD canSignAccordFree,,,"10:oraKestrelAccordSignPaid:""Sign the Reconstruction Accord and pledge 250,000 credits to Alliance refugee relief.""",
+oraKestrelAccordChoicePaid,oraKestrelAccordChoices,"!ORA_CampaignCMD canSignAccordFree
+ORA_CampaignCMD hasCredits 250000 score:10",,,"10:oraKestrelAccordSignPaid:""Sign the Reconstruction Accord and pledge 250,000 credits to Alliance refugee relief.""",
+oraKestrelAccordChoicePaidDisabled,oraKestrelAccordChoices,"!ORA_CampaignCMD canSignAccordFree
+!ORA_CampaignCMD hasCredits 250000","SetEnabled oraKestrelAccordSignPaid false
+SetTooltip oraKestrelAccordSignPaid ""Requires 250,000 credits.""",,"10:oraKestrelAccordSignPaid:""Sign the Reconstruction Accord and pledge 250,000 credits to Alliance refugee relief.""",
 oraKestrelAccordChoiceBack,oraKestrelAccordChoices,,,,"90:oraKestrelAccordCancel:""I need time to think it over.""",
 oraKestrelAccordDoFree,DialogOptionSelected,$option == oraKestrelAccordSignFree,"ORA_CampaignCMD signAccordFree
 FireAll PopulateOptions","Kestrel countersigns the charter immediately and transmits a verified diplomatic transponder key to your bridge.
@@ -249,6 +253,7 @@ oraQuestDeclineDo,DialogOptionSelected,$option == oraQuestDecline,FireAll Popula
 # Stage 1: Sanitized Telemetry Audit (Lum'en Factory in Corvus / dynamic ORA outpost in Random Sector),,,,,,
 oraQuestLumenOpt,PopulateOptions,"$hasMarket
 $menuState == main
+$tradeMode != NONE
 $player.ora_quest_stage == LUMEN
 ORA_CampaignCMD isStage1Market",,,"15:oraQuestLumenStart:""Audit the sanitized neural-calibrator logs (Harmonic Echo)""",
 oraQuestLumenKestrel,DialogOptionSelected,"$option == oraQuestLumenStart
@@ -257,12 +262,15 @@ $menuState = main 0
 FireAll PopulateOptions","You flash Director Kestrel's sealed Directorate audit cipher at the suspicious medical-bay supervisor on $marketName. After a tense verification delay, the glass partition slides open just enough for a technician to hand over an encrypted diagnostic core.
 
 Cross-referencing the calibration batches on your bridge reveals a blind jump: $marketName only pushes the routine updates—the actual decryption shard routing to the Domain relay is carried by an unlisted courier, the Quiet Interval, holding station near an outer jump point in the $player.ora_quest_stage1_sys system. Your clean audit raised no alarms, so you can intercept or hail it before anyone tips off the crew.",,
-oraQuestLumenValeMenu,DialogOptionSelected,$option == oraQuestLumenStart,"SetStoryOption oraQuestLumenSpoofSP 1 ora_lumen_spoof ui_char_spent_story_point ""Spoofed a Directorate audit handshake without alerting station security""","Intake security on $marketName turns you away at the glass bulkhead—standard paranoia—until a nervous junior diagnostic clerk lingers near your shuttle's loading chute.
+oraQuestLumenValeMenu,DialogOptionSelected,$option == oraQuestLumenStart,"SetStoryOption oraQuestLumenSpoofSP 1 ora_lumen_spoof ui_char_spent_story_point ""Spoofed a Directorate audit handshake without alerting station security""
+FireAll oraQuestLumenValePayCheck","Intake security on $marketName turns you away at the glass bulkhead—standard paranoia—until a nervous junior diagnostic clerk lingers near your shuttle's loading chute.
 
 ""If you're looking for the unredacted calibrator relay logs,"" she mutters, ""I can pull a mirrored wafer from the sterilization queue, but I'll need 6,000 credits to cover my transfer off-station. Otherwise you'll need to punch a spoofed Directorate ping through their firewall—and if your signal isn't spotless, security will trace it straight to your transponder.""","10:oraQuestLumenPay:""Pay the clerk 6,000 credits for the clean telemetry core.""
 20:oraQuestLumenSpoofSP:""Spoof a Directorate maintenance handshake without alerting auditors.""
 30:oraQuestLumenSpoofDirty:""Force an unmasked maintenance ping through your comms array (risks trace).""
 40:oraQuestLumenBack:""Step away for now.""",
+oraQuestLumenValePayDisabled,oraQuestLumenValePayCheck,!ORA_CampaignCMD hasCredits 6000,"SetEnabled oraQuestLumenPay false
+SetTooltip oraQuestLumenPay ""Requires 6,000 credits.""",,,
 oraQuestLumenPayOk,DialogOptionSelected,"$option == oraQuestLumenPay
 ORA_CampaignCMD hasCredits 6000 score:10","ORA_CampaignCMD advanceLumenPaid
 $menuState = main 0
@@ -324,6 +332,7 @@ oraCourierLeaveDo,DialogOptionSelected,$option == oraCourierLeave,,"""Then clear
 # Stage 2: Archive Recovery & Rogue Assembly Ambush (3 Bodies in Corvus / dynamic ruins world in Random Sector),,,,,,
 oraQuest3BodiesOpt,PopulateOptions,"$hasMarket
 $menuState == main
+$tradeMode != NONE
 $player.ora_quest_stage == THREE_BODIES
 ORA_CampaignCMD isStage2Market",,,"15:oraQuest3BodiesStart:""Trace the harmonic carrier pulse to the abandoned Domain survey station (Harmonic Echo)""",
 oraQuest3BodiesMenuVance,DialogOptionSelected,"$option == oraQuest3BodiesStart
@@ -332,13 +341,17 @@ ORA_CampaignCMD isAssemblyBountyDone score:10",,"Your remote drones follow the s
 Inside lies the unredacted Diana Maal Harmonic Archive—and you recognize the liturgical encryption headers immediately from the Vigil of Diana Maal, High Knight Cassian Vance's fallen flagship. Master Maal's sealed stasis chamber aboard the original Enlightenment never truly fell silent: its low-power stabilizer still sends a calming cadence through Alliance interface implants, a quiet baseline that the Reconstruction Directorate knowingly tolerated while rogue Third Assembly zealots tested amplifier routines here to turn reassurance into forced obedience.
 
 Before sealing the bunker, choose how to handle the Domain relay core. Keeping the archive sealed lets you bargain privately with Director Kestrel, Steward Vale, or Sera Marlow's Casaba Syndicate; overloading the amplifier exposes the entire neural program to the Sector at once.","10:oraQuest3BodiesExtract:""Seal the unredacted archive intact aboard your flagship for private delivery.""
-20:oraQuest3BodiesExpose:""Overload the Domain amplifier and broadcast Diana Maal's telemetry sector-wide.""",
+20:oraQuest3BodiesExpose:""Overload the Domain amplifier and broadcast Diana Maal's telemetry sector-wide.""
+30:oraQuest3BodiesBack:""Leave the relay sealed for now and return to orbit.""",
 oraQuest3BodiesMenu,DialogOptionSelected,$option == oraQuest3BodiesStart,,"Your remote drones follow the sub-band resonance across $marketName, cutting into a sealed pre-Collapse Domain relay bunker patched into Haven Fleet hardware.
 
 Inside lies the unredacted Diana Maal Harmonic Archive. The telemetry confirms two uncomfortable truths at once: Master Maal's sealed stasis chamber aboard the original Enlightenment never truly fell silent—sending a low-power calming cadence through Alliance interface implants that the Reconstruction Directorate quietly tolerated—and a covert Third Assembly splinter has been testing amplifier routines here to turn passive reassurance into forced obedience.
 
 Before sealing the bunker, choose how to handle the Domain relay core. Keeping the archive sealed lets you bargain privately with Director Kestrel, Steward Vale, or Sera Marlow's Casaba Syndicate; overloading the amplifier exposes the entire neural program to the Sector at once.","10:oraQuest3BodiesExtract:""Seal the unredacted archive intact aboard your flagship for private delivery.""
-20:oraQuest3BodiesExpose:""Overload the Domain amplifier and broadcast Diana Maal's telemetry sector-wide.""",
+20:oraQuest3BodiesExpose:""Overload the Domain amplifier and broadcast Diana Maal's telemetry sector-wide.""
+30:oraQuest3BodiesBack:""Leave the relay sealed for now and return to orbit.""",
+oraQuest3BodiesBackDo,DialogOptionSelected,$option == oraQuest3BodiesBack,"$menuState = main 0
+FireAll PopulateOptions","You withdraw your remote drones and leave the relay bunker sealed until your fleet is ready to move.",,
 oraQuest3BodiesExtractDo,DialogOptionSelected,$option == oraQuest3BodiesExtract,"ORA_CampaignCMD advanceThreeBodies
 $menuState = main 0
 FireAll PopulateOptions","You decouple the encrypted Haven Archive core smoothly—alongside an intact pre-Collapse glacial survey coating schematic (Boreal Frost) preserved in the bunker's cryostorage logs—and haul both back up to your flagship.
@@ -434,19 +447,19 @@ $player.ora_quest_stage == DONE
 !$ora_kestrel_postQuestAsked",,,"45:oraKestrelPostQuestAsk:""How is the aftermath of the Harmonic Archive holding up?""",
 oraKestrelPostQuestKestrelWarn,DialogOptionSelected,"$option == oraKestrelPostQuestAsk
 $player.ora_quest_outcome == KESTREL
-!ORA_CampaignCMD isAssemblyBountyDone score:20","$ora_kestrel_postQuestAsked = true 0
+!ORA_CampaignCMD isAssemblyBountyDone score:20","$ora_kestrel_postQuestAsked = true
 FireAll PopulateOptions","""Inside the core worlds, quietly—exactly how crises ought to end,"" Kestrel replies with a subtle nod. ""Every clinic firmware cycle is back on passive baseline. Still, intelligence suggests remnant hardliners loyal to a fanatic calling himself High Knight Cassian Vance are rallying around a rogue Enlightenment out in the fringes—keep an eye on our priority bounty boards.""",,
 oraKestrelPostQuestKestrelDone,DialogOptionSelected,"$option == oraKestrelPostQuestAsk
-$player.ora_quest_outcome == KESTREL score:10","$ora_kestrel_postQuestAsked = true 0
+$player.ora_quest_outcome == KESTREL score:10","$ora_kestrel_postQuestAsked = true
 FireAll PopulateOptions","""Quietly—exactly how I prefer crises to end,"" Kestrel replies with a subtle nod. ""Between dismantling the $player.ora_quest_stage2_name relay and scattering Cassian Vance's Regency remnants, every clinic firmware cycle is clean again. The Council owes you more than it will ever put in a public ledger.""",,
 oraKestrelPostQuestVale,DialogOptionSelected,"$option == oraKestrelPostQuestAsk
-$player.ora_quest_outcome == VALE score:10","$ora_kestrel_postQuestAsked = true 0
+$player.ora_quest_outcome == VALE score:10","$ora_kestrel_postQuestAsked = true
 FireAll PopulateOptions","Kestrel's gaze cools a fraction, though her tone stays measured. ""Steward Vale's reformists beat my auditors to the amplifier nodes—and locked the historical logs behind Assembly seal. Not the chain of custody I requested, Captain, though I admit the firmware anomalies have ceased.""",,
 oraKestrelPostQuestMarlow,DialogOptionSelected,"$option == oraKestrelPostQuestAsk
-$player.ora_quest_outcome == MARLOW score:10","$ora_kestrel_postQuestAsked = true 0
+$player.ora_quest_outcome == MARLOW score:10","$ora_kestrel_postQuestAsked = true
 FireAll PopulateOptions","Kestrel's voice drops like freezing iron. ""Casaba Syndicate agents on Famine Orbital slapped redacted Haven Fleet telemetry across a closed tariff sub-committee last week, Captain. Every Directorate auditor now flags your transponder on sight—do not mistake open airlocks for forgiveness.""",,
 oraKestrelPostQuestExpose,DialogOptionSelected,"$option == oraKestrelPostQuestAsk
-$player.ora_quest_outcome == EXPOSE score:10","$ora_kestrel_postQuestAsked = true 0
+$player.ora_quest_outcome == EXPOSE score:10","$ora_kestrel_postQuestAsked = true
 FireAll PopulateOptions","Kestrel stares through the holoprojector with icy restraint. ""You blew a century of delicate reconstruction cover wide open over open subspace, Captain. Half the labor wards on Chindi and Omale are demanding neural inspections before sunset, and Council doves are scrambling to shut down the baseline damper permanently. I hope your principled fireworks were worth the chaos.""",,
 ,,,,,,
 oraValePostQuestOpt,PopulateOptions,"$id == ora_steward_soren
@@ -454,31 +467,31 @@ $player.ora_quest_stage == DONE
 !$ora_vale_postQuestAsked",,,"45:oraValePostQuestAsk:""Has the Third Assembly settled down since the Harmonic Archive?""",
 oraValePostQuestValeWarn,DialogOptionSelected,"$option == oraValePostQuestAsk
 $player.ora_quest_outcome == VALE
-!ORA_CampaignCMD isAssemblyBountyDone score:20","$ora_vale_postQuestAsked = true 0
+!ORA_CampaignCMD isAssemblyBountyDone score:20","$ora_vale_postQuestAsked = true
 FireAll PopulateOptions","""Our halls are calmer, though the storm is not wholly past,"" Vale says gently. ""Master Maal's original ethical lockouts hold across the clinics again, yet the zealots expelled from our chapters have begun gathering around a self-styled High Knight named Cassian Vance aboard a rogue Enlightenment. Watch our Alliance bounty notices if you fly the outer rim.""",,
 oraValePostQuestValeDone,DialogOptionSelected,"$option == oraValePostQuestAsk
-$player.ora_quest_outcome == VALE score:10","$ora_vale_postQuestAsked = true 0
+$player.ora_quest_outcome == VALE score:10","$ora_vale_postQuestAsked = true
 FireAll PopulateOptions","""More than you know, Captain,"" Vale says warmly. ""With both the $player.ora_quest_stage2_name relay purged and Cassian Vance's Regency fanatics broken, Master Maal's ethical lockouts hold across every clinic. Peace without consent is not peace at all.""",,
 oraValePostQuestKestrel,DialogOptionSelected,"$option == oraValePostQuestAsk
-$player.ora_quest_outcome == KESTREL score:10","$ora_vale_postQuestAsked = true 0
+$player.ora_quest_outcome == KESTREL score:10","$ora_vale_postQuestAsked = true
 FireAll PopulateOptions","Vale offers a weary, philosophical sigh. ""Director Kestrel shut down the rogue amplifiers—for that I am grateful. Yet her auditors also sealed every unredacted record of Master Maal's warnings behind Directorate classification, keeping the quiet baseline running out of public sight.""",,
 oraValePostQuestMarlow,DialogOptionSelected,"$option == oraValePostQuestAsk
-$player.ora_quest_outcome == MARLOW score:10","$ora_vale_postQuestAsked = true 0
+$player.ora_quest_outcome == MARLOW score:10","$ora_vale_postQuestAsked = true
 FireAll PopulateOptions","Vale studies you with quiet sorrow. ""Syndicate couriers have been fencing snippets of Master Maal's stasis telemetry across black markets, Captain. The zealots panicked and scattered—sparing our clinics for now—but selling sacred memory to profiteers leaves a bitter taste.""",,
 oraValePostQuestExpose,DialogOptionSelected,"$option == oraValePostQuestAsk
-$player.ora_quest_outcome == EXPOSE score:10","$ora_vale_postQuestAsked = true 0
+$player.ora_quest_outcome == EXPOSE score:10","$ora_vale_postQuestAsked = true
 FireAll PopulateOptions","Vale bows his head slowly. ""The Directorate's quiet comfort is shattered, and citizens on Chindi and Poincaré finally know the truth behind their implants. It will be an agonizing decade for the Council—yet perhaps Master Maal herself would agree that forced peace was never worth the lie.""",,
 ,,,,,,
 oraMarlowPostQuestOpt,PopulateOptions,"$id == ora_marlow_twins
 $player.ora_quest_stage == DONE
 !$ora_marlow_postQuestAsked",,,"45:oraMarlowPostQuestAsk:""Did anything ever come of those Alliance neural-clinic rumors?""",
 oraMarlowPostQuestMarlow,DialogOptionSelected,"$option == oraMarlowPostQuestAsk
-$player.ora_quest_outcome == MARLOW score:10","$ora_marlow_postQuestAsked = true 0
+$player.ora_quest_outcome == MARLOW score:10","$ora_marlow_postQuestAsked = true
 FireAll PopulateOptions","Sera raises a glass with a knowing smirk. ""Let's just say Alliance customs patrols suddenly stopped inspecting Casaba grain freighters quite so thoroughly. Best investment Dax and I made all year, Captain.""",,
 oraMarlowPostQuestExpose,DialogOptionSelected,"$option == oraMarlowPostQuestAsk
-$player.ora_quest_outcome == EXPOSE score:10","$ora_marlow_postQuestAsked = true 0
+$player.ora_quest_outcome == EXPOSE score:10","$ora_marlow_postQuestAsked = true
 FireAll PopulateOptions","Sera laughs outright and shakes her head. ""Oh, you had to go and dump the whole Haven telemetry cache over open Sector frequencies, didn't you? Killed our quiet blackmail auction dead—though half of Joy bought round after round watching Poincaré scramble to explain those Chindi implant audits. Bold move, Captain.""",,
-oraMarlowPostQuestOther,DialogOptionSelected,$option == oraMarlowPostQuestAsk,"$ora_marlow_postQuestAsked = true 0
+oraMarlowPostQuestOther,DialogOptionSelected,$option == oraMarlowPostQuestAsk,"$ora_marlow_postQuestAsked = true
 FireAll PopulateOptions","Sera shrugs lightly. ""Word is somebody locked down the Alliance's clinic firmware tight before any juicy logs hit the gray market. Shame—Dax would have paid top credit for that leverage. Still, plenty of other work in the Rim.""",,
 ,,,,,,
 # Act II Bridge: Direct Priority Bounty Handoff & Post-Vance Closure (Cassian Vance / ora_bounty_assembly),,,,,,
@@ -503,8 +516,7 @@ oraVanceAcceptValeDo,DialogOptionSelected,"$option == oraVanceAcceptVale
 ORA_CampaignCMD launchAssemblyBounty score:10",FireAll PopulateOptions,"Vale transmits the tracking beacon alongside a quiet prayer for your crew. ""Bring an end to his crusade before more blood is spilled in Master Maal's name.""",,
 oraVanceAcceptValeFail,DialogOptionSelected,$option == oraVanceAcceptVale,FireAll PopulateOptions,"Vale checks his archival relay with quiet regret. ""The warrant uplink failed to register—check back once the Council beacons resync.""",,
 oraMarlowVanceOpt,PopulateOptions,"$id == ora_marlow_twins
-ORA_CampaignCMD canLaunchAssemblyBounty
-ORA_CampaignCMD isOraNotHostile",,,"18:oraMarlowVanceAsk:""Any word on the rogue Assembly battleship stirring up the Rim?""",
+ORA_CampaignCMD canLaunchAssemblyBounty",,,"18:oraMarlowVanceAsk:""Any word on the rogue Assembly battleship stirring up the Rim?""",
 oraMarlowVancePitch,DialogOptionSelected,$option == oraMarlowVanceAsk,,"Sera taps a red triangle pulsing near the outer rim on her shipping board.
 
 ""Cassian Vance—the fanatic running the Vigil of Diana Maal. He's bad for business, bad for grain lanes, and sitting on a massive Alliance priority payout. Bring real capital firepower if you want that check. Want me to pull the official warrant straight onto your console?""","10:oraVanceAcceptMarlow:""Put the Cassian Vance warrant on my console (capital-class threat).""
@@ -519,24 +531,24 @@ $player.ora_quest_stage == DONE
 ORA_CampaignCMD isAssemblyBountyDone
 !$ora_kestrel_vanceDebriefed",,,"42:oraKestrelVanceDebrief:""Cassian Vance and the Vigil of Diana Maal are finished.""",
 oraKestrelVanceDebriefMarlow,DialogOptionSelected,"$option == oraKestrelVanceDebrief
-$player.ora_quest_outcome == MARLOW score:20","$ora_kestrel_vanceDebriefed = true 0
+$player.ora_quest_outcome == MARLOW score:20","$ora_kestrel_vanceDebriefed = true
 FireAll PopulateOptions","Kestrel's mouth tightens as she confirms the destruction of the Vigil of Diana Maal on her ledger. ""I haven't forgotten where you sold the archive, Captain—and neither has the Council. Still, credit where it is due: you took Vance off the board before he could turn that leak into a civil war.""",,
 oraKestrelVanceDebriefExpose,DialogOptionSelected,"$option == oraKestrelVanceDebrief
-$player.ora_quest_outcome == EXPOSE score:10","$ora_kestrel_vanceDebriefed = true 0
+$player.ora_quest_outcome == EXPOSE score:10","$ora_kestrel_vanceDebriefed = true
 FireAll PopulateOptions","""At least one fire you started is finally out,"" Kestrel says dryly, closing the battle report. ""Your broadcast turned half the Rim against our clinics, yet breaking Vance kept his zealots from filling the vacuum with warship fire. The Directorate records the debt settled.""",,
-oraKestrelVanceDebriefDefault,DialogOptionSelected,$option == oraKestrelVanceDebrief,"$ora_kestrel_vanceDebriefed = true 0
+oraKestrelVanceDebriefDefault,DialogOptionSelected,$option == oraKestrelVanceDebrief,"$ora_kestrel_vanceDebriefed = true
 FireAll PopulateOptions","For the first time since you met her, Kestrel visibly relaxes. ""The archive is sealed, the relay is silent, and High Knight Vance's obsidian flagship is scrap. Whatever historians write about the Third Assembly, you kept the Outer Rim intact.""",,
 oraValeVanceDebriefOpt,PopulateOptions,"$id == ora_steward_soren
 $player.ora_quest_stage == DONE
 ORA_CampaignCMD isAssemblyBountyDone
 !$ora_vale_vanceDebriefed",,,"42:oraValeVanceDebrief:""High Knight Cassian Vance's crusade is over.""",
-oraValeVanceDebriefDefault,DialogOptionSelected,$option == oraValeVanceDebrief,"$ora_vale_vanceDebriefed = true 0
+oraValeVanceDebriefDefault,DialogOptionSelected,$option == oraValeVanceDebrief,"$ora_vale_vanceDebriefed = true
 FireAll PopulateOptions","Vale closes his eyes for a long, quiet moment. ""Then Master Diana Maal's name is finally free of zealots who mistook coercion for faith. Thank you, Captain—both for uncovering the truth and for having the courage to end what grew out of it.""",,
 oraMarlowVanceDebriefOpt,PopulateOptions,"$id == ora_marlow_twins
 $player.ora_quest_stage == DONE
 ORA_CampaignCMD isAssemblyBountyDone
 !$ora_marlow_vanceDebriefed",,,"42:oraMarlowVanceDebrief:""Took care of Cassian Vance—the lanes are quiet again.""",
-oraMarlowVanceDebriefDefault,DialogOptionSelected,$option == oraMarlowVanceDebrief,"$ora_marlow_vanceDebriefed = true 0
+oraMarlowVanceDebriefDefault,DialogOptionSelected,$option == oraMarlowVanceDebrief,"$ora_marlow_vanceDebriefed = true
 FireAll PopulateOptions","Sera raises her glass with a genuine grin. ""First the Harmonic Archive, then a full-blown Enlightenment battleship? Remind Dax and me never to get on your bad side, Captain. First round on Famine Orbital is yours.""",,
 ,,,,,,
 # MagicBounty synchronous conclusion hook (unlocks earned liveries & Kestrel contact immediately),,,,,,
@@ -549,7 +561,7 @@ $ora_ailment_cache
 oraAilmentCacheOpt,PopulateOptions,"$market.isPlanetConditionMarketOnly
 $ora_ailment_cache
 !$ora_ailment_cache_looted",,,"5:oraAilmentLoot:""Send an away team into the collapsed underground spaceport""",
-oraAilmentCacheDo,DialogOptionSelected,$option == oraAilmentLoot,"$ora_ailment_cache_looted = true 0
+oraAilmentCacheDo,DialogOptionSelected,$option == oraAilmentLoot,"$ora_ailment_cache_looted = true
 ORA_CampaignCMD lootAilmentCache","Your shuttle penetrates into what seems to be the underground spaceport of the only settlement of the abandoned planet. You notice a cargo ship landed there. At first you are surprised: the Alliance is not known for leaving anything behind when evacuating a colony, but circling it you discover that the ice roof partially collapsed on its side.
 
 Your away team rapidly finds a few corpses under the ice, then some more in the empty concrete building nearby. It seems that the entire crew was outside gathering any little scraps they could when the accident occurred, and they found themselves locked away from their comms by two hundred tons of ice. They were somewhat fortunate in that the heaters of their suits failed long before they had to suffer the agony of starvation and dehydration. The freighter's cargo hold still holds a substantial stockpile of Volatiles and expedition supplies.",,
@@ -557,36 +569,42 @@ oraAst1ExtOpen,OpenInteractionDialog,"$global.extendedMode score:200
 $abandonedStation
 $market.id == mlcht_ast1_market","ShowDefaultVisual
 PrintDescription 3
-FireBest oraExtStationCacheOpts","Your away team boards the station without incident through an airlock of the habitable modules. All systems are offline and there are signs of a fierce battle even inside. The entire facility's atmosphere was probably evacuated beforehand to avoid explosive decompression as even the intact rooms are in a hard vacuum.
+FireBest oraExtStationCacheOpts
+SetShortcut defaultLeave ESCAPE","Your away team boards the station without incident through an airlock of the habitable modules. All systems are offline and there are signs of a fierce battle even inside. The entire facility's atmosphere was probably evacuated beforehand to avoid explosive decompression as even the intact rooms are in a hard vacuum.
 
 There are many mummified corpses floating in the near micro-gravity, all pirates. In a mess hall, bodies are found with their hands tied and gunshot wounds in the back of their heads, while a sealed dock cache remains untouched behind the bulkhead.",,
 oraAst2ExtOpen,OpenInteractionDialog,"$global.extendedMode score:200
 $abandonedStation
 $market.id == mlcht_ast2_market","ShowDefaultVisual
 PrintDescription 3
-FireBest oraExtStationCacheOpts","The scanners reveal nothing and your team boards the station without incident. Without power, repressurizing the facility is impossible and the artificial gravity is offline. Dozens of corpses float behind barred doors leading to the main hall, while outside lies a single pirate lookout with her hands tied behind her back.
+FireBest oraExtStationCacheOpts
+SetShortcut defaultLeave ESCAPE","The scanners reveal nothing and your team boards the station without incident. Without power, repressurizing the facility is impossible and the artificial gravity is offline. Dozens of corpses float behind barred doors leading to the main hall, while outside lies a single pirate lookout with her hands tied behind her back.
 
 Pushing carefully past a blast crater in the supply depot, your team locates the surviving contraband lockers.",,
 oraAst4ExtOpen,OpenInteractionDialog,"$global.extendedMode score:200
 $abandonedStation
 $market.id == mlcht_ast4_market","ShowDefaultVisual
 PrintDescription 3
-FireBest oraExtStationCacheOpts","The team penetrates the station through the docks, where a stale atmosphere lingers behind portable bulkheads. Two old shuttles registered to pre-Alliance Malachite sit cold on the deck while the corridors leading to the habitation modules have been blown out completely, isolating the frozen civilian occupants inside.
+FireBest oraExtStationCacheOpts
+SetShortcut defaultLeave ESCAPE","The team penetrates the station through the docks, where a stale atmosphere lingers behind portable bulkheads. Two old shuttles registered to pre-Alliance Malachite sit cold on the deck while the corridors leading to the habitation modules have been blown out completely, isolating the frozen civilian occupants inside.
 
 Only a few unspoiled emergency supply crates remain near the docking bay.",,
 oraRelayExtOpen,OpenInteractionDialog,"$global.extendedMode score:200
 $abandonedStation
 $market.id == ora_relay_market","ShowDefaultVisual
-PrintDescription 3","No light, no heat, only a thin atmosphere left and no floor tiles—this station is in the late stage of being scrapped and recycled for raw materials. The Alliance's recovery teams have left nothing useful behind, and with ship-breakers still working the spine, storing anything here would be hopeless.",defaultLeave:Leave,
+PrintDescription 3
+SetShortcut defaultLeave ESCAPE","No light, no heat, only a thin atmosphere left and no floor tiles—this station is in the late stage of being scrapped and recycled for raw materials. The Alliance's recovery teams have left nothing useful behind, and with ship-breakers still working the spine, storing anything here would be hopeless.",defaultLeave:Leave,
 oraCaretakerExtOpen,OpenInteractionDialog,"$global.extendedMode score:200
 $abandonedStation
 $market.id == ora_caretakerMarket","ShowDefaultVisual
-PrintDescription 3","Your away team boards through a scarred, unlit airlock hanging off the crooked spine of the ruined pirate stronghold. Scorch marks from Alliance artillery barrages still blacken the interior corridors, and any supplies left behind here would be picked clean by scavengers within days.",defaultLeave:Leave,
+PrintDescription 3
+SetShortcut defaultLeave ESCAPE","Your away team boards through a scarred, unlit airlock hanging off the crooked spine of the ruined pirate stronghold. Scorch marks from Alliance artillery barrages still blacken the interior corridors, and any supplies left behind here would be picked clean by scavengers within days.",defaultLeave:Leave,
 oraAilmentExtLegacyOpen,OpenInteractionDialog,"$global.extendedMode score:200
 $abandonedStation
 $market.id == ora_ailment_market","ShowDefaultVisual
 PrintDescription 3
-FireBest oraExtStationCacheOpts","Your shuttle penetrates into the collapsed underground spaceport of Ailment's abandoned colony. Beneath two hundred tons of fallen ice lies an evacuated freighter bay holding surviving Volatiles and expedition supplies.",,
+FireBest oraExtStationCacheOpts
+SetShortcut defaultLeave ESCAPE","Your shuttle penetrates into the collapsed underground spaceport of Ailment's abandoned colony. Beneath two hundred tons of fallen ice lies an evacuated freighter bay holding surviving Volatiles and expedition supplies.",,
 oraExtStationCacheWithLoot,oraExtStationCacheOpts,ORA_CampaignCMD hasStationCacheLoot,,,"10:oraStationCacheLoot:""Salvage the remaining cache""
 defaultLeave:Leave",
 oraExtStationCacheEmpty,oraExtStationCacheOpts,!ORA_CampaignCMD hasStationCacheLoot,,,defaultLeave:Leave,

@@ -323,10 +323,17 @@ public class ORA_emp extends BaseShipSystemScript {
 
     private static boolean isCookoffCandidate(WeaponAPI w) {
         if (w == null || w.getType() != WeaponType.MISSILE
-                || w.isDecorative() || w.isPermanentlyDisabled() || w.getLocation() == null) {
+                || w.isDecorative() || w.isPermanentlyDisabled() || w.isDisabled()
+                || w.getLocation() == null) {
             return false;
         }
-        return w.usesAmmo() ? w.getAmmo() > 0 : !w.isDisabled();
+        if (w.getSlot() != null && (w.getSlot().isSystemSlot() || w.getSlot().isHidden())) {
+            return false;
+        }
+        if (w.hasAIHint(WeaponAPI.AIHints.SYSTEM)) {
+            return false;
+        }
+        return !w.usesAmmo() || w.getAmmo() > 0;
     }
 
     public static boolean hasCookoffTarget(ShipAPI ship) {

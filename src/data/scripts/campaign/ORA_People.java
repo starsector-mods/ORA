@@ -21,7 +21,9 @@ import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.impl.campaign.ids.Voices;
 import com.fs.starfarer.api.impl.campaign.intel.MessageIntel;
 import com.fs.starfarer.api.impl.campaign.intel.contacts.ContactIntel;
+import com.fs.starfarer.api.impl.campaign.intel.contacts.ContactIntel.ContactState;
 import com.fs.starfarer.api.util.Misc;
+import data.scripts.ORA_NexIntegration;
 import data.scripts.campaign.econ.ORA_ReconstructionEvacuation;
 import data.scripts.campaign.econ.ORA_SporeShipTerraforming;
 
@@ -50,8 +52,39 @@ public final class ORA_People {
     private static final String BOUNTY_MALACHITE_SUCCEEDED = "$ora_bounty_malachite_done_succeeded";
     private static final String BOUNTY_KESTREL_INTRO_KEY = "$ora_bounty_kestrel_intro";
     public static final String KESTREL_BOUNTY_VOUCHED_KEY = "$ora_kestrel_bounty_vouched";
+    public static final String STORY_MODE_MEM_KEY = "$ora_story_mode_enabled";
+    public static final String HARMONIC_ECHO_COMPLETED_KEY = "$ora_harmonic_echo_completed";
 
     private ORA_People() {
+    }
+
+    /**
+     * Returns true when Corvus-anchored ORA story content (VIP contacts, The Harmonic Echo,
+     * story MagicBounties, and Corvus-specific bar hooks) should be active.
+     * Disabled in Nexerelin Random Sector mode.
+     */
+    public static boolean isStoryModeAvailable() {
+        if (!Global.getSettings().getModManager().isModEnabled("nexerelin")) {
+            return true;
+        }
+        return ORA_NexIntegration.isCorvusMode();
+    }
+
+    /**
+     * Synchronizes {@link #STORY_MODE_MEM_KEY} on sector memory so MagicBounties can
+     * cleanly gate Corvus-only contracts via {@code trigger_memKeys_all}.
+     */
+    public static void syncStoryModeFlag() {
+        SectorAPI sector = Global.getSector();
+        if (sector == null || sector.getMemoryWithoutUpdate() == null) {
+            return;
+        }
+        MemoryAPI sectorMem = sector.getMemoryWithoutUpdate();
+        if (isStoryModeAvailable()) {
+            sectorMem.set(STORY_MODE_MEM_KEY, true);
+        } else {
+            sectorMem.unset(STORY_MODE_MEM_KEY);
+        }
     }
 
     public static PersonAPI getPerson(String id) {
@@ -71,7 +104,19 @@ public final class ORA_People {
         if (sector == null || sector.getEconomy() == null || sector.getImportantPeople() == null) {
             return;
         }
+        syncStoryModeFlag();
         ImportantPeopleAPI ip = sector.getImportantPeople();
+        if (!isStoryModeAvailable()) {
+            // Clean up any lingering Corvus VIPs and intel left behind in pre-1.1 Random Sector saves
+            detachFromMarket(ip.getPerson(DIRECTOR_KESTREL), true);
+            detachFromMarket(ip.getPerson(STEWARD_VALE), true);
+            detachFromMarket(ip.getPerson(MARLOW_TWINS), true);
+            MemoryAPI playerMem = sector.getPlayerMemoryWithoutUpdate();
+            playerMem.unset("$ora_kestrel_market_name");
+            playerMem.unset("$ora_vale_market_name");
+            playerMem.unset("$ora_marlow_market_name");
+            return;
+        }
 
         MarketAPI kestrelMarket = ensureDirectorKestrel(sector, ip);
         ensureStewardVale(sector, ip, kestrelMarket != null ? kestrelMarket.getId() : null);
@@ -79,15 +124,33 @@ public final class ORA_People {
         syncVipMarketTokens(sector);
     }
 
+    private static void detachFromMarket(PersonAPI person, boolean removeContactIntel) {
+        if (person == null) {
+            return;
+        }
+        MarketAPI currentMarket = person.getMarket();
+        if (currentMarket != null) {
+            if (currentMarket.getCommDirectory() != null) {
+                currentMarket.getCommDirectory().removePerson(person);
+            }
+            currentMarket.removePerson(person);
+            person.setMarket(null);
+        }
+        if (removeContactIntel) {
+            ContactIntel.removeContact(person, null);
+        }
+    }
+
     private static MarketAPI ensureDirectorKestrel(SectorAPI sector, ImportantPeopleAPI ip) {
         MarketAPI market = getLiveMarket(sector, MARKET_POINCARE);
         if (market == null || !ORA_FACTION_ID.equals(market.getFactionId())) {
             market = findLargestLiveOraMarket(sector, null);
         }
+        PersonAPI person = ip.getPerson(DIRECTOR_KESTREL);
         if (market == null) {
+            detachFromMarket(person, false);
             return null;
         }
-        PersonAPI person = ip.getPerson(DIRECTOR_KESTREL);
         if (person == null) {
             person = Global.getFactory().createPerson();
             person.setId(DIRECTOR_KESTREL);
@@ -109,7 +172,10 @@ public final class ORA_People {
             if ("graphics/ORA/portraits/ora_female2.png".equals(person.getPortraitSprite())) {
                 person.setPortraitSprite("graphics/ORA/portraits/ora_female1.png");
             }
-            market = relocateIfMarketLost(person, market, ORA_FACTION_ID);
+            if (person.getImportance() != PersonImportance.HIGH) {
+                person.setImportance(PersonImportance.HIGH);
+            }
+            market = relocateIfMarketLost(person, market, ORA_FACTION_ID, PersonImportance.HIGH);
         }
         attachToMarketCommDirectory(person, market, 1);
         return market;
@@ -123,10 +189,11 @@ public final class ORA_People {
                 market = findLargestLiveOraMarket(sector, null);
             }
         }
+        PersonAPI person = ip.getPerson(STEWARD_VALE);
         if (market == null) {
+            detachFromMarket(person, false);
             return;
         }
-        PersonAPI person = ip.getPerson(STEWARD_VALE);
         if (person == null) {
             person = Global.getFactory().createPerson();
             person.setId(STEWARD_VALE);
@@ -147,7 +214,10 @@ public final class ORA_People {
             if ("graphics/ORA/portraits/ora_male3.png".equals(person.getPortraitSprite())) {
                 person.setPortraitSprite("graphics/ORA/portraits/ora_male1.png");
             }
-            market = relocateIfMarketLost(person, market, ORA_FACTION_ID);
+            if (person.getImportance() != PersonImportance.MEDIUM) {
+                person.setImportance(PersonImportance.MEDIUM);
+            }
+            market = relocateIfMarketLost(person, market, ORA_FACTION_ID, PersonImportance.MEDIUM);
         }
         attachToMarketCommDirectory(person, market, 1);
     }
@@ -157,10 +227,11 @@ public final class ORA_People {
         if (market == null || !Factions.INDEPENDENT.equals(market.getFactionId())) {
             market = findLargestLiveIndependentMarket(sector);
         }
+        PersonAPI person = ip.getPerson(MARLOW_TWINS);
         if (market == null) {
+            detachFromMarket(person, false);
             return;
         }
-        PersonAPI person = ip.getPerson(MARLOW_TWINS);
         if (person == null) {
             person = Global.getFactory().createPerson();
             person.setId(MARLOW_TWINS);
@@ -179,13 +250,17 @@ public final class ORA_People {
             person.getStats().setSkillLevel(Skills.NAVIGATION, 1);
             ip.addPerson(person);
         } else {
-            market = relocateIfMarketLost(person, market, Factions.INDEPENDENT);
+            if (person.getImportance() != PersonImportance.HIGH) {
+                person.setImportance(PersonImportance.HIGH);
+            }
+            market = relocateIfMarketLost(person, market, Factions.INDEPENDENT, PersonImportance.HIGH);
         }
         attachToMarketCommDirectory(person, market, 1);
     }
 
     private static MarketAPI relocateIfMarketLost(PersonAPI person, MarketAPI fallbackMarket,
-                                                  String requiredFactionId) {
+                                                  String requiredFactionId,
+                                                  PersonImportance canonicalImportance) {
         MarketAPI currentMarket = person.getMarket();
         boolean lost = currentMarket == null
                 || currentMarket.isHidden()
@@ -209,9 +284,9 @@ public final class ORA_People {
             }
             ContactIntel ci = ContactIntel.getContactIntel(person);
             if (ci != null && !ci.isEnding() && !ci.isEnded() && fallbackMatches) {
-                PersonImportance origImportance = person.getImportance();
-                ci.relocateToMarket(fallbackMarket, true);
-                person.setImportance(origImportance);
+                boolean notify = ci.getState() != ContactState.POTENTIAL;
+                ci.relocateToMarket(fallbackMarket, notify);
+                person.setImportance(canonicalImportance);
             } else {
                 person.setMarket(fallbackMarket);
             }
@@ -251,6 +326,9 @@ public final class ORA_People {
      * already present, decivilized, or absent in Nexerelin random-sector games).
      */
     public static void ensureMarketConditionsAttached() {
+        if (!isStoryModeAvailable()) {
+            return;
+        }
         SectorAPI sector = Global.getSector();
         if (sector == null || sector.getEconomy() == null) {
             return;
@@ -281,6 +359,9 @@ public final class ORA_People {
         SectorAPI sector = Global.getSector();
         if (sector == null) {
             return false;
+        }
+        if (!isStoryModeAvailable()) {
+            return true;
         }
         MemoryAPI sectorMem = sector.getMemoryWithoutUpdate();
         if (sectorMem.getBoolean(BOUNTY_KESTREL_INTRO_KEY)) {
@@ -319,6 +400,9 @@ public final class ORA_People {
 
     public static void ensureContactUnlocked(String personId, MarketAPI fallbackMarket,
                                              com.fs.starfarer.api.campaign.TextPanelAPI text) {
+        if (!isStoryModeAvailable()) {
+            return;
+        }
         ensurePeopleCreated();
         PersonAPI person = getPerson(personId);
         if (person == null) {
@@ -469,7 +553,10 @@ public final class ORA_People {
 
         for (MarketAPI curr : sector.getEconomy().getMarketsCopy()) {
             if (!isValidVipMarket(curr, null) || curr.isInvalidMissionTarget()
-                    || Factions.NEUTRAL.equals(curr.getFactionId())) {
+                    || Factions.NEUTRAL.equals(curr.getFactionId())
+                    || curr.getContainingLocation() == null
+                    || curr.getContainingLocation().isHyperspace()
+                    || curr.getPlanetEntity() == null) {
                 continue;
             }
             if (excludeMarketId != null && excludeMarketId.equals(curr.getId())) {

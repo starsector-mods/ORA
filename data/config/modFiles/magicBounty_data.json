@@ -3,6 +3,9 @@
         "trigger_marketFaction_any": ["ORA", "independent"],
         "trigger_market_minSize": 3,
         "trigger_min_fleet_size": 40,
+        "trigger_memKeys_all": {
+            "$ora_story_mode_enabled": true
+        },
 
         "job_name": "The Shuffle Station Scavengers",
         "job_description": "A ruthless scavenger-pirate outfit led by Captain $name has been stripping abandoned Camillian evacuation depots and preying on independent haulers near Groom's infamous Shuffle Station. Worse, $hisHerTheir crew salvaged and refitted a stolen Alliance Revelation-class cruiser—rechristened ==$shipName==—wearing stripped Camillian frontier-escort reserve coatings, and has been using Shuffle's eerie reputation and high crew turnover to mask their staging ground.\n\nBoth local traders and the Outer Rim Alliance have pooled a ==$reward== credit bounty for the neutralization of ==$shipName==.",
@@ -22,6 +25,7 @@
         "job_show_arrow": false,
         "job_pick_option": "Accept the bounty",
         "job_conclusion_script": "oraBountyConclusion",
+        "job_repeatable": "if_fail",
         "job_memKey": "$ora_bounty_shuffle_done",
 
         "target_first_name": "Vaelen",
@@ -72,6 +76,9 @@
         "trigger_marketFaction_any": ["ORA"],
         "trigger_market_minSize": 3,
         "trigger_min_fleet_size": 80,
+        "trigger_memKeys_all": {
+            "$ora_story_mode_enabled": true
+        },
 
         "job_name": "The Omale Penal Breakout",
         "job_description": "A coordinated mutiny in Omale's infamous \"Hell\" penal mines has escalated into an armed breakout. Former patrol supervisor turned dissident $name led a revolt through the ore docks, commandeering a Beatitude-class cruiser—renamed ==$shipName==—repainted in high-contrast crimson splinter dazzle tuned for Omale's red-oxide dust belts, alongside a flotilla of hijacked Alliance hulls.\n\nThe dissidents have been raiding freight corridors between Malachite and Valis while attempting to incite unrest at the outer stations. The Directorate of Reconstruction offers ==$reward== credits for the quiet neutralization of ==$shipName==.",
@@ -91,6 +98,7 @@
         "job_show_arrow": false,
         "job_pick_option": "Accept the contract",
         "job_conclusion_script": "oraBountyConclusion",
+        "job_repeatable": "if_fail",
         "job_memKey": "$ora_bounty_malachite_done",
 
         "target_first_name": "Maren",
@@ -150,6 +158,10 @@
         "trigger_marketFaction_any": ["ORA"],
         "trigger_market_minSize": 3,
         "trigger_player_minLevel": 8,
+        "trigger_memKeys_all": {
+            "$ora_story_mode_enabled": true,
+            "$ora_harmonic_echo_completed": true
+        },
 
         "job_name": "Ghosts of the Third Assembly",
         "job_description": "A heavily armed splinter armada calling itself the True Regency of Toban has emerged along the fringes of the Outer Rim, broadcasting pre-Collapse liturgies and demanding that the Alliance surrender Master Diana Maal's stasis chamber and the original Haven Fleet archives.\n\nLed by self-proclaimed High Knight $name aboard an immaculate Enlightenment-class battleship—==$shipName==—cloaked in pre-Collapse Third Assembly night-interdictor obsidian plating, the rogue taskforce denounces the Outer Rim Alliance as unworthy stewards and has already ambushed two Reconstruction patrols. The First Councilor's office authorizes a ==$reward== credit priority bounty for the neutralization of ==$shipName==.",
@@ -169,6 +181,7 @@
         "job_show_arrow": false,
         "job_pick_option": "Accept the priority directive",
         "job_conclusion_script": "oraBountyConclusion",
+        "job_repeatable": "if_fail",
         "job_memKey": "$ora_bounty_assembly_done",
 
         "target_first_name": "Cassian",

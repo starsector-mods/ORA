@@ -175,15 +175,21 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
     }
 
     public static boolean canStartQuest() {
+        if (!ORA_People.isStoryModeAvailable()) {
+            return false;
+        }
         SectorAPI sector = Global.getSector();
         if (sector == null) {
             return false;
         }
         String current = sector.getPlayerMemoryWithoutUpdate().getString(QUEST_STAGE_KEY);
-        if (current != null && !current.isEmpty()) {
+        if (STAGE_DONE.equals(current)) {
             return false;
         }
-        if (getActive() != null) {
+        if (current != null && !current.isEmpty() && !STAGE_FAILED.equals(current)) {
+            return false;
+        }
+        if (getActive() != null && !getActive().isEnded() && !STAGE_FAILED.equals(getActive().getStage())) {
             return false;
         }
         MarketAPI m1 = ORA_People.resolveStage1Market(sector);
@@ -257,6 +263,10 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
         if (STAGE_DONE.equals(stage) || STAGE_FAILED.equals(stage) || isEnding() || isEnded()) {
             return;
         }
+        if (!ORA_People.isStoryModeAvailable()) {
+            failQuest();
+            return;
+        }
         checkDays += Misc.getDays(amount);
         if (checkDays < 0.5f) {
             return;
@@ -270,7 +280,21 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
             failQuest();
         } else if (STAGE_RELAY.equals(stage)) {
             if (courierFleet == null || !courierFleet.isAlive() || courierFleet.isDespawning()) {
-                advanceToThreeBodiesFromCourier(false, null);
+                if (getStage1Market() != null) {
+                    spawnRelayCourierFleet();
+                } else {
+                    advanceToThreeBodiesFromCourier(false, null);
+                }
+            } else if (courierFleet.getCurrentAssignment() == null) {
+                MarketAPI m1 = getStage1Market();
+                SectorEntityToken anchor = (m1 != null) ? findCourierAnchor(m1) : courierFleet;
+                if (COURIER_MODE_BURNED.equals(stage1Method)) {
+                    courierFleet.addAssignment(FleetAssignment.ORBIT_AGGRESSIVE, anchor, 120f,
+                            "holding near the jump point awaiting extraction");
+                } else {
+                    courierFleet.addAssignment(FleetAssignment.ORBIT_PASSIVE, anchor, 180f,
+                            "holding position at a dead-drop relay buoy");
+                }
             }
         } else if (STAGE_THREE_BODIES.equals(stage) && getStage2Market() == null) {
             failQuest();
@@ -331,7 +355,9 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
     public MarketAPI getStage1Market() {
         SectorAPI sector = Global.getSector();
         MarketAPI m = ORA_People.getLiveMarket(sector, getStage1MarketId());
-        if (m == null || !ORA_People.ORA_FACTION_ID.equals(m.getFactionId())) {
+        // Freeze Stage 1 market once the courier has already spawned in that system
+        if (!STAGE_RELAY.equals(stage)
+                && (m == null || !ORA_People.ORA_FACTION_ID.equals(m.getFactionId()))) {
             m = ORA_People.resolveStage1Market(sector);
             if (m != null) {
                 stage1MarketId = m.getId();
@@ -438,6 +464,7 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
         fmem.set(MemFlags.MEMORY_KEY_MAKE_AGGRESSIVE, true);
         fmem.set(MemFlags.MEMORY_KEY_EVERYONE_JOINS_BATTLE_AGAINST, true);
         fmem.set(MemFlags.MEMORY_KEY_NO_REP_IMPACT, true);
+        fmem.set(MemFlags.FLEET_DO_NOT_IGNORE_PLAYER, true);
         fmem.set(COURIER_MODE_KEY, COURIER_MODE_BURNED);
         this.stage1Method = COURIER_MODE_BURNED;
         if (fleet.getAI() instanceof ModularFleetAIAPI) {
@@ -479,6 +506,9 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
         this.outcome = OUTCOME_EXPOSE;
         this.ambushDefeatedAtCompletion = false;
         this.stage = STAGE_DONE;
+        if (sector != null) {
+            sector.getMemoryWithoutUpdate().set(ORA_People.HARMONIC_ECHO_COMPLETED_KEY, true);
+        }
         syncMemoryFlags();
         syncTargetTokens();
 
@@ -529,6 +559,9 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
         this.outcome = chosenOutcome;
         this.ambushDefeatedAtCompletion = defeatedAmbush;
         this.stage = STAGE_DONE;
+        if (sector != null) {
+            sector.getMemoryWithoutUpdate().set(ORA_People.HARMONIC_ECHO_COMPLETED_KEY, true);
+        }
         syncMemoryFlags();
 
         if (OUTCOME_KESTREL.equals(chosenOutcome)) {
@@ -630,7 +663,11 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
         fmem.unset(MemFlags.MEMORY_KEY_MAKE_HOSTILE);
         fmem.unset(MemFlags.MEMORY_KEY_MAKE_AGGRESSIVE);
         fmem.unset(MemFlags.MEMORY_KEY_EVERYONE_JOINS_BATTLE_AGAINST);
+        fmem.unset(MemFlags.FLEET_IGNORES_OTHER_FLEETS);
+        fmem.unset(MemFlags.FLEET_IGNORED_BY_OTHER_FLEETS);
+        fmem.unset(MemFlags.FLEET_DO_NOT_IGNORE_PLAYER);
         fmem.set(MemFlags.MEMORY_KEY_MAKE_NON_HOSTILE, true);
+        Misc.makeUnimportant(fleet, "ora_harmonic_courier");
         if (fleet.getAI() instanceof ModularFleetAIAPI) {
             ModularFleetAIAPI mAI = (ModularFleetAIAPI) fleet.getAI();
             if (mAI.getTacticalModule() != null) {
@@ -650,7 +687,11 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
         fmem.unset(MemFlags.MEMORY_KEY_MAKE_HOSTILE);
         fmem.unset(MemFlags.MEMORY_KEY_MAKE_AGGRESSIVE);
         fmem.unset(MemFlags.MEMORY_KEY_EVERYONE_JOINS_BATTLE_AGAINST);
+        fmem.unset(MemFlags.FLEET_IGNORES_OTHER_FLEETS);
+        fmem.unset(MemFlags.FLEET_IGNORED_BY_OTHER_FLEETS);
+        fmem.unset(MemFlags.FLEET_DO_NOT_IGNORE_PLAYER);
         fmem.set(MemFlags.MEMORY_KEY_MAKE_NON_HOSTILE, true);
+        Misc.makeUnimportant(fleet, "ora_harmonic_ambush");
         if (fleet.getAI() instanceof ModularFleetAIAPI) {
             ModularFleetAIAPI mAI = (ModularFleetAIAPI) fleet.getAI();
             if (mAI.getTacticalModule() != null) {
@@ -659,6 +700,20 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
         }
         fleet.clearAssignments();
         Misc.giveStandardReturnToSourceAssignments(fleet, true);
+    }
+
+    private static SectorEntityToken findCourierAnchor(MarketAPI stage1Market) {
+        SectorEntityToken stage1Entity = stage1Market.getPrimaryEntity();
+        SectorEntityToken anchor = stage1Entity;
+        if (stage1Market.getStarSystem() != null) {
+            for (SectorEntityToken jp : stage1Market.getStarSystem().getJumpPoints()) {
+                if (jp != null && Misc.getDistance(jp.getLocation(), stage1Entity.getLocation()) > 900f) {
+                    anchor = jp;
+                    break;
+                }
+            }
+        }
+        return anchor;
     }
 
     private void syncMemoryFlags() {
@@ -729,9 +784,13 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
         MemoryAPI fmem = fleet.getMemoryWithoutUpdate();
         fmem.set(COURIER_MODE_KEY, stage1Method);
         fmem.set(MemFlags.MEMORY_KEY_NO_REP_IMPACT, true);
+        fmem.set(MemFlags.FLEET_IGNORES_OTHER_FLEETS, true);
+        fmem.set(MemFlags.FLEET_IGNORED_BY_OTHER_FLEETS, true);
+        Misc.makeImportant(fleet, "ora_harmonic_courier");
         if (burned) {
             fmem.set(MemFlags.MEMORY_KEY_MAKE_AGGRESSIVE, true);
             fmem.set(MemFlags.MEMORY_KEY_EVERYONE_JOINS_BATTLE_AGAINST, true);
+            fmem.set(MemFlags.FLEET_DO_NOT_IGNORE_PLAYER, true);
         } else {
             fmem.set(MemFlags.MEMORY_KEY_MAKE_NON_HOSTILE, true);
         }
@@ -758,15 +817,7 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
             hasNamedFlagship = true;
         }
 
-        SectorEntityToken anchor = stage1Entity;
-        if (stage1Market.getStarSystem() != null) {
-            for (SectorEntityToken jp : stage1Market.getStarSystem().getJumpPoints()) {
-                if (jp != null && Misc.getDistance(jp.getLocation(), stage1Entity.getLocation()) > 900f) {
-                    anchor = jp;
-                    break;
-                }
-            }
-        }
+        SectorEntityToken anchor = findCourierAnchor(stage1Market);
         Vector2f baseLoc = anchor.getLocation();
         float angleRad = (float) (random.nextDouble() * Math.PI * 2.0);
         float spawnDist = 380f;
@@ -831,8 +882,13 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
 
         fleet.setName("Third Assembly Monitor Detachment");
         fleet.setNoFactionInName(true);
-        fleet.getMemoryWithoutUpdate().set(MemFlags.MEMORY_KEY_MAKE_AGGRESSIVE, true);
-        fleet.getMemoryWithoutUpdate().set(MemFlags.MEMORY_KEY_EVERYONE_JOINS_BATTLE_AGAINST, true);
+        MemoryAPI ambushMem = fleet.getMemoryWithoutUpdate();
+        ambushMem.set(MemFlags.MEMORY_KEY_MAKE_AGGRESSIVE, true);
+        ambushMem.set(MemFlags.MEMORY_KEY_EVERYONE_JOINS_BATTLE_AGAINST, true);
+        ambushMem.set(MemFlags.FLEET_IGNORES_OTHER_FLEETS, true);
+        ambushMem.set(MemFlags.FLEET_IGNORED_BY_OTHER_FLEETS, true);
+        ambushMem.set(MemFlags.FLEET_DO_NOT_IGNORE_PLAYER, true);
+        Misc.makeImportant(fleet, "ora_harmonic_ambush");
 
         PersonAPI commander = Global.getFactory().createPerson();
         commander.setId(MONITOR_COMMANDER_ID);
@@ -1066,9 +1122,14 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
             if (STAGE_DONE.equals(stage)
                     && Global.getSector() != null
                     && !Global.getSector().getMemoryWithoutUpdate().getBoolean(ASSEMBLY_BOUNTY_SUCCEEDED_KEY)) {
-                info.addPara("Follow-up lead: speak with %s, %s, or %s to take the priority contract against "
-                        + "High Knight %s (Vigil of Diana Maal).",
-                        opad, hl, "Director Kestrel", "Steward Vale", "Sera Marlow", "Cassian Vance");
+                org.magiclib.bounty.MagicBountyCoordinator coord = org.magiclib.bounty.MagicBountyCoordinator.getInstance();
+                boolean permanentlyClosed = coord != null && coord.getCompletedBounties() != null
+                        && coord.getCompletedBounties().contains(ASSEMBLY_BOUNTY_ID);
+                if (!permanentlyClosed) {
+                    info.addPara("Follow-up lead: speak with %s, %s, or %s to take the priority contract against "
+                            + "High Knight %s (Vigil of Diana Maal).",
+                            opad, hl, "Director Kestrel", "Steward Vale", "Sera Marlow", "Cassian Vance");
+                }
             }
         }
     }
@@ -1171,6 +1232,9 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
                     flagshipLost = true;
                 }
             }
+            if (flagshipLost) {
+                playerInvolvedBattle = true;
+            }
             boolean fleetEliminated = fleet == null || !fleet.isAlive() || fleet.getFleetPoints() <= 0;
             if (fleetEliminated || (playerWonBattle && flagshipLost)) {
                 resolve();
@@ -1242,6 +1306,9 @@ public class ORA_HarmonicEchoIntel extends BaseIntelPlugin {
                         || !flagshipCommanderId.equals(fleet.getFlagship().getCaptain().getId())) {
                     flagshipLost = true;
                 }
+            }
+            if (flagshipLost) {
+                playerInvolvedBattle = true;
             }
             boolean fleetEliminated = fleet == null || !fleet.isAlive() || fleet.getFleetPoints() <= 0;
             if (fleetEliminated || (playerWonBattle && flagshipLost)) {

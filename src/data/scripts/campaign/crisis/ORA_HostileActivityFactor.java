@@ -52,6 +52,8 @@ public class ORA_HostileActivityFactor extends BaseHostileActivityFactor impleme
     public static final String DEFEATED_EXPEDITION_KEY = "$ora_defeatedExpedition";
     public static final String SIGNED_ACCORD_KEY = "$ora_signedAccord";
     public static final String BROKE_ACCORD_KEY = "$ora_brokeAccord";
+    public static final String ACCORD_VIOLATION_DAYS_KEY = "$ora_accord_violation_days";
+    public static final float ACCORD_VIOLATION_GRACE_DAYS = 7f;
     public static final String INSPECTOR_FLEET_FLAG = "$ora_crisisInspector";
     public static final String EXPORT_BONUS_MOD_ID = "ora_crisis_trade_autonomy";
     public static final float EXPORT_BONUS_MULT = 0.15f;
@@ -72,10 +74,9 @@ public class ORA_HostileActivityFactor extends BaseHostileActivityFactor impleme
     }
 
     public static boolean isSignedAccord() {
-        if (!Global.getSector().getPlayerMemoryWithoutUpdate().getBoolean(SIGNED_ACCORD_KEY)) {
-            return false;
-        }
-        return !hasAccordViolation();
+        // Keep returning true during the 7-day breach grace period so crisis pressure stays paused
+        // until checkAndEnforceAccordBreach() actually revokes SIGNED_ACCORD_KEY.
+        return Global.getSector().getPlayerMemoryWithoutUpdate().getBoolean(SIGNED_ACCORD_KEY);
     }
 
     public static boolean isBrokeAccord() {
@@ -96,17 +97,48 @@ public class ORA_HostileActivityFactor extends BaseHostileActivityFactor impleme
     }
 
     public static void checkAndEnforceAccordBreach() {
-        if (!Global.getSector().getPlayerMemoryWithoutUpdate().getBoolean(SIGNED_ACCORD_KEY)) {
+        checkAndEnforceAccordBreach(ACCORD_VIOLATION_GRACE_DAYS);
+    }
+
+    public static void checkAndEnforceAccordBreach(float elapsedDays) {
+        com.fs.starfarer.api.campaign.rules.MemoryAPI playerMem = Global.getSector().getPlayerMemoryWithoutUpdate();
+        if (!playerMem.getBoolean(SIGNED_ACCORD_KEY)) {
+            playerMem.unset(ACCORD_VIOLATION_DAYS_KEY);
             return;
         }
         if (!hasAccordViolation()) {
+            playerMem.unset(ACCORD_VIOLATION_DAYS_KEY);
             return;
         }
-        Global.getSector().getPlayerMemoryWithoutUpdate().unset(SIGNED_ACCORD_KEY);
-        Global.getSector().getPlayerMemoryWithoutUpdate().set(BROKE_ACCORD_KEY, true);
 
         FactionAPI ora = Global.getSector().getFaction(ORA_People.ORA_FACTION_ID);
         boolean wasHostile = ora != null && ora.isHostileTo(Factions.PLAYER);
+        float prevDays = playerMem.getFloat(ACCORD_VIOLATION_DAYS_KEY);
+        float nextDays = prevDays + Math.max(0f, elapsedDays);
+
+        // Give a 7-day grace period for newly captured Free Ports or brief third-party commission wars
+        if (nextDays < ACCORD_VIOLATION_GRACE_DAYS) {
+            playerMem.set(ACCORD_VIOLATION_DAYS_KEY, nextDays);
+            if (prevDays <= 0f && Global.getSector().getCampaignUI() != null) {
+                MessageIntel warn = new MessageIntel();
+                warn.addLine("Reconstruction Accord breach warning", Misc.getNegativeHighlightColor());
+                String reason = wasHostile
+                        ? "End hostilities with the Outer Rim Alliance within 7 days or your charter will be revoked."
+                        : "Cease Harvested Organ exports within 7 days (e.g., on newly captured Free Ports) or your charter will be revoked.";
+                warn.addLine(BaseIntelPlugin.BULLET + reason, Misc.getTextColor());
+                if (ora != null) {
+                    warn.setIcon(ora.getCrest());
+                }
+                warn.setSound(Sounds.REP_LOSS);
+                Global.getSector().getCampaignUI().addMessage(warn, MessageClickAction.COLONY_INFO);
+            }
+            return;
+        }
+
+        playerMem.unset(ACCORD_VIOLATION_DAYS_KEY);
+        playerMem.unset(SIGNED_ACCORD_KEY);
+        playerMem.set(BROKE_ACCORD_KEY, true);
+
         if (!wasHostile) {
             Misc.adjustRep(-0.05f, RepLevel.VENGEFUL, ORA_People.ORA_FACTION_ID,
                     0f, RepLevel.NEUTRAL, null, null);
@@ -139,7 +171,9 @@ public class ORA_HostileActivityFactor extends BaseHostileActivityFactor impleme
      * and aborting any pending stage or en-route Peacekeeping Expedition.
      */
     public static void signReconstructionAccord() {
-        Global.getSector().getPlayerMemoryWithoutUpdate().set(SIGNED_ACCORD_KEY, true);
+        com.fs.starfarer.api.campaign.rules.MemoryAPI playerMem = Global.getSector().getPlayerMemoryWithoutUpdate();
+        playerMem.set(SIGNED_ACCORD_KEY, true);
+        playerMem.unset(ACCORD_VIOLATION_DAYS_KEY);
 
         HostileActivityEventIntel ha = HostileActivityEventIntel.get();
         if (ha != null) {
@@ -153,6 +187,40 @@ public class ORA_HostileActivityFactor extends BaseHostileActivityFactor impleme
         ORA_PeacekeepingExpedition active = ORA_PeacekeepingExpedition.get();
         if (active != null && !active.isEnding() && !active.isEnded() && !active.isAborted()) {
             active.abortWithoutReward();
+        }
+        clearInspectorHostility();
+    }
+
+    public static void clearInspectorHostility() {
+        String reason = "ORACrisisResolved";
+        for (MarketAPI m : Misc.getPlayerMarkets(false)) {
+            if (m == null || m.getContainingLocation() == null) {
+                continue;
+            }
+            for (CampaignFleetAPI fleet : m.getContainingLocation().getFleets()) {
+                if (fleet == null || !fleet.isAlive()) {
+                    continue;
+                }
+                if (fleet.getMemoryWithoutUpdate().getBoolean(INSPECTOR_FLEET_FLAG)) {
+                    fleet.getMemoryWithoutUpdate().unset(INSPECTOR_FLEET_FLAG);
+                    Misc.setFlagWithReason(fleet.getMemoryWithoutUpdate(),
+                            com.fs.starfarer.api.impl.campaign.ids.MemFlags.MEMORY_KEY_MAKE_HOSTILE,
+                            reason, false, 0f);
+                    fleet.getMemoryWithoutUpdate().unset(
+                            com.fs.starfarer.api.impl.campaign.ids.MemFlags.MEMORY_KEY_MAKE_HOSTILE);
+                    fleet.getMemoryWithoutUpdate().set(
+                            com.fs.starfarer.api.impl.campaign.ids.MemFlags.MEMORY_KEY_MAKE_NON_HOSTILE, true);
+                    if (fleet.getAI() instanceof com.fs.starfarer.api.campaign.ai.ModularFleetAIAPI) {
+                        com.fs.starfarer.api.campaign.ai.ModularFleetAIAPI mAI =
+                                (com.fs.starfarer.api.campaign.ai.ModularFleetAIAPI) fleet.getAI();
+                        if (mAI.getTacticalModule() != null) {
+                            mAI.getTacticalModule().forceTargetReEval();
+                        }
+                    }
+                    fleet.clearAssignments();
+                    Misc.giveStandardReturnToSourceAssignments(fleet, true);
+                }
+            }
         }
     }
 
@@ -269,10 +337,12 @@ public class ORA_HostileActivityFactor extends BaseHostileActivityFactor impleme
         label.setHighlight("Alliance", "domestic goods and food exports");
         label.setHighlightColors(c, Misc.getPositiveHighlightColor());
 
-        String kestrelMarket = ORA_People.getKestrelMarketDisplayName().replace("%", "%%");
         stage.beginResetReqList(info, true, "crisis", opad);
-        info.addPara("Sign the Reconstruction Accord with %s on " + kestrelMarket,
-                0f, c, "Director Elaine Kestrel");
+        if (ORA_People.isStoryModeAvailable()) {
+            String kestrelMarket = ORA_People.getKestrelMarketDisplayName().replace("%", "%%");
+            info.addPara("Sign the Reconstruction Accord with %s on " + kestrelMarket,
+                    0f, c, "Director Elaine Kestrel");
+        }
         info.addPara("Accept an %s", 0f, c, "Outer Rim Alliance Commission");
         info.addPara("Cease contraband exports and resolve territorial overlap with Alliance worlds", 0f);
         stage.endResetReqList(info, false, "crisis", -1, -1);
@@ -300,7 +370,8 @@ public class ORA_HostileActivityFactor extends BaseHostileActivityFactor impleme
             if (isCrisisResolved()) {
                 return 0f;
             }
-            if (ORA_PeacekeepingExpedition.get() != null) {
+            ORA_PeacekeepingExpedition active = ORA_PeacekeepingExpedition.get();
+            if (active != null && !active.isEnded() && !active.isEnding() && !active.isAborted()) {
                 return 0f;
             }
             MarketAPI source = findSourceMarket();
@@ -338,10 +409,13 @@ public class ORA_HostileActivityFactor extends BaseHostileActivityFactor impleme
             checkInterval = new IntervalUtil(0.25f, 0.5f);
         }
         boolean tickCheck = false;
-        checkInterval.advance(Misc.getDays(amount));
+        float dt = Misc.getDays(amount);
+        // IntervalUtil resets elapsed on the *next* advance() call after firing, so avoid double-counting
+        float elapsedForTick = checkInterval.intervalElapsed() ? dt : (checkInterval.getElapsed() + dt);
+        checkInterval.advance(dt);
         if (checkInterval.intervalElapsed()) {
             tickCheck = true;
-            checkAndEnforceAccordBreach();
+            checkAndEnforceAccordBreach(elapsedForTick);
         }
 
         EventStageData stage = intel.getDataFor(Stage.HA_EVENT);
@@ -361,6 +435,7 @@ public class ORA_HostileActivityFactor extends BaseHostileActivityFactor impleme
             if (hasActiveExpedition) {
                 active.abortWithoutReward();
             }
+            clearInspectorHostility();
             return;
         }
         if (!tickCheck) {

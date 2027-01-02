@@ -21,6 +21,7 @@ public class ORA_SporeShipTerraforming extends BaseMarketConditionPlugin {
     private static final float STABILITY_BONUS = 1f;
     private static final float ACCESSIBILITY_BONUS = 0.10f;
     private static final float DORMANT_HAZARD_REDUCTION = -0.10f;
+    private boolean suppressedByUs = false;
 
     @Override
     public void apply(String id) {
@@ -36,15 +37,17 @@ public class ORA_SporeShipTerraforming extends BaseMarketConditionPlugin {
         if (alliance) {
             if (!wasSuppressed) {
                 market.suppressCondition(Conditions.POLLUTION);
+                suppressedByUs = true;
                 reapplyPollutionIfPresent(market);
             }
             market.getStability().modifyFlat(id, STABILITY_BONUS, "Spore-ship reconstruction support");
             market.getAccessibilityMod().modifyFlat(id, ACCESSIBILITY_BONUS, "Spore-ship orbital logistics");
         } else {
-            if (wasSuppressed) {
+            if (suppressedByUs && wasSuppressed) {
                 market.unsuppressCondition(Conditions.POLLUTION);
                 reapplyPollutionIfPresent(market);
             }
+            suppressedByUs = false;
             market.getHazard().modifyFlat(id, DORMANT_HAZARD_REDUCTION, "Residual Spore-ship bio-scrubbers");
         }
     }
@@ -54,10 +57,11 @@ public class ORA_SporeShipTerraforming extends BaseMarketConditionPlugin {
         if (market == null) {
             return;
         }
-        if (market.isConditionSuppressed(Conditions.POLLUTION)) {
+        if (suppressedByUs && market.isConditionSuppressed(Conditions.POLLUTION)) {
             market.unsuppressCondition(Conditions.POLLUTION);
             reapplyPollutionIfPresent(market);
         }
+        suppressedByUs = false;
         market.getStability().unmodifyFlat(id);
         market.getAccessibilityMod().unmodifyFlat(id);
         market.getHazard().unmodifyFlat(id);

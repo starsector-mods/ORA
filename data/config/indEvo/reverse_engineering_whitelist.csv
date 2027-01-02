@@ -1,7 +1,7 @@
 id
 # NOTES
 # Ship IDs entered here will be allowed by the Engineering hub (Reverse Engineering ship hulls).
-# Rare capital hulls (ora_discernment, ora_enlightenment) are intentionally excluded.
+# Rare capital hulls (ora_discernment and ora_enlightenment) are intentionally excluded.
 ora_ascension
 ora_bliss
 ora_mirth

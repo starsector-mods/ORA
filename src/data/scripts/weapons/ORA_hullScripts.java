@@ -96,6 +96,8 @@ public class ORA_hullScripts implements EveryFrameWeaponEffectPlugin {
             if (!cleanedOnDeath) {
                 cleanedOnDeath = true;
                 init = false;
+                deltaTurnAcceleration = 0f;
+                deltaVelocity = new Vector2f();
                 for (WeaponAPI w : THRUSTERS) {
                     if (w != null && w.getAnimation() != null) {
                         w.getAnimation().setFrame(0);
@@ -109,6 +111,8 @@ public class ORA_hullScripts implements EveryFrameWeaponEffectPlugin {
         if (SYSTEM != null && SYSTEM.isActive()) {
             if (!init){
                 init=true;
+                deltaTurnAcceleration = 0f;
+                deltaVelocity = new Vector2f();
                 previousTurnAcceleration=SHIP.getAngularVelocity();
                 previousVelocity = new Vector2f(SHIP.getVelocity());
             }
@@ -159,6 +163,8 @@ public class ORA_hullScripts implements EveryFrameWeaponEffectPlugin {
             }
         } else if (init) {
             init = false;
+            deltaTurnAcceleration = 0f;
+            deltaVelocity = new Vector2f();
             for (WeaponAPI w : THRUSTERS) {
                 if (w != null && w.getAnimation() != null) {
                     w.getAnimation().setFrame(0);

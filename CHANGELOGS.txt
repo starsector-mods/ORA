@@ -3,7 +3,7 @@ ORA
 1.1
 
 CAMPAIGN, QUESTS & COLONY CRISIS:
-  - Added 3 persistent named contacts (works on both new games and existing saves, in standard Corvus and Nexerelin random sectors):
+  - Added 3 persistent named contacts (Corvus mode; works on both new games and existing saves, cleanly disabled in Nexerelin random sectors):
     * Director Elaine Kestrel (Poincaré / Devaney Trade Hub) — automatically introduced after completing either the Shuffle Station Scavengers or Omale Penal Breakout bounty
     * Steward Soren Vale (Marble / Spore-Ship)
     * Sera Marlow of the Casaba Syndicate (Satiate / Famine Orbital)
@@ -17,16 +17,19 @@ CAMPAIGN, QUESTS & COLONY CRISIS:
   - Added an Outer Rim Alliance Colony Crisis event:
     * Triggered by colonizing inside ORA-held systems, exporting Harvested Organs, or operating large nearby Free Ports
     * Dispatches non-bombardment Peacekeeping Enforcement Expeditions that can be resolved by taking an ORA Commission, signing the Outer Rim Reconstruction Accord with Director Kestrel (250,000 credits or Cooperative standing, provided you do not export Harvested Organs), or defeating the expedition (+15% Domestic Goods and Food export bonus)
-  - Activated Alliance Conservation Methods natively across your fleet while holding an ORA Commission (-15% monthly supply maintenance up to 4 supplies/month and -15% ship crew salary), and excluded rare ORA capitals from IndEvo hull printing/reverse-engineering whitelists
+  - Removed Alliance Conservation Methods (kept as a hidden no-op stub for save compatibility) and excluded rare ORA capitals from IndEvo hull printing/reverse-engineering whitelists
+  - Properly disabled Corvus-only story content in Nexerelin Random Sector mode (VIP contacts, "The Harmonic Echo", Clinic bar event, and story MagicBounties), gated the Cassian Vance bounty behind "The Harmonic Echo" completion on public boards, made the Archivist bar event mode-aware, and added dynamic combat/diplomatic fallback unlocks so all 9 paintjob families remain earnable in random sectors
+  - Fixed a critical infinite loot duplication exploit on Ailment's collapsed spaceport (expired flag), 9 one-time VIP lore/post-quest/Vance debrief flags expiring immediately, MagicBounty lockout on expiry/NPC kill (set repeatable on fail), missing target markers and third-party interference on Quiet Interval and Chorus of Toban, courier auto-skip on despawn, Stage 1 target mutation mid-relay, Stage 2 exit/back option and docking-refusal bypasses, unaffordable option disables, Sera Marlow Vance handoff after MARLOW/EXPOSE endings, ghost VIPs on conquered markets and pre-1.1 Random Sector saves, Colony Crisis abort incorrectly showing "Successful" and lingering hostile oversight patrols, a 7-day Accord breach grace period (including pre-crisis checks), uncollected station-cache cargo deletion, missing ESC shortcuts on Extended Mode abandoned stations, Clinic bar hostility/repeat-farming/drink-cost checks, and Spore-Ship pollution unsuppression clobbering third-party mods
   - Fixed a new-game star map crash, a nebula texture crash and 4x4 cloud tiling in Valis, Joy's secondary star corona and binary barycenter jump-point drift, Aquaculture eligibility on Camillia's ocean world type, ORA hostility toward Remnant/Threat/Dweller forces, Extended Mode salvage access on Malachite asteroid caches and Ailment's collapsed spaceport, MagicBounty credit scaling and stolen ORA escort loadouts, hostile ORA fleet hails, ring/station orbit overlap in Malachite, Suffering's planet description, Miner Revelations spawning in combat fleets, and missing Ascension blueprint unlocks in the Alliance Tech Package
 
 SHIP SYSTEMS, WEAPONS & VARIANTS:
   - Reworked Solid State Capacitors (Bliss, Mirth, Harmony, and Revelation — replacing Compact Fortress Shield on Bliss) into a 2-charge energy weapon overclock (4s active, no chargedown delay, 2.5s cooldown, 20s charge regen, venting unlocked):
     * +100% energy weapon fire rate (halving chargeup, burst delay, and cooldown), -50% energy weapon flux cost (keeping flux per second neutral), and +50% energy projectile speed (including Calling Scatterer and Invocation Launcher orbs)
-  - Reworked Arc Emitter (Sanctuary, Grace, and Elevation) into a 3-charge chaining EMP barrage (800 range, 1.1s burst, 3s cooldown, 16.7s charge regen, flat 600 flux/use):
+  - Reworked Arc Emitter (Sanctuary and Elevation) into a 3-charge chaining EMP barrage (800 range, 1.1s burst, 3s cooldown, 16.7s charge regen, flat 600 flux/use):
     * Fires 3 arcs dealing 200 Kinetic + 650 EMP damage each, intercepting close heavy torpedoes or dense missile swarms first and otherwise striking your locked target or nearby enemy ships
     * Each arc chains to up to 2 nearby hostile ships, fighters, or missiles within 300 range for 100 Kinetic + 325 EMP damage
-    * Arcs striking exposed enemy armor or hull cook off the nearest loaded missile mount—temporarily disabling it, destroying 1 round on finite-ammo launchers, and inflicting 75/125/200 internal High-Explosive damage (S/M/L)
+    * Arcs striking exposed enemy armor or hull cook off the nearest loaded missile mount—temporarily disabling it, destroying 1 round on finite-ammo launchers, and inflicting 75/125/200 internal High-Explosive damage (S/M/L); excludes system/hidden mounts and spreads pulses across intact racks
+  - Added Bulwark Shield (Grace) — an inferior, weapon-enabled Fortress Shield expanding to a full 360-degree bubble with -35% shield damage taken at 0.015x max flux/s hard-flux drain (0.3s in / 0.35s out, 1.5s cooldown, venting locked), native 1-press shield auto-raise, and break-even-aware AI
   - Renamed Newton Slinger to Newtonian Sling
   - Removed finite ammo from all ship-mounted ORA weapons (fighter weapons unchanged) and rebalanced weapon pacing:
     * Animus Blaster: infinite ammo, base cooldown adjusted to 9.5s with full shielded-target autofire support
@@ -38,11 +41,12 @@ SHIP SYSTEMS, WEAPONS & VARIANTS:
     * Invocation Launcher: sub-lance range increased to 550 with per-frame terminal split and continuous infinite-ammo firing
   - Sharpened ship roles and overhauled all 55 stock combat variants (+ 1 Frontier miner variant):
     * Reinforced Bliss (2100 hull, 260 armor, 4500 flux, 240 dissipation, 0.55/105-deg shield), Revelation (14000 flux, 0.6 shield), and Discernment (16000 flux, 305 OP)
-    * Built Alliance Broadside Optics into Grace (12 DP) and Elevation (15 DP), moved both onto Arc Emitter to diversify the roster (4 Solid State / 3 Arc Emitter / 3 Coordination / 2 Attitude / 1 Newtonian Sling), raised ORA faction carrier doctrine weight (2 -> 3), adjusted Harmony to 11 DP, merged Alliance Broadsider Shield directly into Xeno-warfare Design, added faint tactical link tethers to Coordinated Engagement, and fixed Wisdom's built-in weapon slots
+    * Built Alliance Broadside Optics into Grace (12 DP) and Elevation (15 DP), assigned Grace to Bulwark Shield and Elevation to Arc Emitter to diversify the roster (4 Solid State / 3 Coordinated Engagement / 2 Attitude / 2 Arc Emitter / 1 Bulwark / 1 Newtonian Sling), raised ORA faction carrier doctrine weight (2 -> 3), adjusted Harmony to 11 DP, merged Alliance Broadsider Shield directly into Xeno-warfare Design, added faint tactical link tethers to Coordinated Engagement, and fixed Wisdom's built-in weapon slots
     * Filled all 21 previously empty weapon mounts across Mirth, Elevation, and Discernment variants, removed obsolete/conflicting hullmods (Recovery Shuttles, ECCM range penalties, Defensive Targeting Array on bomber carriers, dead Magazines/Expanded Missile Racks), added flux capacitors and Alliance Broadside Optics across stock builds, and separated mixed weapon groups
-  - Fixed Recital Deliverer double-counting rate-of-fire boosts and missing ramp steps at high fire rates
+  - Fixed Recital Deliverer double-counting rate-of-fire boosts and missing ramp steps at high fire rates, Sempiternal Repeater replaying charge-up audio/flash on chargedown, residual Attitude Thrusters RCS acceleration leaking across bursts, and baseHullId detection for autofire AI
   - Added select vanilla High-Tech energy projectile weapons and DEM missiles to stock ORA variants
-  - Rewrote all ship system tooltips into clear one-line summaries (with full stats in expanded lore) and polished all 17 ship descriptions
+  - Rewrote all 37 ORA ship, fighter, weapon, and ship system lore entries plus all 3 active hullmod descriptions into cohesive, clear prose (with full stats in expanded tooltips)
+  - Fixed unquoted commas in IndEvo printing/reverse-engineering whitelist comments
 
 COMBAT AI:
   - Fixed Enlightenment and Beatitude swerving or spinning sideways while approaching targets or following move orders with Attitude Thrusters
@@ -54,8 +58,8 @@ COMBAT AI:
 PAINTJOBS:
   - Overhauled 6 ship livery families (Diable Vanguard, Scy Aegis, Vernal Bloom, Solstice Azure, Equinox Ember, Boreal Frost) and rebuilt weapon turret sprites across all 8 unlockable themes for cleaner contrast in combat
   - Tied the 8 new paintjob themes to 4 combat and 4 diplomatic milestones (the 5 classic liveries remain unlocked from the start, and Imperial unlocks at Friendly standing or with an ORA Commission):
-    * Combat unlocks: Equinox Ember (Shuffle Station Scavengers bounty), Red Fractal (Omale Penal Breakout bounty), Crimson Obsidian (Ghosts of the Third Assembly bounty), Diable Vanguard (defeat a Diable Avionics fleet, or a large hostile fleet using an ORA ship if Diable is not installed)
-    * Diplomatic unlocks: Scy Aegis (Friendly with Scy Nation, or Tri-Tachyon if Scy is not installed), Vernal Bloom (sign the Reconstruction Accord or reach Cooperative with ORA), Boreal Frost (deliver the archive in "The Harmonic Echo"), Solstice Azure (Friendly with Independents)
+    * Combat unlocks: Equinox Ember (Shuffle Station Scavengers bounty), Red Fractal (Omale Penal Breakout bounty), Crimson Obsidian (Ghosts of the Third Assembly bounty), Diable Vanguard (defeat a 50+ FP Diable Avionics fleet; requires Diable Avionics)
+    * Diplomatic unlocks: Scy Aegis (Friendly with Scy Nation; requires Scy Nation), Vernal Bloom (sign the Reconstruction Accord or reach Cooperative with ORA), Boreal Frost (deliver the archive in "The Harmonic Echo"), Solstice Azure (Friendly with Independents)
 
 1.0
 

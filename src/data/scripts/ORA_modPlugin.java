@@ -61,8 +61,14 @@ public class ORA_modPlugin extends BaseModPlugin {
             return null;
         }
         ShipAPI ship = weapon.getShip();
-        if (ship.getHullSpec() == null || ship.getHullSpec().getHullId() == null
-                || !ship.getHullSpec().getHullId().startsWith("ora_")) {
+        if (ship.getHullSpec() == null) {
+            return null;
+        }
+        String baseId = ship.getHullSpec().getBaseHullId();
+        String hullId = ship.getHullSpec().getHullId();
+        boolean isOra = (baseId != null && baseId.startsWith("ora_"))
+                || (hullId != null && hullId.startsWith("ora_"));
+        if (!isOra) {
             return null;
         }
         if (ORA_missileDiscipline.isExemptLauncher(weapon)) {
@@ -93,10 +99,19 @@ public class ORA_modPlugin extends BaseModPlugin {
             ORA_PaintjobUtil.cleanupDeletedPaintjobsInFleet(sector.getPlayerFleet());
         }
 
+        // Sync Corvus story-mode flag for MagicBounty trigger_memKeys_all gating
+        ORA_People.syncStoryModeFlag();
+        // Backfill sector-level Harmonic Echo completion key for existing saves
+        if (ORA_HarmonicEchoIntel.STAGE_DONE.equals(
+                sector.getPlayerMemoryWithoutUpdate().getString(ORA_HarmonicEchoIntel.QUEST_STAGE_KEY))) {
+            sector.getMemoryWithoutUpdate().set(ORA_People.HARMONIC_ECHO_COMPLETED_KEY, true);
+        }
+
         // Register ORA atmospheric bar event creators (guarded against duplicate registration)
         BarEventManager barManager = BarEventManager.getInstance();
         if (barManager != null) {
-            if (!barManager.hasEventCreator(ORA_ClinicBarEvent.Creator.class)) {
+            if (ORA_People.isStoryModeAvailable()
+                    && !barManager.hasEventCreator(ORA_ClinicBarEvent.Creator.class)) {
                 barManager.addEventCreator(new ORA_ClinicBarEvent.Creator());
             }
             if (!barManager.hasEventCreator(ORA_ArchivistBarEvent.Creator.class)) {
@@ -124,8 +139,8 @@ public class ORA_modPlugin extends BaseModPlugin {
             sector.addScript(activeQuest);
         }
 
-        // Immediate check + transient script for progression paintjobs, bounty handshakes, commission crew & VIP relocation
-        ORA_CommissionedCrew.syncPlayerFleet();
+        // Strip removed legacy hullmods and run initial check + transient script for paintjobs, bounties & VIPs
+        ORA_CommissionedCrew.stripLegacyHullmods();
         checkAndUnlockProgressionPaintjobs();
         ORA_People.checkBountyContactHandshakes();
         if (!sector.hasTransientScript(ORA_PaintjobUnlockScript.class)) {
@@ -139,11 +154,15 @@ public class ORA_modPlugin extends BaseModPlugin {
         if (!haveNexerelin || ORA_NexIntegration.isCorvusMode()) {
             new ORA_gen().generate(Global.getSector());
         }
-        SharedData.getData().getPersonBountyEventData().addParticipatingFaction("ORA");
+        ORA_People.syncStoryModeFlag();
     }
 
     @Override
     public void onNewGameAfterEconomyLoad() {
+        ORA_People.syncStoryModeFlag();
+        if (ORA_People.findLargestLiveOraMarket(Global.getSector()) != null) {
+            SharedData.getData().getPersonBountyEventData().addParticipatingFaction("ORA");
+        }
         boolean hasIndEvo = Global.getSettings().getModManager().isModEnabled("IndEvo");
 
         // special admins
@@ -193,11 +212,9 @@ public class ORA_modPlugin extends BaseModPlugin {
     }
 
     /**
-     * Lightweight transient campaign script syncing ORA Commissioned Crew hullmods (~0.35s real-time,
-     * including while paused in Refit/Dialog) and checking ORA paintjob / VIP state once per game day.
+     * Lightweight transient campaign script checking ORA paintjob / VIP state once per game day.
      */
     private static final class ORA_PaintjobUnlockScript implements EveryFrameScript {
-        private float commissionSyncElapsed = 0f;
         private float daysElapsed = 0f;
         private boolean done = false;
         private boolean allPaintjobsDone = false;
@@ -210,7 +227,7 @@ public class ORA_modPlugin extends BaseModPlugin {
 
         @Override
         public boolean runWhilePaused() {
-            return true;
+            return false;
         }
 
         @Override
@@ -219,15 +236,7 @@ public class ORA_modPlugin extends BaseModPlugin {
                 return;
             }
             SectorAPI sector = Global.getSector();
-            if (sector == null || sector.getClock() == null) {
-                return;
-            }
-            commissionSyncElapsed += amount;
-            if (commissionSyncElapsed >= 0.35f) {
-                commissionSyncElapsed = 0f;
-                ORA_CommissionedCrew.syncPlayerFleet();
-            }
-            if (sector.isPaused()) {
+            if (sector == null || sector.getClock() == null || sector.isPaused()) {
                 return;
             }
             daysElapsed += sector.getClock().convertToDays(amount);
@@ -236,6 +245,10 @@ public class ORA_modPlugin extends BaseModPlugin {
             }
             daysElapsed -= 1.0f;
             ORA_People.ensurePeopleCreated();
+            // Enforce Accord breach grace period even before HostileActivityEventIntel initializes
+            if (com.fs.starfarer.api.impl.campaign.intel.events.HostileActivityEventIntel.get() == null) {
+                data.scripts.campaign.crisis.ORA_HostileActivityFactor.checkAndEnforceAccordBreach(1.0f);
+            }
             if (!allPaintjobsDone) {
                 allPaintjobsDone = checkAndUnlockProgressionPaintjobs();
             }

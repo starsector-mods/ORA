@@ -65,7 +65,7 @@ public class ORA_CampaignCMD extends BaseCommandPlugin {
 
         switch (action) {
             case "canStartValeQuest": {
-                if (!ORA_HarmonicEchoIntel.canStartQuest()) {
+                if (!ORA_People.isStoryModeAvailable() || !ORA_HarmonicEchoIntel.canStartQuest()) {
                     return false;
                 }
                 ORA_HarmonicEchoIntel.syncTargetTokens();
@@ -74,7 +74,7 @@ public class ORA_CampaignCMD extends BaseCommandPlugin {
             }
 
             case "canOfferKestrelQuest": {
-                if (!ORA_HarmonicEchoIntel.canStartQuest()) {
+                if (!ORA_People.isStoryModeAvailable() || !ORA_HarmonicEchoIntel.canStartQuest()) {
                     return false;
                 }
                 ORA_HarmonicEchoIntel.syncTargetTokens();
@@ -196,6 +196,9 @@ public class ORA_CampaignCMD extends BaseCommandPlugin {
             }
 
             case "canLaunchAssemblyBounty": {
+                if (!ORA_People.isStoryModeAvailable()) {
+                    return false;
+                }
                 if (!"DONE".equals(sector.getPlayerMemoryWithoutUpdate().getString(ORA_HarmonicEchoIntel.QUEST_STAGE_KEY))) {
                     return false;
                 }
@@ -218,6 +221,9 @@ public class ORA_CampaignCMD extends BaseCommandPlugin {
             }
 
             case "launchAssemblyBounty": {
+                if (!ORA_People.isStoryModeAvailable()) {
+                    return false;
+                }
                 if (sector.getMemoryWithoutUpdate().getBoolean("$ora_bounty_assembly_done_succeeded")) {
                     return false;
                 }
@@ -304,6 +310,9 @@ public class ORA_CampaignCMD extends BaseCommandPlugin {
                 return playerExportsOrgans();
 
             case "canNegotiateAccord": {
+                if (!ORA_People.isStoryModeAvailable()) {
+                    return false;
+                }
                 if (ORA_HostileActivityFactor.isDefeatedExpedition()
                         || ORA_HostileActivityFactor.isSignedAccord()) {
                     return false;
@@ -351,7 +360,12 @@ public class ORA_CampaignCMD extends BaseCommandPlugin {
             case "hasStationCacheLoot": {
                 MarketAPI m = getDialogMarket(dialog);
                 SubmarketAPI storage = m != null ? m.getSubmarket(Submarkets.SUBMARKET_STORAGE) : null;
-                return storage != null && storage.getCargo() != null && !storage.getCargo().isEmpty();
+                if (storage == null || storage.getCargo() == null) {
+                    return false;
+                }
+                boolean hasShips = storage.getCargo().getMothballedShips() != null
+                        && !storage.getCargo().getMothballedShips().getMembersListCopy().isEmpty();
+                return !storage.getCargo().isEmpty() || hasShips;
             }
 
             case "lootStationCache": {
@@ -360,16 +374,46 @@ public class ORA_CampaignCMD extends BaseCommandPlugin {
                 }
                 MarketAPI m = getDialogMarket(dialog);
                 SubmarketAPI storage = m != null ? m.getSubmarket(Submarkets.SUBMARKET_STORAGE) : null;
-                if (storage == null || storage.getCargo() == null || storage.getCargo().isEmpty()) {
+                if (storage == null || storage.getCargo() == null) {
                     return false;
                 }
-                CargoAPI salvage = Global.getFactory().createCargo(true);
-                salvage.addAll(storage.getCargo());
-                storage.getCargo().clear();
+                final CargoAPI backingCargo = storage.getCargo();
+                boolean hasShips = backingCargo.getMothballedShips() != null
+                        && !backingCargo.getMothballedShips().getMembersListCopy().isEmpty();
+                if (backingCargo.isEmpty() && !hasShips) {
+                    return false;
+                }
+                // VisualPanelAPI.showLoot() does not display or transfer CargoData.getMothballedShips();
+                // transfer any stored mothballed hulls directly into the player fleet to avoid an un-lootable loop.
+                if (hasShips && sector.getPlayerFleet() != null && sector.getPlayerFleet().getFleetData() != null) {
+                    for (FleetMemberAPI fm : backingCargo.getMothballedShips().getMembersListCopy()) {
+                        sector.getPlayerFleet().getFleetData().addFleetMember(fm);
+                        if (text != null) {
+                            String shipLabel = (fm.getShipName() != null && !fm.getShipName().isEmpty())
+                                    ? fm.getShipName() : fm.getHullSpec().getHullName();
+                            text.addPara("Recovered mothballed vessel %s.",
+                                    Misc.getPositiveHighlightColor(), shipLabel);
+                        }
+                    }
+                    backingCargo.getMothballedShips().clear();
+                }
+                if (backingCargo.isEmpty()) {
+                    dialog.dismiss();
+                    dialog.hideTextPanel();
+                    dialog.hideVisualPanel();
+                    return true;
+                }
+                final CargoAPI salvage = Global.getFactory().createCargo(true);
+                salvage.addAll(backingCargo);
+                backingCargo.clear();
                 final InteractionDialogAPI activeDialog = dialog;
                 dialog.getVisualPanel().showLoot("Salvaged", salvage, false, true, true, new CoreInteractionListener() {
                     @Override
                     public void coreUIDismissed() {
+                        // Return any uncollected cargo back into station storage instead of deleting it
+                        if (!salvage.isEmpty()) {
+                            backingCargo.addAll(salvage);
+                        }
                         activeDialog.dismiss();
                         activeDialog.hideTextPanel();
                         activeDialog.hideVisualPanel();

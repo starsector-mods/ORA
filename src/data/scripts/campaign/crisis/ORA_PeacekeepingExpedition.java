@@ -38,7 +38,7 @@ public class ORA_PeacekeepingExpedition extends GenericRaidFGI {
     public void abortWithoutReward() {
         if (!isEnding() && !isEnded() && !isAborted()) {
             suppressAbortReward = true;
-            finish(false);
+            finish(true);
         }
     }
 

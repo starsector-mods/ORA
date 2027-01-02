@@ -17,6 +17,7 @@ import com.fs.starfarer.api.impl.campaign.intel.bar.events.BaseBarEventCreator;
 import com.fs.starfarer.api.impl.campaign.intel.bar.events.BaseBarEventWithPerson;
 import com.fs.starfarer.api.impl.campaign.rulecmd.AddRemoveCommodity;
 import com.fs.starfarer.api.util.Misc;
+import data.scripts.campaign.ORA_People;
 import java.awt.Color;
 import java.util.Map;
 
@@ -47,6 +48,7 @@ public class ORA_ArchivistBarEvent extends BaseBarEventWithPerson {
 
     private int offerIndex = 0;
     private int finalPrice = 12000;
+    private boolean askedArchive = false;
 
     public enum OptionId {
         INIT,
@@ -161,13 +163,14 @@ public class ORA_ArchivistBarEvent extends BaseBarEventWithPerson {
         regen(dialog.getInteractionTarget().getMarket());
 
         TextPanelAPI text = dialog.getTextPanel();
-        text.addPara("Near the cargo-bay viewing glass, a brisk Alliance quartermaster wearing a Devaney "
-                + "Station archive badge is checking seal codes on a heavy crate manifest.");
+        String hubBadge = ORA_People.isStoryModeAvailable() ? "Devaney Station" : "Alliance Directorate";
+        String optLabel = ORA_People.isStoryModeAvailable()
+                ? "Ask the Devaney ordnance archivist about the surplus manifest"
+                : "Ask the Alliance ordnance archivist about the surplus manifest";
+        text.addPara("Near the cargo-bay viewing glass, a brisk Alliance quartermaster wearing a "
+                + hubBadge + " archive badge is checking seal codes on a heavy crate manifest.");
 
-        dialog.getOptionPanel().addOption(
-                "Ask the Devaney ordnance archivist about the surplus manifest",
-                this
-        );
+        dialog.getOptionPanel().addOption(optLabel, this);
     }
 
     @Override
@@ -175,6 +178,7 @@ public class ORA_ArchivistBarEvent extends BaseBarEventWithPerson {
         super.init(dialog, memoryMap);
         done = false;
         noContinue = false;
+        askedArchive = false;
         regen(dialog.getInteractionTarget().getMarket());
         finalPrice = computeDiscountedPrice(OFFER_BASE_PRICES[offerIndex]);
 
@@ -205,8 +209,11 @@ public class ORA_ArchivistBarEvent extends BaseBarEventWithPerson {
 
         switch (option) {
             case INIT: {
+                String vaultName = ORA_People.isStoryModeAvailable()
+                        ? "Devaney Trade Hub's conservation vaults"
+                        : "the Alliance's conservation vaults";
                 text.addPara("The officer taps " + getHisOrHer() + " slate and offers a crisp nod. "
-                        + "\"Captain. Rotating out from Devaney Trade Hub's conservation vaults with an "
+                        + "\"Captain. Rotating out from " + vaultName + " with an "
                         + "over-quota lot. Nothing in the Alliance gets scrapped while its containment coils "
                         + "still hold spec—we rebuild, re-certify, and rotate surplus ordnance to captains "
                         + "who keep the Outer Rim lanes clear.\"");
@@ -220,12 +227,22 @@ public class ORA_ArchivistBarEvent extends BaseBarEventWithPerson {
                 break;
             }
             case ASK_ARCHIVE: {
-                text.addPara("\"When the Haven Fleet anchored over Poincaré, half our foundries were "
-                        + "radiation-scarred relics,\" the archivist explains with quiet pride. \"We learned "
-                        + "conservation before expansion. Every Third Assembly pattern—blasters, missile pods, "
-                        + "interceptor frames—is stripped, logged, and re-machined at Devaney so nothing useful "
-                        + "is ever lost to another Collapse. Moving surplus crates to dependable captains "
-                        + "keeps the vaults turning and the pirates honest.\"");
+                askedArchive = true;
+                if (ORA_People.isStoryModeAvailable()) {
+                    text.addPara("\"When the Haven Fleet anchored over Poincaré, half our foundries were "
+                            + "radiation-scarred relics,\" the archivist explains with quiet pride. \"We learned "
+                            + "conservation before expansion. Every Third Assembly pattern—blasters, missile pods, "
+                            + "interceptor frames—is stripped, logged, and re-machined at Devaney so nothing useful "
+                            + "is ever lost to another Collapse. Moving surplus crates to dependable captains "
+                            + "keeps the vaults turning and the pirates honest.\"");
+                } else {
+                    text.addPara("\"Half the foundries our ancestors inherited after the Collapse were "
+                            + "radiation-scarred relics,\" the archivist explains with quiet pride. \"We learned "
+                            + "conservation before expansion. Every Third Assembly pattern—blasters, missile pods, "
+                            + "interceptor frames—is stripped, logged, and re-machined in our sector vaults so "
+                            + "nothing useful is ever lost to another dark age. Moving surplus crates to dependable "
+                            + "captains keeps the lines turning and the pirates honest.\"");
+                }
 
                 addMainOptions(options, cargo, count, itemName);
                 break;
@@ -245,8 +262,9 @@ public class ORA_ArchivistBarEvent extends BaseBarEventWithPerson {
                             0.05f, RepLevel.COOPERATIVE, person, text);
                 }
 
+                String specSource = ORA_People.isStoryModeAvailable() ? "Devaney" : "Alliance";
                 text.addPara("The quartermaster thumbs the release seal and dispatches a loader drone "
-                        + "toward your berth. \"Tested to Devaney tolerances and signed off. Put those "
+                        + "toward your berth. \"Tested to " + specSource + " tolerances and signed off. Put those "
                         + itemName + " to steadier use than a vault shelf ever could, Captain.\"");
 
                 BarEventManager.getInstance().notifyWasInteractedWith(this);
@@ -268,7 +286,12 @@ public class ORA_ArchivistBarEvent extends BaseBarEventWithPerson {
             options.setEnabled(OptionId.BUY, false);
             options.setTooltip(OptionId.BUY, "Requires " + Misc.getDGSCredits(finalPrice) + ".");
         }
-        options.addOption("Ask about Devaney Station's conservation vaults", OptionId.ASK_ARCHIVE);
+        if (!askedArchive) {
+            String archivePrompt = ORA_People.isStoryModeAvailable()
+                    ? "Ask about Devaney Station's conservation vaults"
+                    : "Ask about the Alliance's conservation vaults";
+            options.addOption(archivePrompt, OptionId.ASK_ARCHIVE);
+        }
         options.addOption("Decline politely and return to the bar", OptionId.LEAVE);
     }
 }

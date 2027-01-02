@@ -41,17 +41,23 @@ public class ORA_HostileActivityCause extends BaseHostileActivityCause2 {
                 float opad = 10f;
                 FactionAPI ora = Global.getSector().getFaction(ORA_People.ORA_FACTION_ID);
                 Color oraColor = ora != null ? ora.getBaseUIColor() : Misc.getHighlightColor();
-                String kestrelMarket = ORA_People.getKestrelMarketDisplayName().replace("%", "%%");
-
                 tooltip.addPara("The Outer Rim Alliance Reconstruction Directorate monitors independent colonies "
                         + "that settle inside %s, export %s, or run large unregulated %s near Alliance space.",
                         0f, Misc.getHighlightColor(),
                         "Alliance-claimed star systems", "Harvested Organs", "Free Ports");
 
-                tooltip.addPara("Holding an %s or negotiating the %s with Director Elaine Kestrel on "
-                        + kestrelMarket + " resolves this oversight pressure peacefully.",
-                        opad, oraColor,
-                        "Outer Rim Alliance Commission", "Reconstruction Accord");
+                if (ORA_People.isStoryModeAvailable()) {
+                    String kestrelMarket = ORA_People.getKestrelMarketDisplayName().replace("%", "%%");
+                    tooltip.addPara("Holding an %s or negotiating the %s with Director Elaine Kestrel on "
+                            + kestrelMarket + " resolves this oversight pressure peacefully.",
+                            opad, oraColor,
+                            "Outer Rim Alliance Commission", "Reconstruction Accord");
+                } else {
+                    tooltip.addPara("Holding an %s or defeating the Alliance's peacekeeping expedition "
+                            + "resolves this oversight pressure.",
+                            opad, oraColor,
+                            "Outer Rim Alliance Commission");
+                }
             }
         };
     }

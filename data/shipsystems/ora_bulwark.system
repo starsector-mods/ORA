@@ -1,0 +1,15 @@
+{
+    "id": "ora_bulwark",
+    "type": "SHIELD_MOD",
+    "aiType": "CUSTOM",
+    "aiScript": "data.shipsystems.scripts.ai.ORA_bulwarkAI",
+    "statsScript": "data.shipsystems.scripts.ORA_bulwarkStats",
+
+    "shieldRingColor": [255, 225, 165, 255],
+    "shieldInnerColor": [165, 120, 255, 115],
+    "shieldThicknessMult": 2.0,
+    "shieldFluctuationMult": 0,
+
+    "loopSound": "system_fortress_shield_loop",
+    "outOfUsesSound": "gun_out_of_ammo"
+}

@@ -2,6 +2,7 @@ package data.scripts.campaign.bar;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
+import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.OptionPanelAPI;
 import com.fs.starfarer.api.campaign.RepLevel;
@@ -33,6 +34,7 @@ public class ORA_ClinicBarEvent extends BaseBarEventWithPerson {
     private static final int CREDIT_DONATION = 10000;
     private static final int VOLUNTEER_CREW_REWARD = 18;
     private static final int LEDGER_CREDITS_REWARD = 6500;
+    private static final String LEDGER_SOLD_MEM_KEY = "$ora_clinic_maal_ledger_sold";
 
     public enum OptionId {
         INIT,
@@ -89,7 +91,14 @@ public class ORA_ClinicBarEvent extends BaseBarEventWithPerson {
         if (!super.shouldShowAtMarket(market)) {
             return false;
         }
+        if (!ORA_People.isStoryModeAvailable()) {
+            return false;
+        }
         if (market == null || market.isHidden() || market.isPlayerOwned()) {
+            return false;
+        }
+        FactionAPI ora = Global.getSector() != null ? Global.getSector().getFaction(ORA_FACTION_ID) : null;
+        if (ora != null && !ora.isAtWorst(com.fs.starfarer.api.impl.campaign.ids.Factions.PLAYER, RepLevel.NEUTRAL)) {
             return false;
         }
         return ORA_FACTION_ID.equals(market.getFactionId()) && market.getSize() >= MIN_MARKET_SIZE;
@@ -253,18 +262,34 @@ public class ORA_ClinicBarEvent extends BaseBarEventWithPerson {
                         + ORA_People.getValeMarketDisplayName() + " if you want someone who actually remembers "
                         + "what the Third Assembly originally swore to.\"");
 
-                options.addOption("Buy " + getHimOrHer() + " a fresh drink and ask if any unredacted salvage "
-                        + "logs survived the Haven archives", OptionId.PRESS_MAAL);
+                boolean alreadySold = Global.getSector() != null
+                        && Global.getSector().getPlayerMemoryWithoutUpdate().getBoolean(LEDGER_SOLD_MEM_KEY);
+                if (!alreadySold) {
+                    options.addOption("Buy " + getHimOrHer() + " a fresh drink and ask if any unredacted salvage "
+                            + "logs survived the Haven archives", OptionId.PRESS_MAAL);
+                }
                 options.addOption("Thank " + getHimOrHer() + " for the candor and step away", OptionId.LEAVE);
                 break;
             }
             case PRESS_MAAL: {
-                if (cargo != null) {
-                    cargo.getCredits().add(LEDGER_CREDITS_REWARD);
-                    AddRemoveCommodity.addCreditsGainText(LEDGER_CREDITS_REWARD, text);
+                boolean alreadySold = Global.getSector() != null
+                        && Global.getSector().getPlayerMemoryWithoutUpdate().getBoolean(LEDGER_SOLD_MEM_KEY);
+                if (!alreadySold) {
+                    if (Global.getSector() != null) {
+                        Global.getSector().getPlayerMemoryWithoutUpdate().set(LEDGER_SOLD_MEM_KEY, true);
+                    }
+                    if (cargo != null) {
+                        int drinkCost = Math.min(100, Math.max(0, (int) cargo.getCredits().get()));
+                        if (drinkCost > 0) {
+                            cargo.getCredits().subtract(drinkCost);
+                            AddRemoveCommodity.addCreditsLossText(drinkCost, text);
+                        }
+                        cargo.getCredits().add(LEDGER_CREDITS_REWARD);
+                        AddRemoveCommodity.addCreditsGainText(LEDGER_CREDITS_REWARD, text);
+                    }
+                    Misc.adjustRep(-0.01f, RepLevel.HOSTILE, ORA_FACTION_ID,
+                            0.05f, RepLevel.COOPERATIVE, person, text);
                 }
-                Misc.adjustRep(-0.01f, RepLevel.HOSTILE, ORA_FACTION_ID,
-                        0.05f, RepLevel.COOPERATIVE, person, text);
 
                 text.addPara("A dry smile touches the technician's lips. \"You ask dangerous questions cleanly, "
                         + "Captain. The Directorate flags anyone poking around Third Assembly telemetry, so "
